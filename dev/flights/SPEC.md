@@ -6,7 +6,10 @@ A private page at `maxwellanavian.com/flights/`. It is a data visualization of e
 
 - Each leg has only: date, flight number, airline, from, to, aircraft type, status (flown / upcoming).
 - No booking references, no email or calendar sources, no names, no data provenance.
-- The flight data and the built page are **not committed** (this repo is public). `flights.csv` lives only on my machines. The build writes `flights/index.html`, which is uploaded to the server directly.
+- The flight data is **never committed** (this repo is public). `flights.csv` lives only on my machines.
+- The page holds no data. At runtime it fetches `flights/data.json`, which sits on the server behind the same Basic Auth. It is uploaded with `scp` after each rebuild and is git-ignored.
+- The page code (`flights/index.html`) is committed like the rest of the site.
+- Later, if flights should be added through the web, swap the JSON for SQLite plus a `GET /api/flights` endpoint next to the MOOP API. The page only changes the URL it fetches.
 
 ## Layout
 
@@ -67,7 +70,7 @@ The globe is the main view. Three tabs: **Globe**, **Trips**, **Stats**. Filters
 
 ## Build & test
 
-- **Build:** `dev/flights/build.py` (Python standard library). It reads `flights.csv`, `trips.json` and `aircraft.json` plus the vendored libraries, and writes one self-contained `flights/index.html`. Target: under 3 MB.
+- **Build:** `dev/flights/build.py` (Python standard library) does two things. It writes `flights/index.html` from the template plus the vendored libraries (committed, no data). It writes `flights/data.json` from `flights.csv` and `trips.json` (git-ignored, uploaded). `aircraft.json` is reference data about aircraft types, not about me, so it is committed and inlined. Target: page under 3 MB.
 - **Vendor:** three.min.js, topojson-client, Natural Earth 50m countries.
 - **Server:** `flights/.htaccess` with Basic Auth (password file outside the web root), plus `X-Robots-Tag: noindex` and `Referrer-Policy: no-referrer`.
 - **Tests:**
