@@ -1,1 +1,6 @@
 .claude/
+
+# flights: personal data and the built page stay off git (public repo)
+dev/flights/flights.csv
+dev/flights/trips.json
+flights/index.html
