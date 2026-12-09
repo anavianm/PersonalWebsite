@@ -8,7 +8,7 @@
  */
 (function () {
   'use strict';
-  var renderer = null, jobs = [], busy = false, cache = {};
+  var renderer = null, jobs = [], busy = false, cache = {}, badPre = {};
 
   function getRenderer() {
     if (!renderer) {
@@ -26,7 +26,7 @@
     var mpp = o.mpp, K = o.K, ncol = o.ncol, flat = o.flat;
     var plane = Plane.build(type, livery);
     try {
-      await wait(1200); // logo textures load asynchronously
+      await (Plane.ready ? Plane.ready() : wait(1200)); // logo textures load asynchronously
       var bb = new THREE.Box3().setFromObject(plane), c = bb.getCenter(new THREE.Vector3());
       var w = Math.ceil((bb.max.x - bb.min.x) / mpp) + 4, h = Math.ceil((bb.max.y - bb.min.y) / mpp) + 4, W = w * K, H = h * K;
       var r = getRenderer();
@@ -42,7 +42,7 @@
       scene.add(plane);
       var hw = w * mpp / 2, hh = h * mpp / 2, cam = new THREE.OrthographicCamera(-hw, hw, hh, -hh, 0.1, 500);
       cam.position.set(c.x, c.y, 200); cam.lookAt(c.x, c.y, 0);
-      r.render(scene, cam); await wait(300); r.render(scene, cam);
+      r.render(scene, cam); await wait(0); r.render(scene, cam); // the first render uploads the textures
       var gl = r.getContext(), px = new Uint8Array(W * H * 4);
       gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
     } finally { Plane.dispose(plane); }
@@ -110,8 +110,25 @@
   function blank() { var c = document.createElement('canvas'); c.width = c.height = 1; return c; }
 
   // urgent: render ahead of queued jobs; a pair already queued is moved to the front
+  // sprites pre-rendered at build time (tools/bake_sprites.py): {"type|airline": "data:image/png;base64,..."}
+  function baked(url) {
+    return new Promise(function (ok) {
+      var im = new Image();
+      im.onload = function () { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); ok(c); };
+      im.onerror = function () { ok(null); };
+      im.src = url;
+    });
+  }
+
   function get(type, airline, urgent) {
-    var key = type + '|' + airline;
+    var key = type + '|' + airline, pre = !badPre[key] && window.SPRITE_CACHE && window.SPRITE_CACHE[key];
+    if (!cache[key] && pre) {
+      cache[key] = baked(pre).then(function (c) {
+        if (c) return c;
+        badPre[key] = 1; delete cache[key]; return get(type, airline, urgent); // bad image: render it instead
+      });
+      return cache[key];
+    }
     if (!cache[key]) {
       var m = make(type, airline, null, urgent);
       cache[key] = m.then(function (r) { return r.canvas; }, function () { return blank(); });

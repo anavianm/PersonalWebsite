@@ -8,3 +8,4 @@ flights/index.html
 dev/flights/airports.json
 dev/flights/tests/_sprite_out.png
 __pycache__/
+dev/flights/sprites.json

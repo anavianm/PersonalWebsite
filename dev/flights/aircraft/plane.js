@@ -756,6 +756,9 @@
     return (TEX[key] = t);
   }
   // a decal's artwork: {svg} (drawn when the image loads) or {text, font, color, spacing}. Returns {tex, aspect}.
+  // logo images still loading; ready() resolves once every one started so far has drawn into its texture
+  var PENDING = [];
+  function ready() { var p = PENDING; PENDING = []; return Promise.all(p); }
   function artTex(key, d) {
     if (d.svg) {
       var vb = /viewBox="\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(d.svg), aspect = vb ? +vb[3] / +vb[4] : 1;
@@ -765,7 +768,10 @@
       if (!tex.userData.loading) {
         tex.userData.loading = true;
         var img = new Image();
-        img.onload = function () { var g = tex.image.getContext('2d'); g.clearRect(0, 0, W, H); g.drawImage(img, 0, 0, W, H); tex.needsUpdate = true; };
+        PENDING.push(new Promise(function (done) {
+          img.onload = function () { var g = tex.image.getContext('2d'); g.clearRect(0, 0, W, H); g.drawImage(img, 0, 0, W, H); tex.needsUpdate = true; done(); };
+          img.onerror = function () { done(); };
+        }));
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(d.svg);
       }
       return { tex: tex, aspect: aspect };
@@ -1026,6 +1032,6 @@
     (u.ownMaterials || (u.colorMaterial ? [u.colorMaterial] : [])).forEach(function (m) { m.dispose(); });
   }
 
-  window.Plane = { load: load, spec: spec, build: build, dispose: dispose, types: names, names: names, GENERIC_NAME: GENERIC_NAME,
+  window.Plane = { load: load, spec: spec, build: build, dispose: dispose, ready: ready, types: names, names: names, GENERIC_NAME: GENERIC_NAME,
     liveries: function () { return Object.keys(liveries()); }, livery: function (n) { var l = livery(n); return l && l.name; } };
 })();

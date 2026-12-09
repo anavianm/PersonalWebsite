@@ -60,6 +60,13 @@ with sync_playwright() as p:
       await Promise.all([a, b, c, u]);
       return done;
     }""")
+    baked = pg.evaluate("""async () => {
+      const c = document.createElement('canvas'); c.width = 30; c.height = 10; c.getContext('2d').fillRect(0, 0, 30, 10);
+      window.SPRITE_CACHE = { 'Boeing 757-200|Delta': c.toDataURL(), 'Boeing 767-300ER|Delta': 'data:image/png;base64,broken' };
+      const t = performance.now(), a = await PlaneSprite.get('Boeing 757-200', 'Delta'), dt = performance.now() - t;
+      const bad = await PlaneSprite.get('Boeing 767-300ER', 'Delta');
+      return { w: a.width, h: a.height, dt: dt, badW: bad.width };
+    }""")
     b.close()
 
 check("PlaneSprite defined", r['defined'])
@@ -71,6 +78,8 @@ if r['defined']:
     check("get cached", r['same'])
     check("get bad pair resolves", (not r['badThrew']) and r['badIsCanvas'])
     check("urgent get jumps the queue", order.index("c") < order.index("b"), order)
+    check("baked sprite used as is, fast", (baked["w"], baked["h"]) == (30, 10) and baked["dt"] < 200, baked)
+    check("broken baked sprite falls back to rendering", baked["badW"] > 100, baked["badW"])
     import base64
     (HERE / "_sprite_out.png").write_bytes(base64.b64decode(r['png'].split(',')[1]))
 fixture.unlink()

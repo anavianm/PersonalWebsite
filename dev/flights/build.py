@@ -7,7 +7,7 @@ Writes:
   flights/index.html  page code + vendored libraries, no personal data (committed)
   flights/data.json   legs and trips from flights.csv + trips.json (git-ignored; upload with scp)
 """
-import base64, csv, json, math, pathlib, sys
+import base64, csv, hashlib, json, math, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "flights"
@@ -63,7 +63,32 @@ def font_face():
             'src:url(data:font/woff2;base64,' + base64.b64encode(f.read_bytes()).decode() + ') format("woff2")}\n')
 
 
-def build_page():
+# pre-rendered sprites (tools/bake_sprites.py). The pair list shows what the user flew, so sprites.json is git-ignored.
+# The cache is only used while the files that draw sprites are unchanged.
+SPRITE_SOURCES = ("aircraft/plane.js", "aircraft/sprite.js", "aircraft/aircraft.json", "aircraft/liveries.json")
+
+
+def sprite_hash():
+    h = hashlib.sha1()
+    for f in SPRITE_SOURCES:
+        h.update((HERE / f).read_bytes() if (HERE / f).exists() else b"")
+    return h.hexdigest()[:12]
+
+
+def sprite_cache():
+    f = HERE / "sprites.json"
+    if not f.exists():
+        return {}
+    d = json.loads(f.read_text())
+    return d.get("sprites", {}) if d.get("hash") == sprite_hash() else {}
+
+
+def sprite_pairs(data):
+    """Every type|airline key the page can ask for (Unknown types draw a generic narrow-body)."""
+    return sorted({l["aircraft"] + "|" + l["airline"] for l in data["legs"]})
+
+
+def build_page(baked=True):
     v = HERE / "vendor"
     parts = {
         "/*__CSS__*/": font_face() + (HERE / "app.css").read_text(),
@@ -77,6 +102,7 @@ def build_page():
                              if (HERE / "aircraft" / "liveries.json").exists() else ""),
         "/*__PLANE__*/": (HERE / "aircraft" / "plane.js").read_text() if (HERE / "aircraft" / "plane.js").exists() else "",
         "/*__SPRITE__*/": (HERE / "aircraft" / "sprite.js").read_text() if (HERE / "aircraft" / "sprite.js").exists() else "",
+        "/*__SPRITES__*/": "window.SPRITE_CACHE=" + json.dumps(sprite_cache() if baked else {}, separators=(",", ":")) + ";",
         "/*__APP__*/": (HERE / "app.js").read_text(),
     }
     html = (HERE / "template.html").read_text()
@@ -87,10 +113,24 @@ def build_page():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--missing-sprites"]:  # keys tools/bake_sprites.py must render (all of them when the hash changed)
+        have = sprite_cache()
+        print(json.dumps({"hash": sprite_hash(), "keys": [k for k in sprite_pairs(build_data()) if k not in have]}))
+        sys.exit(0)
+    if sys.argv[1:2] == ["--merge-sprites"]:  # merge a bake result into sprites.json
+        new = json.loads(pathlib.Path(sys.argv[2]).read_text())
+        assert new["hash"] == sprite_hash(), "sprite sources changed since the bake started"
+        merged = {**sprite_cache(), **new["sprites"]}
+        (HERE / "sprites.json").write_text(json.dumps({"hash": new["hash"], "sprites": merged}, separators=(",", ":")))
+        print(f"sprites.json: {len(merged)} sprites")
+        sys.exit(0)
     OUT.mkdir(exist_ok=True)
     (OUT / "index.html").write_text(build_page())
     if (HERE / "flights.csv").exists():
         data = build_data()
         (OUT / "data.json").write_text(json.dumps(data, separators=(",", ":")))
         print(f"data.json: {len(data['legs'])} legs, {len(data['trips'])} trips")
+        have = sprite_cache()
+        miss = [k for k in sprite_pairs(data) if k not in have]
+        print(f"sprites: {len(have)} baked" + (f", {len(miss)} not baked (they render in the browser)" if miss else ""))
     print(f"index.html: {(OUT / 'index.html').stat().st_size / 1e6:.2f} MB")
