@@ -391,7 +391,7 @@
    "wing_root_chord": 7.0,
    "engine_count": 2,
    "engine_mount": "wing",
-   "engine_diameter": 1.75,
+   "engine_diameter": 1.9,
    "engine_span": [
     0.323
    ],
@@ -404,17 +404,17 @@
    ],
    "nose_len": 1.4,
    "nose_droop": 0.2,
-   "wing_station": 0.3677,
+   "wing_station": 0.3839,
    "tail_len": 2.9,
-   "fin_chord": 5.5,
-   "fin_taper": 0.3,
+   "fin_chord": 4.6,
+   "fin_taper": 0.37,
    "stab_span": 12.7,
    "window_scale": 0.78,
    "wing_taper": 0.24,
    "dihedral_deg": 6,
    "window_pitch": 0.56,
    "nacelle_length": 3.1,
-   "nacelle_forward": 0.85,
+   "nacelle_forward": 0.64,
    "cockpit_low": 0.2,
    "cockpit_high": 0.58,
    "exits": [
@@ -428,12 +428,12 @@
    "door_width": 0.86,
    "door_height": 1.83,
    "door_round": 0.25,
-   "nacelle_squash": 0.8,
+   "nacelle_squash": 0.9,
    "nacelle_gap": 0.02,
    "wing_height": -0.5,
    "fin_height": 7.3,
-   "fin_te_sweep_deg": 5,
-   "fin_dorsal": 1.4,
+   "fin_te_sweep_deg": 18,
+   "fin_dorsal": 2.0,
    "cockpit_panes": [
     0.2,
     0.75,
@@ -508,7 +508,7 @@
      ]
     ]
    ],
-   "fin_station": 0.9677,
+   "fin_station": 0.9516,
    "stab_station": 0.9097
   }
  },
@@ -2007,7 +2007,7 @@
    "engine_mount": "wing",
    "engine_diameter": 3.4,
    "engine_span": [
-    0.319
+    0.328
    ],
    "tail": "conventional",
    "winglet": "none",

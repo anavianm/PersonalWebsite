@@ -39,3 +39,10 @@ Found by comparing the models with manufacturer drawings and photos. Not fixed y
 - E-Jets: `fuselage_height` is 3.35 in the model against 3.04 in the drawing.
 - Preview: the default head-on camera is a wide lens about 3 m from the nose and exaggerates nose shape; compare
   head-on with `fov=4..8`.
+
+## New types (2026-12-09): 777-200ER, 737-500, British Airways livery
+- BA fin: straight even bands; the real Chatham flag fin has wavy, tapering shapes with thin white gaps.
+- BA: red tail cone and stabiliser root not drawn; blue belly band thinner than photos; cowl has no white lip.
+- 777-200ER wingtip: plain cut, tip chord slightly larger than the drawing.
+- 737-500: dorsal fillet short; ANA fin logo small; not checked against 3/4 photos.
+- American livery: title smaller than in photos.
