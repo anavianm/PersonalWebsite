@@ -4,3 +4,7 @@
 dev/flights/flights.csv
 dev/flights/trips.json
 flights/data.json
+flights/index.html
+dev/flights/airports.json
+dev/flights/tests/_sprite_out.png
+__pycache__/

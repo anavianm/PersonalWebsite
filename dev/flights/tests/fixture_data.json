@@ -1,0 +1,12 @@
+{"legs":[
+{"date":"2025-01-10","flight":"XX100","airline":"Japan Airlines","from":"JFK","to":"HND","aircraft":"Airbus A350-900","status":"flown","miles":6758},
+{"date":"2025-03-02","flight":"XX200","airline":"Fake Air","from":"BOS","to":"JFK","aircraft":"Unknown","status":"flown","miles":187},
+{"date":"2025-06-15","flight":"XX300","airline":"Republic Airways","from":"SEA","to":"SYR","aircraft":"Embraer 175","status":"upcoming","miles":2400}
+],
+"trips":[{"name":"Fixture trip","legs":[0,1]}],
+"airports":{
+"JFK":{"lat":40.6413,"lon":-73.7781,"city":"New York JFK","country":"US"},
+"HND":{"lat":35.5494,"lon":139.7798,"city":"Tokyo Haneda","country":"JP"},
+"BOS":{"lat":42.3656,"lon":-71.0096,"city":"Boston","country":"US"},
+"SEA":{"lat":47.4502,"lon":-122.3088,"city":"Seattle","country":"US"},
+"SYR":{"lat":43.1112,"lon":-76.1063,"city":"Syracuse","country":"US"}}}

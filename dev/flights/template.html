@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Flights</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<canvas id="flat" aria-hidden="true" hidden></canvas>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header class="bar">
+  <h1>Flights</h1>
+  <button class="icon-btn only-phone" id="filter-btn" aria-expanded="false" aria-controls="filters">Filters</button>
+  <div class="filters" id="filters" role="group" aria-label="Filters">
+    <div class="seg" id="f-status" role="group" aria-label="Status">
+      <button data-v="all" aria-pressed="true">All</button>
+      <button data-v="flown" aria-pressed="false">Flown</button>
+      <button data-v="upcoming" aria-pressed="false">Upcoming</button>
+    </div>
+    <select id="f-year" aria-label="Year"><option value="all">All years</option></select>
+    <select id="f-airline" aria-label="Airline"><option value="all">All airlines</option></select>
+    <div class="legend only-phone" id="legend-phone"></div>
+  </div>
+  <nav class="tabs" aria-label="Views">
+    <a href="#globe" data-view="globe">Globe</a>
+    <a href="#trips" data-view="trips">Trips</a>
+    <a href="#stats" data-view="stats">Stats</a>
+    <a href="#hangar" data-view="hangar">Hangar</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Theme: auto">◐</button>
+</header>
+
+<aside class="hud" id="hud" aria-label="Totals and airlines">
+  <div class="totals" id="totals"></div>
+  <div class="legend only-desk" id="legend"></div>
+</aside>
+
+<div class="map-ctrl" role="group" aria-label="Globe controls">
+  <button id="z-in" aria-label="Zoom in">+</button>
+  <button id="z-out" aria-label="Zoom out">−</button>
+  <button id="z-fit" class="txt" aria-label="Fit my routes">Fit</button>
+  <button id="z-flat" class="txt" aria-pressed="false" aria-label="Flat map">Flat</button>
+  <button id="z-pixel" class="txt" aria-pressed="false" aria-label="8-bit mode">8-bit</button>
+</div>
+
+<div id="tip" role="tooltip"></div>
+
+<aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="p-title" hidden>
+  <section class="p-head">
+    <div class="grab only-phone" aria-hidden="true"></div>
+    <div class="p-row">
+      <div>
+        <h2 id="p-title"></h2>
+        <p class="p-sub" id="p-sub"></p>
+      </div>
+      <button class="icon-btn" id="p-close" aria-label="Close">✕</button>
+    </div>
+    <div class="p-legs" id="p-legs"></div>
+  </section>
+  <div class="p-scroll" id="p-scroll">
+    <div class="slot" id="slot" role="img" aria-label="3D aircraft model, drag to rotate"></div>
+    <section class="p-body" id="p-body"></section>
+  </div>
+</aside>
+
+<main class="page" id="view-trips" hidden aria-label="Trips"></main>
+<main class="page" id="view-stats" hidden aria-label="Stats"></main>
+<main class="page" id="view-hangar" hidden aria-label="Hangar"></main>
+
+<div class="fatal" id="fatal" hidden></div>
+
+<script>/*__THREE__*/</script>
+<script>/*__TOPOJSON__*/</script>
+<script>/*__WORLD__*/</script>
+<script>/*__AIRCRAFT__*/</script>
+<script>/*__LIVERIES__*/</script>
+<script>/*__PLANE__*/</script>
+<script>/*__SPRITE__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
