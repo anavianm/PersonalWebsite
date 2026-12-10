@@ -366,6 +366,153 @@
    ]
   }
  },
+ "Boeing 737-700": {
+  "manufacturer": "Boeing",
+  "model": "737-700",
+  "first_flight": 1997,
+  "length_m": 33.6,
+  "wingspan_m": 35.8,
+  "height_m": 12.5,
+  "typical_seats": "126–149",
+  "range_km": 6370,
+  "engines": "2 × CFM56-7B",
+  "cruise_mach": 0.785,
+  "aliases": [
+   "737-700",
+   "B737-700",
+   "73G",
+   "B737",
+   "73W",
+   "Boeing 737-700 (winglets)",
+   "Boeing 737-7"
+  ],
+  "params": {
+   "fuselage_length": 33.6,
+   "fuselage_diameter": 3.76,
+   "wingspan": 35.8,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 7.6,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 1.85,
+   "engine_span": [
+    0.27
+   ],
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": false,
+   "doors": [
+    0.144,
+    0.808
+   ],
+   "nose_len": 1.4,
+   "nose_droop": 0.2,
+   "wing_station": 0.385,
+   "tail_len": 2.9,
+   "fin_chord": 5.9,
+   "fin_taper": 0.22,
+   "stab_span": 14.35,
+   "window_scale": 0.78,
+   "wing_taper": 0.2,
+   "dihedral_deg": 5,
+   "window_pitch": 0.56,
+   "nacelle_length": 3.3,
+   "nacelle_forward": 0.95,
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.58,
+   "exits": [
+    0.4345
+   ],
+   "window_round": 0.8,
+   "window_w": 0.26,
+   "window_h": 0.36,
+   "exit_w": 0.51,
+   "exit_h": 0.97,
+   "door_width": 0.86,
+   "door_height": 1.83,
+   "door_round": 0.25,
+   "nacelle_squash": 0.86,
+   "nacelle_gap": 0.02,
+   "wing_height": -0.5,
+   "fin_height": 8.5,
+   "fin_te_sweep_deg": 5,
+   "fin_dorsal": 1.4,
+   "cockpit_panes": [
+    0.2,
+    0.75,
+    1.09
+   ],
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "cockpit_back": 0.565,
+   "cockpit_round": 0.25,
+   "nose_crown": 1.2,
+   "nose_fullness": -0.25,
+   "fuselage_height": 4.0,
+   "cockpit_polys": [
+    [
+     [
+      1.205,
+      1.535
+     ],
+     [
+      1.871,
+      1.542
+     ],
+     [
+      2.279,
+      1.082
+     ],
+     [
+      1.588,
+      0.972
+     ]
+    ],
+    [
+     [
+      2.412,
+      1.018
+     ],
+     [
+      2.74,
+      0.889
+     ],
+     [
+      2.58,
+      0.553
+     ],
+     [
+      1.864,
+      0.805
+     ]
+    ],
+    [
+     [
+      2.8,
+      0.862
+     ],
+     [
+      3.22,
+      0.771
+     ],
+     [
+      3.32,
+      0.696
+     ],
+     [
+      3.32,
+      0.532
+     ],
+     [
+      2.64,
+      0.527
+     ]
+    ]
+   ]
+  }
+ },
  "Boeing 737-500": {
   "manufacturer": "Boeing",
   "model": "737-500",

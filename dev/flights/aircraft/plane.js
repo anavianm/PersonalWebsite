@@ -618,6 +618,8 @@
     }
     if (wl === 'none') secs.push({ x: T.x + 0.04 * T.c, y: T.y, z: T.z - 0.25 * T.c, c: 0.6 * T.c, t: 0.07 });
     loft(S.wing, secs);
+    // winglet span start and the mid-chord points at its root and tip, for liveries that paint the winglets
+    var WT = secs[secs.length - 1], wlet = WL[wl] ? { x0: T.x, a: [T.z - 0.5 * T.c, T.y], b: [WT.z - 0.5 * WT.c, WT.y], c: T.c } : null;
 
     // wing-body fairing
     ellipsoid(G.body, 0, -0.5 * Ry, zLE0 - 0.42 * cr, 0.97 * Rx, 0.62 * Ry, 0.74 * cr, 20, 8);
@@ -772,7 +774,7 @@
     var openings = doors.map(function (dp) { var c = s0 + dp * (s1 - s0); return [c - doorW / 2, c + doorW / 2]; })
       .concat(exits.map(function (c) { return [c - exitW / 2, c + exitW / 2]; }));
     G.meta = { L: L, Ry: Ry, Dh: Dh, ln: ln, lnC: lnC, lt: lt, s0: s0, s1: s1, doors: doors, openings: openings, finY0: yF, finY1: yF + hF, hinge: tTail ? null : [fLE(0) - 0.68 * fC(0), fLE(1) - 0.68 * fC(1)], finLE: [fLE(0), fLE(1)], finC: [fC(0), fC(1)],
-      fin: { y: yF, h: hF, le: fLE, c: fC }, surf: surf, nacelles: typeof NAC !== 'undefined' ? NAC : [] };
+      fin: { y: yF, h: hF, le: fLE, c: fC }, surf: surf, nacelles: typeof NAC !== 'undefined' ? NAC : [], winglet: wlet };
     return G;
   }
 
@@ -1008,11 +1010,13 @@
     var base = C(b.base, '#f4f6f9');
     var E = (belly.edge || [[0, -2], [1, -2]]).slice(0, 6), e = [];
     for (var i = 0; i < 6; i++) { var pt = E[Math.min(i, E.length - 1)]; e.push(new THREE.Vector2(pt[0], pt[1])); }
-    var st = (b.stripes || []).slice(0, 4), sc = [], so = [], sr = [];
+    var st = (b.stripes || []).slice(0, 4), sc = [], so = [], sr = [], sk = [];
     for (i = 0; i < 4; i++) {
       var S = st[i] || { color: '#000', offset: 0, width: 0 };
       sc.push(C(S.color)); so.push(new THREE.Vector2(+S.offset || 0, (+S.width || 0) / 2));
       sr.push(new THREE.Vector2(S.from == null ? -1 : S.from, S.to == null ? 2 : S.to));
+      // rise (optional): the stripe eases up by `by` (and widens by `widen`) between u = from and to, as ANA's bands swoop into the fin
+      var Rs = S.rise || {}; sk.push(new THREE.Vector4(Rs.from == null ? 2 : +Rs.from, Rs.to == null ? 3 : +Rs.to, +Rs.by || 0, +Rs.widen || 0));
     }
     var hg = meta.hinge || [1e4, 1e4], fin = rec.fin || {};
     // fin bands: colours across the fin, measured as a fraction of the chord from the leading edge
@@ -1027,7 +1031,7 @@
       uL: { value: meta.L }, uRy: { value: meta.Ry }, uF0: { value: meta.finY0 }, uF1: { value: meta.finY1 },
       uBase: { value: base }, uBelly: { value: C(belly.color, b.base) }, uBelly2: { value: C(belly.keel || belly.color, b.base) },
       uE: { value: e }, uEn: { value: E.length },
-      uSc: { value: sc }, uSo: { value: so }, uSr: { value: sr }, uSn: { value: st.length },
+      uSc: { value: sc }, uSo: { value: so }, uSr: { value: sr }, uSk: { value: sk }, uSn: { value: st.length },
       uSw1: { value: C(sw.color, b.base) }, uSw2: { value: C(sw.color2 || sw.color, b.base) },
       uSwP: { value: sw.color ? new THREE.Vector3(num(sw.start, 0.2), num(sw.end, 0.74), num(sw.fade, 0.5)) : new THREE.Vector3(2, 3, 0.5) },
       uPin: { value: b.pinstripe ? 0.07 : 0 },
@@ -1056,7 +1060,7 @@
         'if (y >= sw && y < at) col = mix(mix(uSw1, uSw2, smoothstep(sw, at, y) * 0.55) * (1.0 - pin), uBase, smoothstep(at - uSwP.z, at, y));',
         'if (y < sw) col = mix(uBelly2, uBelly, clamp((y + 1.0) / max(sw + 1.0, 1e-3), 0.0, 1.0)) * (1.0 - pin);',
         // stripes: offset from the belly edge, half-width, between u = from and to
-        'for (int i = 0; i < 4; i++) { if (i < uSn && u > uSr[i].x && u < uSr[i].y && abs(y - (sw + uSo[i].x)) < uSo[i].y) col = uSc[i]; }',
+        'for (int i = 0; i < 4; i++) { float k = smoothstep(uSk[i].x, uSk[i].y, u); if (i < uSn && u > uSr[i].x && u < uSr[i].y && abs(y - (sw + uSo[i].x + uSk[i].z * k)) < uSo[i].y + 0.5 * uSk[i].w * k) col = uSc[i]; }',
         'diffuseColor.rgb = col;'
       ].join('\n');
       var color = [
@@ -1081,10 +1085,31 @@
       ].join('\n');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\n' +
         'uniform float uL, uRy, uF0, uF1, uH0, uH1, uPin, uFinBand;\nuniform int uEn, uSn;\nuniform vec2 uE[6];\n' +
-        'uniform vec3 uSc[4], uFb[8], uDc[4], uDp;\nuniform vec2 uSo[4], uSr[4], uFr[8];\nuniform int uFn;\nuniform float uFs;\nuniform vec4 uFL;\n\nuniform vec3 uBase, uBelly, uBelly2, uSw1, uSw2, uSwP, uFin, uFin2, uFinBandC, uNac;')
+        'uniform vec3 uSc[4], uFb[8], uDc[4], uDp;\nuniform vec2 uSo[4], uSr[4], uFr[8];\nuniform int uFn;\nuniform float uFs;\nuniform vec4 uFL, uSk[4];\n\nuniform vec3 uBase, uBelly, uBelly2, uSw1, uSw2, uSwP, uFin, uFin2, uFinBandC, uNac;')
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + (kind === 'body' ? body : color));
     };
     mat.customProgramCacheKey = function () { return 'livery-' + kind; };
+    return mat;
+  }
+
+  // winglet paint (optional livery field): {color, disc, r} colours the winglets past the wingtip and puts a disc
+  // (radius r as a fraction of the winglet root chord) halfway up them. Only for winglet types listed in WL.
+  function paintWinglet(mat, W, wv) {
+    var C = function (h, d) { return new THREE.Color(h || d); };
+    if (typeof wv === 'string') wv = { color: wv };
+    var U = {
+      uWc: { value: C(wv.color, '#c3cad3') }, uWd: { value: C(wv.disc, wv.color || '#c3cad3') },
+      uWp: { value: new THREE.Vector4(W.x0, 0.5 * (W.a[0] + W.b[0]), 0.5 * (W.a[1] + W.b[1]), wv.disc ? num(wv.r, 0.3) * W.c : 0) }
+    };
+    mat.onBeforeCompile = function (sh) {
+      Object.keys(U).forEach(function (k) { sh.uniforms[k] = U[k]; });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLp = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\nuniform vec3 uWc, uWd;\nuniform vec4 uWp;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' +
+          'if (abs(vLp.z) > uWp.x + 0.02) { diffuseColor.rgb = uWc; if (length(vLp.xy - uWp.yz) < uWp.w) diffuseColor.rgb = uWd; }');
+    };
+    mat.customProgramCacheKey = function () { return 'livery-winglet'; };
     return mat;
   }
 
@@ -1106,14 +1131,15 @@
     var col = new THREE.Color(0x3a6ea5);
     try { if (!liv && airlineColorHex != null && airlineColorHex !== '') col.set(airlineColorHex); } catch (e) { /* keep default */ }
     var colorMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.42, metalness: 0.08, side: THREE.DoubleSide });
-    var bodyMat = m.body, own = [colorMat];
+    var bodyMat = m.body, wingMat = m.wing, own = [colorMat];
+    if (liv && liv.winglet && G.meta.winglet) { wingMat = paintWinglet(m.wing.clone(), G.meta.winglet, liv.winglet); own.push(wingMat); }
     if (liv) {
       paint(colorMat, 'color', G.meta, liv);
       bodyMat = paint(m.body.clone(), 'body', G.meta, liv); own.push(bodyMat);
     }
     var group = new THREE.Group();
     var tris = 0;
-    [['body', bodyMat], ['wing', m.wing], ['color', colorMat], ['dark', m.dark], ['trim', m.trim], ['hinge', liv ? null : m.dark], ['mask', m.mask]].forEach(function (pair) {
+    [['body', bodyMat], ['wing', wingMat], ['color', colorMat], ['dark', m.dark], ['trim', m.trim], ['hinge', liv ? null : m.dark], ['mask', m.mask]].forEach(function (pair) {
       var geo = G[pair[0]];
       if (!pair[1] || !geo.i.length) return;
       var g = geo.build();
