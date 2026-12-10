@@ -139,7 +139,8 @@ dl.kv dd { margin: 0; text-align: right; }
 @media (max-width: 899px) {
   .only-phone { display: initial; }
   .only-desk { display: none !important; }
-  .bar { flex-wrap: wrap; gap: 8px; }
+  /* no backdrop-filter here: it would make the bar the containing block of the fixed bottom tab bar inside it */
+  .bar { flex-wrap: wrap; gap: 8px; backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); }
   .bar h1 { flex: 1; }
   .filters { order: 5; flex-basis: 100%; flex-wrap: wrap; display: none; padding: 6px 0 4px; }
   .filters.open { display: flex; }
@@ -182,8 +183,8 @@ img.sprite { display: inline-block; max-width: none; zoom: var(--sprite-scale, 1
 .srow .meta { color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .srow .ch i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
 .srow.unk { opacity: .6; }
-.srow.al { grid-template-columns: 6px 1fr auto; }
-.srow.al .sw { grid-row: span 4; align-self: stretch; border-radius: 3px; }
+.srow.al, .srow.opr { grid-template-columns: 6px 1fr auto; }
+.srow.al .sw, .srow.opr .sw { grid-row: span 4; align-self: stretch; border-radius: 3px; }
 .share { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
 .share i { display: block; height: 100%; background: var(--text); border-radius: 3px; }
 .fleet { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; }
@@ -195,7 +196,7 @@ img.sprite { display: inline-block; max-width: none; zoom: var(--sprite-scale, 1
   .srow .tot { grid-column: 2; text-align: left; }
   .srow .share, .srow .meta, .srow .fleet { grid-column: 2; }
   .srow .pic img.sprite { --sprite-scale: .28; }
-  .srow.al { grid-template-columns: 6px 1fr; }
+  .srow.al, .srow.opr { grid-template-columns: 6px 1fr; }
   .lineup img.sprite { --sprite-scale: .3; }
 }
 
@@ -384,3 +385,226 @@ body.pixel .p-sprite img.sprite { position: relative; animation: px-bob 1.2s ste
   body.pixel .p-sprite .sky::before { left: 12%; }
   body.pixel .p-sprite .sky::after { left: 58%; }
 }
+
+/* trains & buses: legend swatches, station markers, Trips rows, panel platform, Stats platform */
+.sw.sq { border-radius: 2px; }
+.chip.op { cursor: default; }
+.chip.op i.rail { width: 16px; height: 5px; border-radius: 0; background: repeating-linear-gradient(90deg, var(--c1) 0 4px, var(--c2) 4px 7px); box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+.chip.op i.bus { width: 16px; height: 3px; border-radius: 0; background: repeating-linear-gradient(90deg, var(--c1) 0 3px, transparent 3px 6px); }
+.lbl.st::before { border-radius: 1px; width: 6px; height: 6px; background: var(--surface); border: 2px solid var(--text); box-shadow: none; left: -3px; top: -3px; box-sizing: border-box; }
+.seg + .seg, select + .seg { margin-left: 2px; }
+.filters { min-width: 0; }
+.filters select { max-width: 170px; min-width: 0; text-overflow: ellipsis; }
+.chip.op.more { color: var(--muted); }
+img.tsprite { image-rendering: pixelated; image-rendering: crisp-edges; vertical-align: bottom; }
+img.tsprite.shrunk { image-rendering: auto; }
+.sec-h { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+.rides-sec { margin-top: 26px; }
+.rides-sec > .sec-h { margin-bottom: 10px; }
+.ride { display: grid; grid-template-columns: 12px 84px minmax(90px, 190px) 76px 1fr auto; gap: 10px; align-items: center; width: 100%; text-align: left;
+  border: 0; border-top: 1px solid var(--line); background: none; padding: 7px 2px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.ride:hover { background: var(--bg); }
+.ride .mut { color: var(--muted); }
+.ride .r { text-align: right; white-space: nowrap; }
+.ride .tp { display: flex; justify-content: center; align-items: center; min-height: 18px; }
+.ride b, .ride .rt { min-width: 0; overflow-wrap: anywhere; }
+.ride.up .mi::after { content: " · upcoming"; }
+.ground-stats { margin-top: 44px; padding-top: 22px; border-top: 2px solid var(--line); }
+.tiles.tiles6 { grid-template-columns: repeat(6, 1fr); }
+.tile span { overflow-wrap: anywhere; }
+.srow.tr .pic img.tsprite { max-width: 150px; }
+
+/* panel: the vehicle at a platform (both modes) */
+.panel.ground .slot { cursor: default; touch-action: auto; }
+.p-train { --wall: #dfe6ec; --wall2: #cfd8e0; --rail: #5b5f66; --plat: #9ea4ab; --tactile: #f7c600;
+  position: relative; height: 100%; min-height: 150px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  background: linear-gradient(var(--wall2) 0 4px, transparent 4px) 0 0 / 100% 28px, linear-gradient(var(--wall), var(--wall2)); }
+:root[data-theme="dark"] .p-train { --wall: #252c36; --wall2: #1c222a; --rail: #8b919a; --plat: #4a5059; }
+.p-train .stn-sign { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); max-width: 86%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: #fff; color: #111; border: 2px solid #1b1b1b; border-bottom: 5px solid #1d4f91; padding: 3px 12px 2px; font-weight: 700; font-size: 13px; z-index: 1; }
+.p-train img.tsprite { position: relative; z-index: 1; margin-bottom: -2px; }
+.p-train .nosprite { color: var(--muted); font-size: 12px; margin-bottom: 18px; }
+.p-train .plat { align-self: stretch; height: 30px; flex: none;
+  background: linear-gradient(var(--rail), var(--rail)) 0 2px / 100% 3px no-repeat, linear-gradient(var(--tactile), var(--tactile)) 0 12px / 100% 4px no-repeat,
+    linear-gradient(transparent 9px, var(--plat) 9px); }
+.p-train.bus .plat { background: linear-gradient(#3c4047, #3c4047) 0 0 / 100% 9px no-repeat, linear-gradient(#e8e8e2, #e8e8e2) 0 9px / 100% 3px no-repeat, linear-gradient(transparent 12px, var(--plat) 12px); }
+
+/* Stats: the platform lineup (station wall, track, platform edge with the yellow line, station-name signs) */
+.platform { --wall: #e4e9ee; --wall2: #d3dbe2; --rail: #50545b; --ballast: #8d8a84; --plat: #b3b8be; --tactile: #f7c600;
+  display: flex; flex-wrap: wrap; align-items: flex-end; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); padding-top: 14px;
+  background: linear-gradient(var(--wall2) 0 3px, transparent 3px) 0 0 / 100% 24px, linear-gradient(var(--wall), var(--wall2)); }
+:root[data-theme="dark"] .platform { --wall: #232a33; --wall2: #1a2028; --rail: #9097a0; --ballast: #3d3b38; --plat: #4a5059; }
+.platform figure { margin: 0; flex: 1 0 auto; display: flex; flex-direction: column; align-items: stretch; cursor: default; min-width: 0; }
+.platform .pl { display: flex; align-items: flex-end; justify-content: center; padding: 0 10px; min-height: 30px; position: relative; z-index: 1; margin-bottom: -3px; }
+.platform .nosprite { color: var(--muted); font-size: 11px; padding-bottom: 8px; }
+.platform .edge { height: 18px; background: linear-gradient(var(--rail), var(--rail)) 0 1px / 100% 2px no-repeat, linear-gradient(var(--ballast), var(--ballast)) 0 3px / 100% 4px no-repeat,
+  linear-gradient(var(--tactile), var(--tactile)) 0 9px / 100% 4px no-repeat, linear-gradient(transparent 7px, var(--plat) 7px); }
+.platform figure.bus .edge { background: linear-gradient(#3c4047, #3c4047) 0 0 / 100% 7px no-repeat, linear-gradient(#e8e8e2, #e8e8e2) 0 7px / 100% 2px no-repeat, linear-gradient(transparent 9px, var(--plat) 9px); }
+.platform figcaption { display: flex; justify-content: center; padding: 6px 6px 12px; background: var(--plat); }
+.platform .stn { font: 700 12px/1.1 var(--font); background: #fff; color: #111; border: 2px solid #1b1b1b; border-bottom: 4px solid #1d4f91; padding: 3px 8px 2px;
+  white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 899px) {
+  .tiles.tiles6 { grid-template-columns: repeat(2, 1fr); }
+  .ride { grid-template-columns: 10px 64px 1fr auto; row-gap: 3px; }
+  .ride .tp { grid-column: 2; grid-row: 2; justify-content: flex-start; overflow: hidden; }
+  .ride .rt { grid-column: 3 / 5; grid-row: 2; color: var(--muted); font-size: 12.5px; }
+  .srow.tr .pic img.tsprite { max-width: 80px; }
+  .platform figure { flex-basis: 50%; }
+  .platform .stn { white-space: normal; text-align: center; overflow-wrap: anywhere; }
+  .platform figcaption { min-height: 60px; align-items: center; } /* one or two sign lines: keep each row's platform edge level */
+  .filters select { max-width: none; }
+}
+
+/* 8-bit mode */
+body.pixel .platform, body.pixel .p-train .stn-sign, body.pixel .platform .stn { border-radius: 0; }
+body.pixel .platform { border: 2px solid var(--pxb); box-shadow: 4px 4px 0 var(--pxs); background: repeating-linear-gradient(var(--wall) 0 20px, var(--wall2) 20px 24px); }
+body.pixel .platform .stn, body.pixel .p-train .stn-sign { font-family: var(--font); font-size: 8px; line-height: 1.5; }
+body.pixel .sec-h { font-size: 14px; text-transform: uppercase; }
+body.pixel .ride { border-top: 2px dotted var(--line); font-size: 9px; }
+body.pixel .ride:hover { outline: 2px solid var(--pxb); outline-offset: -2px; }
+body.pixel .ground-stats { border-top: 2px solid var(--pxb); }
+body.pixel .p-train { background: var(--sky); justify-content: flex-end; align-items: center; }
+body.pixel .p-train img.tsprite { animation: px-bob 1.2s steps(1) infinite; }
+body.pixel .chip.op i.rail { box-shadow: none; }
+body.pixel .lbl.st::before { box-shadow: none; }
+@media (max-width: 899px) { body.pixel .ride { font-size: 8px; gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { body.pixel .p-train img.tsprite { animation: none !important; } }
+
+/* Hangar / Rail yard / Bus depot dropdown in the tab bar */
+.dd { position: relative; display: flex; }
+.dd-btn { border: 0; background: none; color: var(--muted); padding: 6px 10px; border-radius: 8px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.dd-btn i { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; }
+.dd-btn.cur { color: var(--text); background: var(--line); }
+.dd-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 150px; display: flex; flex-direction: column; gap: 2px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 4px; }
+.tabs .dd-menu a { display: block; flex: none; text-align: left; padding: 7px 10px; border-radius: 6px; white-space: nowrap; }
+.tabs .dd-menu a:hover { background: var(--bg); color: var(--text); }
+@media (max-width: 899px) {
+  .dd { flex: 1; }
+  .dd-btn { width: 100%; justify-content: center; padding: 6px 4px; }
+  .dd-menu { top: auto; bottom: calc(100% + 10px); right: 4px; }
+}
+body.pixel .dd-btn { font-size: 10px; padding: 6px 8px; border: 2px solid transparent; }
+body.pixel .dd-btn.cur { background: var(--text); color: var(--surface); border-color: var(--pxb); }
+body.pixel .dd-menu { border: 2px solid var(--pxb); box-shadow: 4px 4px 0 var(--pxs); padding: 2px; }
+body.pixel .tabs .dd-menu a { font-size: 10px; border: 0; }
+body.pixel .tabs .dd-menu a[aria-current="page"] { background: var(--text); color: var(--surface); }
+@media (max-width: 899px) { body.pixel .dd-btn { font-size: 9px; padding: 6px 2px; } body.pixel .tabs .dd-menu a { font-size: 9px; } }
+
+/* shared: whole-number sprite scale, caption chips */
+img.tsprite.whole { image-rendering: pixelated; image-rendering: crisp-edges; }
+.road .meta, .bay2 .meta { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 11.5px; }
+.road .ch i, .bay2 .ch i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+.road .cnt, .bay2 .cnt { color: var(--tactile, #f7c600); }
+
+/* the rail yard: depot shed with roller doors and yard lamps behind; stabling roads with catenary, rails, sleepers and ballast */
+.yard { --sky1: #9fb6c9; --sky2: #d9e3ea; --brick: #8a4b3a; --brick2: #7a4031; --roof: #3a3f46; --door: #a9b0b7; --door2: #8d959d;
+  --mast: #6f7780; --wire: #2c3036; --rail: #c9ccd1; --sleeper: #4a3b30; --ballast: #8c867c; --ballast2: #6f6a61; --walk: #3a3e44; --tactile: #f7c600;
+  border-radius: 14px 14px 6px 6px; overflow: hidden; border: 1px solid var(--line); background: var(--walk); }
+:root[data-theme="dark"] .yard { --sky1: #121a2b; --sky2: #26324a; --brick: #5a3329; --brick2: #4b2a22; --roof: #1b1f24; --door: #59616b; --door2: #474e57;
+  --mast: #59616b; --wire: #9aa3ad; --rail: #aeb3ba; --ballast: #4e4a44; --ballast2: #3d3a35; --walk: #24282d; }
+.yard-back { position: relative; height: 112px; background: radial-gradient(circle at calc(9% + 2px) 22px, #fff6c8 0 4px, rgba(255,236,170,.5) 5px, transparent 28px),
+    radial-gradient(circle at calc(91% - 2px) 22px, #fff6c8 0 4px, rgba(255,236,170,.5) 5px, transparent 28px), linear-gradient(var(--sky1), var(--sky2)); display: flex; align-items: flex-end; justify-content: center; }
+/* yard lamps: tall posts with a lit head and a pool of light */
+.yard-back::before, .yard-back::after { content: ""; position: absolute; bottom: 0; width: 4px; height: 86px; background: var(--mast); }
+.yard-back::before { left: 9%; }
+.yard-back::after { right: 9%; }
+.shed { position: relative; width: min(74%, 620px); height: 78px; display: flex; align-items: flex-end; justify-content: space-evenly; padding: 0 4% 0;
+  background: repeating-linear-gradient(0deg, transparent 0 6px, var(--brick2) 6px 7px), var(--brick); }
+.shed::before { content: ""; position: absolute; left: -10px; right: -10px; top: -22px; height: 24px; background: var(--roof);
+  clip-path: polygon(0 100%, 0 70%, 12.5% 0, 12.5% 70%, 25% 0, 25% 70%, 37.5% 0, 37.5% 70%, 50% 0, 50% 70%, 62.5% 0, 62.5% 70%, 75% 0, 75% 70%, 87.5% 0, 87.5% 70%, 100% 0, 100% 100%); }
+.shed i { width: 17%; height: 60px; background: repeating-linear-gradient(var(--door) 0 4px, var(--door2) 4px 5px); border: 3px solid var(--roof); border-bottom: 0; }
+.shed-sign { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); background: #f2f2ee; color: #1b1b1b; font-weight: 800; font-size: 10px;
+  letter-spacing: .16em; text-transform: uppercase; padding: 1px 8px; border: 2px solid #1b1b1b; z-index: 1; }
+.roads { display: flex; flex-direction: column; }
+.road { margin: 0; display: grid; grid-template-columns: 56px 1fr; min-width: 0; }
+.road .board { grid-row: span 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(var(--mast), var(--mast)) 50% 100% / 3px 50% no-repeat, var(--walk); }
+.road .board span { min-width: 30px; padding: 3px 4px; text-align: center; background: #111; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.2;
+  border: 2px solid #f2f2ee; box-shadow: 0 0 0 2px #111; }
+.road .line { position: relative; min-width: 0; min-height: 92px; display: flex; align-items: flex-end; padding: 24px 14px 12px; overflow: hidden;
+  background:
+    linear-gradient(var(--wire), var(--wire)) 0 5px / 100% 1px no-repeat,
+    linear-gradient(var(--wire), var(--wire)) 0 13px / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 180px, var(--mast) 180px 184px, transparent 184px 260px) 0 0 / 100% calc(100% - 12px) no-repeat,
+    linear-gradient(var(--rail), var(--rail)) 0 calc(100% - 10px) / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--sleeper) 0 6px, transparent 6px 13px) 0 calc(100% - 6px) / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, var(--ballast) 0 3px, var(--ballast2) 3px 5px, var(--ballast) 5px 9px) 0 100% / 100% 10px no-repeat,
+    linear-gradient(var(--sky2), color-mix(in srgb, var(--sky2) 70%, var(--walk))); }
+.road .line img.tsprite { position: relative; z-index: 1; }
+.road .nosprite { color: var(--muted); font-size: 12px; padding-bottom: 14px; }
+.road figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 7px 14px 10px; color: #e6e9ed; background: var(--walk);
+  border-bottom: 2px solid color-mix(in srgb, var(--walk) 70%, #000); }
+.road .vn { font-size: 13px; }
+.road .meta { color: #b9c1cb; }
+
+/* the bus depot: garage canopy with a fuel island; concrete apron with painted bays and bay numbers */
+.depot { --steel: #59616b; --canopy: #2f353d; --under: #d9dcdf; --concrete: #c9c8c2; --joint: rgba(0,0,0,.08); --paint: #f4f4ee; --tactile: #f7c600;
+  border-radius: 14px 14px 6px 6px; overflow: hidden; border: 1px solid var(--line); background: var(--concrete); }
+:root[data-theme="dark"] .depot { --steel: #6b737d; --canopy: #1a1e23; --under: #3a4048; --concrete: #4a4b4d; --joint: rgba(0,0,0,.25); --paint: #d9d9d2; }
+.canopy { position: relative; height: 84px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(var(--canopy) 0 18px, transparent 18px),
+    repeating-linear-gradient(90deg, transparent 0 116px, var(--steel) 116px 122px) 0 18px / 100% 100% no-repeat,
+    linear-gradient(var(--under), color-mix(in srgb, var(--under) 80%, #000)); }
+.dep-sign { background: #1d4f91; color: #fff; font-weight: 800; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; padding: 4px 14px; border: 3px solid #f2f2ee; margin-top: 18px; }
+.fuel { position: absolute; right: 14px; bottom: 0; display: flex; align-items: flex-end; gap: 8px; padding: 0 10px 6px; height: 50px;
+  background: repeating-linear-gradient(45deg, #1b1b1b 0 6px, var(--tactile) 6px 12px) 0 100% / 100% 6px no-repeat; }
+.fuel b { position: absolute; top: -2px; left: 50%; transform: translateX(-50%); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; background: #c8202f; color: #fff; padding: 0 5px; }
+.fuel i { width: 14px; height: 28px; background: linear-gradient(#1b1b1b 0 6px, transparent 6px) 3px 6px / 8px 12px no-repeat, #e8e8e2; border: 2px solid #1b1b1b; }
+.apron { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  background: repeating-linear-gradient(90deg, transparent 0 79px, var(--joint) 79px 80px), repeating-linear-gradient(transparent 0 79px, var(--joint) 79px 80px), var(--concrete); }
+.bay2 { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 10px 10px 12px;
+  box-shadow: inset 3px 0 0 var(--paint), inset -3px 0 0 var(--paint); }
+.bay-sign { display: flex; align-items: center; gap: 6px; background: #1d4f91; color: #fff; border: 2px solid #f2f2ee; padding: 1px 8px; box-shadow: 0 0 0 2px #1d4f91; }
+.bay-sign span { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.bay-sign b { font-size: 15px; }
+.bay2 .spot { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 84px; padding: 12px 0 4px; width: 100%; }
+.bay2 .spot img.tsprite { filter: drop-shadow(0 4px 2px rgba(0,0,0,.25)); }
+.bay2 .nosprite { color: var(--muted); font-size: 12px; }
+.bay2 .paint { color: var(--paint); font-weight: 900; font-size: 26px; line-height: 1; letter-spacing: .05em; opacity: .9; margin: 2px 0 6px;
+  text-shadow: 0 1px 0 rgba(0,0,0,.15); }
+.bay2 figcaption { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text); }
+.bay2 .meta { justify-content: center; color: color-mix(in srgb, var(--text) 75%, transparent); }
+.bay2 .cnt { color: inherit; opacity: .75; }
+
+@media (max-width: 899px) {
+  .road { grid-template-columns: 44px 1fr; }
+  .road .board span { min-width: 26px; font-size: 13px; }
+  .road .line { padding: 22px 8px 12px; min-height: 80px; }
+  .shed { width: 86%; }
+  .apron { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fuel { right: 6px; transform: scale(.8); transform-origin: 100% 100%; }
+  .dep-sign { font-size: 11px; }
+}
+
+/* 8-bit */
+body.pixel .yard, body.pixel .depot { border: 2px solid var(--pxb); box-shadow: 4px 4px 0 var(--pxs); }
+body.pixel .shed-sign, body.pixel .dep-sign, body.pixel .fuel b { font-size: 8px; font-family: var(--font); }
+body.pixel .road .board span, body.pixel .bay-sign b { font-size: 10px; }
+body.pixel .bay-sign span { font-size: 7px; }
+body.pixel .road .vn, body.pixel .bay2 .vn { font-size: 9px; }
+body.pixel .road .meta, body.pixel .bay2 .meta { font-size: 8px; line-height: 1.7; }
+body.pixel .bay2 .paint { font-size: 18px; }
+body.pixel .bay2 .spot img.tsprite { filter: none; }
+body.pixel .road .line { background:
+    linear-gradient(var(--wire), var(--wire)) 0 4px / 100% 2px no-repeat,
+    linear-gradient(var(--wire), var(--wire)) 0 12px / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 180px, var(--mast) 180px 184px, transparent 184px 260px) 0 0 / 100% calc(100% - 12px) no-repeat,
+    linear-gradient(var(--rail), var(--rail)) 0 calc(100% - 10px) / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--sleeper) 0 6px, transparent 6px 12px) 0 calc(100% - 6px) / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, var(--ballast) 0 4px, var(--ballast2) 4px 6px) 0 100% / 100% 10px no-repeat, var(--sky2); }
+body.pixel .shed::before { clip-path: polygon(0 100%, 0 66%, 12% 66%, 12% 0, 25% 0, 25% 66%, 37% 66%, 37% 0, 50% 0, 50% 66%, 62% 66%, 62% 0, 75% 0, 75% 66%, 87% 66%, 87% 0, 100% 0, 100% 100%); }
+body.pixel .yard-back { background: linear-gradient(var(--sky1) 0 50%, var(--sky2) 50%); }
+body.pixel .canopy { background: linear-gradient(var(--canopy) 0 18px, transparent 18px), repeating-linear-gradient(90deg, transparent 0 116px, var(--steel) 116px 122px) 0 18px / 100% 100% no-repeat, var(--under); }
+
+/* estimated (reconstructed) flights */
+.badge.est { color: var(--muted); border-style: dotted; font-weight: 500; }
+.leg b { min-width: 0; overflow-wrap: anywhere; }
+.leg small.est { display: block; font-size: 10.5px; line-height: 1.1; font-weight: 500; color: var(--muted); font-style: italic; }
+.est-note { margin: 4px 0 0; }
+.bay.special .plaque { border-left-style: double; border-left-width: 7px; }
+body.pixel .badge.est { border-style: dashed; }
+body.pixel .leg small.est { font-size: 7px; font-style: normal; }
+.route small.credit{display:block;font-size:.72em;opacity:.7;margin-top:.2em}

@@ -9,3 +9,6 @@ dev/flights/airports.json
 dev/flights/tests/_sprite_out.png
 __pycache__/
 dev/flights/sprites.json
+dev/flights/ground.csv
+dev/flights/stations.json
+dev/flights/aircraft/liveries.private.json

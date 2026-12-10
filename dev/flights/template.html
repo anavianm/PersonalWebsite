@@ -24,13 +24,25 @@
     </div>
     <select id="f-year" aria-label="Year"><option value="all">All years</option></select>
     <select id="f-airline" aria-label="Airline"><option value="all">All airlines</option></select>
+    <div class="seg" id="f-mode" role="group" aria-label="Show on the globe" hidden>
+      <button data-v="flights" aria-pressed="false">Flights</button>
+      <button data-v="trains" aria-pressed="false">Trains</button>
+      <button data-v="both" aria-pressed="true">Both</button>
+    </div>
     <div class="legend only-phone" id="legend-phone"></div>
   </div>
   <nav class="tabs" aria-label="Views">
     <a href="#globe" data-view="globe">Globe</a>
     <a href="#trips" data-view="trips">Trips</a>
     <a href="#stats" data-view="stats">Stats</a>
-    <a href="#hangar" data-view="hangar">Hangar</a>
+    <div class="dd" id="dd">
+      <button type="button" class="dd-btn" id="dd-btn" aria-expanded="false" aria-controls="dd-menu"><span id="dd-label">Hangar</span><i aria-hidden="true"></i></button>
+      <div class="dd-menu" id="dd-menu" hidden>
+        <a href="#hangar" data-view="hangar">Hangar</a>
+        <a href="#railyard" data-view="railyard">Rail yard</a>
+        <a href="#busdepot" data-view="busdepot">Bus depot</a>
+      </div>
+    </div>
   </nav>
   <button class="icon-btn" id="theme-btn" aria-label="Theme: auto">◐</button>
 </header>
@@ -71,6 +83,8 @@
 <main class="page" id="view-trips" hidden aria-label="Trips"></main>
 <main class="page" id="view-stats" hidden aria-label="Stats"></main>
 <main class="page" id="view-hangar" hidden aria-label="Hangar"></main>
+<main class="page" id="view-railyard" hidden aria-label="Rail yard"></main>
+<main class="page" id="view-busdepot" hidden aria-label="Bus depot"></main>
 
 <div class="fatal" id="fatal" hidden></div>
 
@@ -82,6 +96,7 @@
 <script>/*__PLANE__*/</script>
 <script>/*__SPRITES__*/</script>
 <script>/*__SPRITE__*/</script>
+<script>/*__TRAINSPRITE__*/</script>
 <script>/*__APP__*/</script>
 </body>
 </html>

@@ -1,0 +1,473 @@
+"""Trains & buses ("ground rides") test for app.js. Run on the PC:  /root/pwenv/bin/python tests/test_ground.py [--real DATA.json] [--shots DIR]
+Default: the flight fixture (tests/fixture_data.json) plus SYNTHETIC rides and stations defined below (no real trip data).
+--real: use a real data.json instead; every expected count is derived from that file at runtime.
+--shots: save screenshots (deviceScaleFactor 1) to DIR.
+If trains/trainsprite.js is not inlined yet, a stub window.TrainSprite is injected before app.js."""
+import argparse, functools, http.server, json, pathlib, sys, tempfile, threading
+from playwright.sync_api import sync_playwright
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import build  # noqa: E402
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--real")
+ap.add_argument("--shots")
+args = ap.parse_args()
+
+if args.real:
+    DATA = json.loads(pathlib.Path(args.real).read_text())
+else:
+    DATA = json.loads((HERE / "fixture_data.json").read_text())
+    # synthetic stations and rides (made-up codes and names)
+    DATA["stations"] = {
+        "AAA": {"lat": 48.84, "lon": 2.37, "name": "Alpha Central", "country": "FR"},
+        "BBB": {"lat": 45.76, "lon": 4.86, "name": "Bravo Junction", "country": "FR"},
+        "CCC": {"lat": 43.30, "lon": 5.38, "name": "Charlie Coach Bay", "country": "FR"},
+        "DDD": {"lat": 40.41, "lon": -3.69, "name": "Delta Terminus", "country": "ES"},
+        "EEE": {"lat": 39.86, "lon": -4.03, "name": "Echo Halt", "country": "ES"},
+    }
+    DATA["rides"] = [
+        {"date": "2024-05-01", "train": "Test Express 1", "operator": "Rail A", "service": "high_speed", "vehicle": "Test HSR", "from": "AAA", "to": "BBB", "status": "taken", "miles": 243},
+        {"date": "2025-02-03", "train": "Test Express 2", "operator": "Rail A", "service": "high_speed", "vehicle": "Test HSR", "from": "BBB", "to": "AAA", "status": "taken", "miles": 243},
+        {"date": "2025-04-09", "train": "Local 3", "operator": "Rail B", "service": "commuter", "vehicle": "Test EMU", "from": "DDD", "to": "EEE", "status": "taken", "miles": 42},
+        {"date": "2026-01-20", "train": "Coach 9", "operator": "Bus Co", "service": "bus", "vehicle": "Test Coach", "from": "BBB", "to": "CCC", "status": "upcoming", "miles": 172},
+    ]
+    # synthetic estimated legs and a special-livery leg (est: reconstructed; livery: paint only)
+    DATA["airports"]["CTS"] = {"lat": 42.7752, "lon": 141.6923, "city": "Sapporo", "country": "JP"}
+    DATA["legs"] += [
+        {"date": "2009-08-01", "flight": "GK5xx", "airline": "Jetstar Japan", "from": "HND", "to": "CTS", "aircraft": "Airbus A320", "status": "flown", "miles": 510, "est": True},
+        {"date": "2010-07-20", "flight": "NH55", "airline": "ANA", "from": "HND", "to": "CTS", "aircraft": "Boeing 747-400", "status": "flown", "miles": 510, "est": True, "livery": "ANA Pokémon Jet"},
+        {"date": "2010-07-25", "flight": "NH60", "airline": "ANA", "from": "CTS", "to": "HND", "aircraft": "Boeing 747-400", "status": "flown", "miles": 510},
+    ]
+RIDES, STATIONS = DATA.get("rides", []), DATA.get("stations", {})
+EST = [l for l in DATA["legs"] if l.get("est")]
+LIV = [l for l in DATA["legs"] if l.get("livery")]
+# build.py: a livery leg's sprite is baked under type|livery
+_pairs = build.sprite_pairs(DATA)
+assert all(l["aircraft"] + "|" + l["livery"] in _pairs for l in LIV), "sprite_pairs misses a livery key"
+assert RIDES, "no rides in the data"
+YEARS = sorted({r["date"][:4] for r in RIDES}, reverse=True)
+# expected numbers, derived from the data
+N_RIDES, N_VEH, N_OPS = len(RIDES), len({r["vehicle"] for r in RIDES}), len({r["operator"] for r in RIDES})
+N_ST = len({c for r in RIDES for c in (r["from"], r["to"])})
+N_ROUTES = len({(tuple(sorted((r["from"], r["to"]))), r["operator"], r["service"] == "bus") for r in RIDES})
+
+STUB = """<script>if(!window.TrainSprite){window.__stubTrain=1;var tc={};window.TrainSprite={
+kind:function(v){return /coach|bus/i.test(v)?'bus':'train';},
+colors:function(v){return {primary:/coach|bus/i.test(v)?'#2a9d3a':'#c8102e',secondary:'#f2f2f2'};},
+url:function(v){if(!tc[v]){var c=document.createElement('canvas');c.width=48;c.height=12;var g=c.getContext('2d');
+g.fillStyle=this.colors(v).primary;g.fillRect(0,2,48,8);g.fillStyle='#222';g.fillRect(4,10,4,2);g.fillRect(40,10,4,2);tc[v]=c.toDataURL();}return tc[v];},
+list:function(){return Object.keys(tc);}};}</script>"""
+html = build.build_page()
+app = (HERE.parent / "app.js").read_text()
+assert "<script>" + app in html
+REAL_TS = "TrainSprite" in html.replace(app, "")
+USING = "real trainsprite.js" if REAL_TS else "STUB TrainSprite"
+html_stub = html.replace("<script>" + app, STUB + "<script>" + app, 1)
+
+SITE = pathlib.Path(tempfile.mkdtemp(dir="/root/pm-lead" if pathlib.Path("/root/pm-lead").is_dir() else None))
+(SITE / "index.html").write_text(html_stub)
+(SITE / "nosprite.html").write_text(html)  # no stub: TrainSprite undefined unless the real file is inlined
+(SITE / "data.json").write_text(json.dumps(DATA))
+# a copy with train rides only (Bus depot entry must be hidden)
+(SITE / "trainonly").mkdir()
+(SITE / "trainonly" / "index.html").write_text(html_stub)
+(SITE / "trainonly" / "data.json").write_text(json.dumps({**DATA, "rides": [r for r in RIDES if r["service"] != "bus"]}))
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+_srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(SITE)))
+threading.Thread(target=_srv.serve_forever, daemon=True).start()
+BASE = "http://127.0.0.1:%d/" % _srv.server_address[1]
+fails = []
+
+
+def check(name, ok, info=""):
+    print(("PASS " if ok else "FAIL ") + name + (" " + str(info) if info else ""))
+    if not ok:
+        fails.append(name)
+
+
+def new_page(b, query="", w=1280, h=800, page="index.html", mode=None, dark=False):
+    ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, color_scheme="dark" if dark else "light")
+    if mode:
+        ctx.add_init_script("localStorage.setItem('flights-mode', %s)" % json.dumps(mode))
+    pg = ctx.new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
+    pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)
+    pg.goto(BASE + page + query, timeout=90000)
+    pg.wait_for_function("document.querySelector('#totals b')", timeout=60000)
+    return pg, errs
+
+
+def shot(pg, name):
+    if args.shots:
+        (pathlib.Path(args.shots) / name).parent.mkdir(parents=True, exist_ok=True)
+        pg.wait_for_timeout(400)
+        pg.screenshot(path=str(pathlib.Path(args.shots) / name))
+
+
+def no_hscroll(pg, sel):
+    return pg.evaluate("s => document.documentElement.scrollWidth <= innerWidth && (!document.querySelector(s) || document.querySelector(s).scrollWidth <= innerWidth)", sel)
+
+
+def sprites_loaded(pg, sel):
+    pg.wait_for_function("s => [...document.querySelectorAll(s)].length > 0 && [...document.querySelectorAll(s)].every(i => i.complete && i.naturalWidth > 0)", arg=sel, timeout=20000)
+
+
+def settle(pg):
+    pg.wait_for_timeout(1400)  # camera fly-to (1.1 s) and the arc rescale after it
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+    w = b.new_page(); w.set_default_timeout(240000)
+    w.evaluate("!!document.createElement('canvas').getContext('webgl2')"); w.close()
+
+    # ---- globe: mode toggle ----
+    pg, errs = new_page(b, mode="both")
+    check("WebGL available", pg.evaluate("window.__flightsDebug.programs") > 0)
+    check("mode control visible", pg.locator("#f-mode").is_visible())
+    check("default mode both: ride lines + arcs", pg.evaluate("[__flightsDebug.mode, __flightsDebug.rides, __flightsDebug.arcs > 0]") == ["both", N_ROUTES, True],
+          pg.evaluate("[__flightsDebug.mode, __flightsDebug.rides, __flightsDebug.arcs]"))
+    check("body data-mode=both", pg.evaluate("document.body.dataset.mode") == "both")
+    check("station labels shown", pg.evaluate("[...document.querySelectorAll('.lbl.st')].filter(e => e.style.display !== 'none').length") > 0)
+    check("totals mention rides", "ride" in pg.locator("#totals").inner_text())
+    settle(pg); shot(pg, "globe-both.png")
+    pg.click("#f-mode button[data-v=trains]"); settle(pg)
+    check("trains: rides shown, no arcs", pg.evaluate("[__flightsDebug.rides, __flightsDebug.arcs]") == [N_ROUTES, 0])
+    check("trains: no airport labels", pg.evaluate("[...document.querySelectorAll('.lbl.ap:not(.st)')].every(e => e.style.display === 'none')"))
+    check("trains: persisted", pg.evaluate("localStorage.getItem('flights-mode')") == "trains")
+    check("trains: pressed state", pg.locator("#f-mode button[data-v=trains]").get_attribute("aria-pressed") == "true")
+    check("trains: totals have no flights", "flight" not in pg.locator("#totals").inner_text())
+    shot(pg, "globe-trains.png")
+    pg.click("#f-mode button[data-v=flights]"); pg.wait_for_timeout(300)
+    check("flights: no rides, arcs", pg.evaluate("[__flightsDebug.rides, __flightsDebug.arcs > 0]") == [0, True])
+    check("flights: no station labels", pg.evaluate("[...document.querySelectorAll('.lbl.st')].every(e => e.style.display === 'none')"))
+    pg.click("#f-mode button[data-v=both]")
+    check("both again", pg.evaluate("[__flightsDebug.rides, __flightsDebug.arcs > 0]") == [N_ROUTES, True])
+
+    # ---- Trips ----
+    pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .rides-sec")
+    check("trips: rides section, one row per ride", pg.locator("#view-trips .rides-sec .ride").count() == N_RIDES)
+    check("trips: years newest first", pg.locator("#view-trips .rides-sec .trip h3").all_inner_texts() == YEARS)
+    check("trips: flights still listed", pg.locator("#view-trips .leg").count() == len(DATA["legs"]))
+    sprites_loaded(pg, "#view-trips .ride img.sprite")
+    check("trips: mini sprite per ride", pg.locator("#view-trips .ride img.sprite").count() == N_RIDES)
+    shot(pg, "trips.png")
+    first = pg.evaluate("""() => { const d = [...document.querySelectorAll('#view-trips .ride')][0]; return d.getAttribute('aria-label'); }""")
+    pg.click("#view-trips .ride >> nth=0")
+    pg.wait_for_function("!document.querySelector('#panel').hidden")
+    # the first row is the newest ride
+    newest = sorted(RIDES, key=lambda r: r["date"], reverse=True)[0]
+    body = pg.locator("#p-body").inner_text()
+    check("ride panel: station names", STATIONS[newest["from"]]["name"] in body and STATIONS[newest["to"]]["name"] in body, first)
+    check("ride panel: title is the train", pg.locator("#p-title").inner_text() == newest["train"])
+    check("ride panel: operator, vehicle, service", newest["operator"] in pg.locator("#p-sub").inner_text() and newest["vehicle"] in body
+          and any(s in body for s in ("High-speed rail", "Intercity rail", "Commuter rail", "Airport express", "Coach bus")))
+    sprites_loaded(pg, ".p-train img.sprite")
+    check("ride panel: sprite, no 3D model", pg.locator(".p-train img.sprite").count() == 1 and not pg.evaluate("__flightsDebug.model"))
+    check("ride panel: sprite fits", pg.evaluate("(() => { const i = document.querySelector('.p-train img.sprite'), p = i.parentElement; return i.getBoundingClientRect().width <= p.clientWidth; })()"))
+    check("ride panel: no flyer", not pg.evaluate("__flightsDebug.flyer"))
+    settle(pg); shot(pg, "ride-panel.png")
+    pg.click("#p-close")
+    check("panel closes", pg.evaluate("document.querySelector('#panel').hidden"))
+
+    # ---- click a ride line on the globe ----
+    settle(pg)
+    # ride lines whose middle is on screen and not under the HUD, bar or controls; a flight arc passing over a ride
+    # line is picked first (nearest hit), so try them until the tip shows a ride
+    cands = pg.evaluate("""(() => { const out = []; for (let i = 0; i < 500; i++) { const q = __flightsDebug.rideAt(i);
+      if (q && q[0] > 0 && q[1] > 0 && q[0] < innerWidth && q[1] < innerHeight && document.elementFromPoint(q[0], q[1]) === document.querySelector('#gl')) out.push(q); } return out; })()""")
+    xy = None
+    for q in cands:
+        pg.mouse.move(q[0], q[1]); pg.wait_for_timeout(250)
+        if pg.evaluate("document.querySelector('#tip').classList.contains('on')") and "ride" in pg.locator("#tip").inner_text():
+            xy = q
+            break
+    check("globe hover: ride tip", xy is not None, f"{len(cands)} on screen")
+    if xy:
+        pg.mouse.click(xy[0], xy[1])
+        pg.wait_for_function("!document.querySelector('#panel').hidden", timeout=5000)
+        check("globe click: ride panel", pg.locator(".p-train").count() == 1 and any(s["name"] in pg.locator("#p-body").inner_text() for s in STATIONS.values()))
+        pg.click("#p-close")
+
+    # ---- Stats ----
+    pg.evaluate("location.hash='stats'"); pg.wait_for_selector("#view-stats .ground-stats")
+    t = lambda c: pg.locator(f".ground-stats .{c} b").inner_text().replace(",", "")
+    rail = sum(r["miles"] for r in RIDES if r["service"] != "bus"); bus = sum(r["miles"] for r in RIDES if r["service"] == "bus")
+    check("stats: tiles match data", [t("t-rides"), t("t-stations"), t("t-ops")] == [str(N_RIDES), str(N_ST), str(N_OPS)],
+          [t("t-rides"), t("t-stations"), t("t-ops")])
+    check("stats: rail and bus miles", t("t-rail") == f"{rail} mi" and t("t-bus") == f"{bus} mi", [t("t-rail"), t("t-bus")])
+    check("stats: longest ride", t("t-long") == f"{max(r['miles'] for r in RIDES)} mi")
+    check("stats: platform, one per vehicle", pg.locator(".platform figure").count() == N_VEH)
+    check("stats: platform edge + station sign", pg.locator(".platform figure .edge").count() == N_VEH and "×" in pg.locator(".platform .stn").first.inner_text())
+    check("stats: by train type rows", pg.locator(".srow.tr").count() == N_VEH)
+    check("stats: by operator rows", pg.locator(".srow.opr").count() == N_OPS)
+    check("stats: flight stats kept", pg.locator("#view-stats .lineup").count() == 1 and pg.locator(".srow.al").count() == len({l["airline"] for l in DATA["legs"]}))
+    check("stats: trains after flights", pg.evaluate("!!(document.querySelector('#view-stats .charts').compareDocumentPosition(document.querySelector('.ground-stats')) & 4)"))
+    pg.evaluate("location.hash='hangar'"); pg.wait_for_selector("#view-hangar .bay")
+    check("hangar: planes only", pg.locator("#view-hangar .tsprite").count() == 0)
+    pg.evaluate("location.hash='stats'"); pg.wait_for_selector("#view-stats .ground-stats")
+    sprites_loaded(pg, ".platform img.sprite")
+    pg.evaluate("document.querySelector('.ground-stats').scrollIntoView()"); shot(pg, "stats-trains.png")
+
+    # ---- filters: year applies to rides, airline does not ----
+    y = YEARS[0]
+    pg.select_option("#f-year", y)
+    pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .wrap")
+    check("year filter applies to rides", pg.locator("#view-trips .ride").count() == sum(r["date"][:4] == y for r in RIDES))
+    pg.select_option("#f-year", "all")
+    al = DATA["legs"][0]["airline"]
+    pg.select_option("#f-airline", al)
+    pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .rides-sec")
+    check("airline filter leaves rides", pg.locator("#view-trips .ride").count() == N_RIDES)
+    pg.select_option("#f-airline", "all")
+    pg.click("#f-status button[data-v=upcoming]")
+    check("status upcoming applies to rides", pg.locator("#view-trips .ride").count() == sum(r["status"] == "upcoming" for r in RIDES))
+    check("upcoming ride rows styled", pg.locator("#view-trips .ride.up").count() == pg.locator("#view-trips .ride").count())
+    pg.click("#f-status button[data-v=all]")
+
+    # ---- flat map ----
+    pg.evaluate("location.hash='globe'"); pg.wait_for_timeout(200)
+    pg.click("#z-flat")
+    check("flat: ride routes drawn", pg.evaluate("__flightsDebug.flatRoutes") >= N_ROUTES + 1)
+    pg.click("#f-mode button[data-v=trains]")
+    check("flat trains: only rides", pg.evaluate("__flightsDebug.flatRoutes") == N_ROUTES)
+    shot(pg, "flat-trains.png")
+    pg.click("#f-mode button[data-v=both]"); pg.click("#z-flat")
+    check("no page errors", not errs, errs[:3])
+    pg.close()
+
+    # ---- persisted mode on reload ----
+    pg, errs = new_page(b, mode="trains")
+    check("reload: trains mode kept", pg.evaluate("[__flightsDebug.mode, __flightsDebug.arcs]") == ["trains", 0])
+    pg.close()
+
+    # ---- 8-bit mode ----
+    pg, errs = new_page(b, "?pixel=1", mode="both")
+    check("pixel: ride lines", pg.evaluate("__flightsDebug.rides") == N_ROUTES)
+    pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .ride")
+    pg.click("#view-trips .ride >> nth=0"); pg.wait_for_function("!document.querySelector('#panel').hidden")
+    sprites_loaded(pg, ".p-train img.sprite")
+    check("pixel: ride panel sprite", pg.locator(".p-train img.sprite").count() == 1 and pg.evaluate("getComputedStyle(document.querySelector('.p-train img.sprite')).imageRendering") in ("pixelated", "crisp-edges"))
+    pg.click("#z-pixel"); pg.wait_for_timeout(300)
+    check("pixel off with ride panel open: still a sprite, no model", pg.locator(".p-train img.sprite").count() == 1 and not pg.evaluate("__flightsDebug.model"))
+    pg.click("#z-pixel")
+    pg.evaluate("location.hash='stats'"); pg.wait_for_selector(".ground-stats")
+    settle(pg); pg.evaluate("document.querySelector('.ground-stats').scrollIntoView()"); shot(pg, "stats-pixel.png")
+    pg.evaluate("location.hash='globe'"); settle(pg); shot(pg, "globe-pixel.png")
+    pg.click("#z-flat"); pg.wait_for_timeout(300); shot(pg, "flat-pixel.png")
+    check("pixel: no page errors", not errs, errs[:3])
+    pg.close()
+
+    # ---- phone ----
+    pg, errs = new_page(b, "", 390, 844, mode="both")
+    settle(pg); shot(pg, "phone-globe.png")
+    for h in ("trips", "stats"):
+        pg.evaluate(f"location.hash='{h}'"); pg.wait_for_timeout(700)
+        check(f"phone {h}: no horizontal scroll", no_hscroll(pg, f"#view-{h}"))
+    pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .rides-sec")
+    pg.evaluate("document.querySelector('.rides-sec').scrollIntoView()"); shot(pg, "phone-trips.png")
+    pg.evaluate("location.hash='stats'"); pg.wait_for_selector(".ground-stats")
+    pg.evaluate("document.querySelector('.ground-stats').scrollIntoView()"); shot(pg, "phone-stats.png")
+    pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .ride")
+    pg.click("#view-trips .ride >> nth=0"); pg.wait_for_function("!document.querySelector('#panel').hidden")
+    settle(pg)
+    check("phone: ride panel, no horizontal scroll", no_hscroll(pg, "#panel"))
+    shot(pg, "phone-ride-panel.png")
+    pg.click("#filter-btn"); pg.wait_for_timeout(200)
+    check("phone: mode control in filters", pg.locator("#f-mode").is_visible() and no_hscroll(pg, ".bar"))
+    shot(pg, "phone-filters.png")
+    check("phone: no page errors", not errs, errs[:3])
+    pg.close()
+
+    # ---- Hangar / Rail yard / Bus depot dropdown ----
+    from collections import Counter
+    per_vehicle = Counter(r["vehicle"] for r in RIDES)
+    KIND_JS = """rides => { const k = {}; for (const r of rides) { let v = null; try { v = window.TrainSprite && TrainSprite.kind(r.vehicle); } catch (e) {}
+      k[r.vehicle] = (v === 'bus' || v === 'train') ? v : (r.service === 'bus' ? 'bus' : 'train'); } return k; }"""
+
+    def depot_checks(pg, tag, dirname, slot, kind):
+        kinds = pg.evaluate(KIND_JS, RIDES)
+        want = {v: n for v, n in per_vehicle.items() if kinds[v] == kind}
+        got = pg.evaluate(f"[...document.querySelectorAll('#view-{dirname} figure.{slot}')].map(f => [f.dataset.vehicle, +f.dataset.n])")
+        check(f"{tag}: one {slot} per {kind} vehicle, counts match", dict(got) == want and len(got) == len(want), (len(got), len(want)))
+        check(f"{tag}: ×N labels", all(f"×{n}" in t for (v, n), t in zip(got, pg.locator(f"#view-{dirname} figure.{slot} .cnt").all_inner_texts())))
+        if not want:
+            return
+        sprites_loaded(pg, f"#view-{dirname} img.sprite")
+        sc = pg.evaluate(f"[...document.querySelectorAll('#view-{dirname} img.sprite')].map(i => parseFloat(i.style.getPropertyValue('--sprite-scale')))")
+        check(f"{tag}: sprites at whole-number scale", sc and all(x >= 1 and x == int(x) for x in sc), sc)
+        check(f"{tag}: sprites fit their slot", pg.evaluate(f"""[...document.querySelectorAll('#view-{dirname} figure.{slot}')].every(f => {{ const i = f.querySelector('img'), p = i.parentElement.getBoundingClientRect(), r = i.getBoundingClientRect();
+            return r.left >= p.left - 1 && r.right <= p.right + 1; }})"""))
+
+    def go_dd(pg, label):
+        pg.click("#dd-btn")
+        pg.wait_for_selector("#dd-menu:not([hidden])")
+        pg.click(f"#dd-menu a:has-text('{label}')")
+        pg.wait_for_timeout(300)
+
+    pg, errs = new_page(b, mode="both")
+    check("dropdown: closed at start", pg.evaluate("document.querySelector('#dd-menu').hidden") and pg.get_attribute("#dd-btn", "aria-expanded") == "false")
+    pg.click("#dd-btn")
+    check("dropdown: opens, 3 entries", pg.get_attribute("#dd-btn", "aria-expanded") == "true" and pg.locator("#dd-menu a:visible").count() == 3)
+    shot(pg, "yard/dropdown-open.png")
+    pg.click("#dd-menu a[data-view=railyard]"); pg.wait_for_selector("#view-railyard .yard")
+    check("dropdown: routes to #railyard", pg.evaluate("location.hash") == "#railyard" and pg.is_visible("#view-railyard") and pg.is_hidden("#view-hangar"))
+    check("dropdown: closes after choosing", pg.evaluate("document.querySelector('#dd-menu').hidden"))
+    check("dropdown: label shows Rail yard, marked current", pg.inner_text("#dd-label") == "Rail yard" and pg.get_attribute("#dd-btn", "aria-current") == "page")
+    depot_checks(pg, "rail yard", "railyard", "road", "train")
+    check("rail yard: no horizontal scroll", no_hscroll(pg, "#view-railyard"))
+    shot(pg, "yard/railyard.png")
+    go_dd(pg, "Bus depot"); pg.wait_for_selector("#view-busdepot .depot")
+    check("dropdown: routes to #busdepot", pg.evaluate("location.hash") == "#busdepot" and pg.inner_text("#dd-label") == "Bus depot")
+    depot_checks(pg, "bus depot", "busdepot", "bay2", "bus")
+    check("bus depot: no horizontal scroll", no_hscroll(pg, "#view-busdepot"))
+    shot(pg, "yard/busdepot.png")
+    go_dd(pg, "Hangar"); pg.wait_for_selector("#view-hangar .bay")
+    check("dropdown: routes to #hangar (unchanged)", pg.evaluate("location.hash") == "#hangar" and pg.locator("#view-hangar .tsprite").count() == 0
+          and pg.get_attribute(".tabs a[data-view=hangar]", "aria-current") == "page")
+    pg.evaluate("location.hash='stats'"); pg.wait_for_timeout(200)
+    check("dropdown: label back to Hangar, not current", pg.inner_text("#dd-label") == "Hangar" and pg.get_attribute("#dd-btn", "aria-current") is None)
+    # keyboard: Enter opens and focuses an entry, arrows move, Enter follows, Escape closes and returns focus
+    pg.focus("#dd-btn"); pg.keyboard.press("Enter")
+    check("keyboard: Enter opens, focus in menu", pg.evaluate("document.activeElement.closest('#dd-menu') !== null"))
+    pg.keyboard.press("ArrowDown")
+    check("keyboard: ArrowDown moves to Rail yard", pg.evaluate("document.activeElement.dataset.view") == "railyard")
+    pg.keyboard.press("Enter"); pg.wait_for_timeout(300)
+    check("keyboard: Enter follows the link", pg.evaluate("location.hash") == "#railyard")
+    pg.focus("#dd-btn"); pg.keyboard.press("ArrowDown"); pg.keyboard.press("Escape")
+    check("keyboard: Escape closes, focus back on button", pg.evaluate("document.querySelector('#dd-menu').hidden && document.activeElement.id === 'dd-btn'"))
+    pg.click("#dd-btn"); pg.mouse.click(640, 500)
+    check("dropdown: outside click closes", pg.evaluate("document.querySelector('#dd-menu').hidden"))
+    # year filter applies to the yard
+    y = YEARS[-1]; pg.select_option("#f-year", y); pg.wait_for_timeout(200)
+    n_y = len({r["vehicle"] for r in RIDES if r["date"][:4] == y and pg.evaluate(KIND_JS, RIDES)[r["vehicle"]] == "train"})
+    check("rail yard: year filter", pg.locator("#view-railyard figure.road").count() == n_y or (n_y == 0 and pg.locator("#view-railyard .empty").count() == 1))
+    pg.select_option("#f-year", "all")
+    check("yard/depot: no page errors", not errs, errs[:3])
+    pg.close()
+
+    pg, errs = new_page(b, mode="both", dark=True)
+    pg.evaluate("location.hash='railyard'"); pg.wait_for_selector("#view-railyard .yard"); sprites_loaded(pg, "#view-railyard img.sprite"); shot(pg, "yard/railyard-dark.png")
+    pg.evaluate("location.hash='busdepot'"); pg.wait_for_selector("#view-busdepot .depot"); sprites_loaded(pg, "#view-busdepot img.sprite"); shot(pg, "yard/busdepot-dark.png")
+    check("dark: no page errors", not errs, errs[:3])
+    pg.close()
+
+    pg, errs = new_page(b, "?pixel=1", mode="both")
+    pg.evaluate("location.hash='railyard'"); pg.wait_for_selector("#view-railyard .yard")
+    depot_checks(pg, "pixel rail yard", "railyard", "road", "train")
+    check("pixel: whole-scale sprites pixelated", pg.evaluate("[...document.querySelectorAll('#view-railyard img.sprite')].every(i => ['pixelated', 'crisp-edges'].includes(getComputedStyle(i).imageRendering))"))
+    shot(pg, "yard/railyard-pixel.png")
+    pg.evaluate("location.hash='busdepot'"); pg.wait_for_selector("#view-busdepot .depot")
+    depot_checks(pg, "pixel bus depot", "busdepot", "bay2", "bus")
+    shot(pg, "yard/busdepot-pixel.png")
+    pg.click("#dd-btn"); pg.wait_for_timeout(200); shot(pg, "yard/dropdown-pixel.png"); pg.keyboard.press("Escape")
+    check("pixel: header fits (no overflow)", pg.evaluate("document.querySelector('.bar').scrollWidth <= innerWidth && document.querySelector('#theme-btn').getBoundingClientRect().right <= innerWidth"))
+    check("pixel yard/depot: no page errors", not errs, errs[:3])
+    pg.close()
+
+    for q, tag in (("", "phone"), ("?pixel=1", "phone pixel")):
+        pg, errs = new_page(b, q, 390, 844, mode="both")
+        pg.click("#dd-btn"); pg.wait_for_selector("#dd-menu:not([hidden])")
+        check(f"{tag}: menu opens upward inside the screen", pg.evaluate("(() => { const r = document.querySelector('#dd-menu').getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= document.querySelector('.tabs').getBoundingClientRect().top + 1; })()"))
+        shot(pg, f"yard/{tag.replace(' ', '-')}-dropdown.png")
+        pg.click("#dd-menu a[data-view=railyard]"); pg.wait_for_selector("#view-railyard .yard"); pg.wait_for_timeout(300)
+        depot_checks(pg, f"{tag} rail yard", "railyard", "road", "train")
+        check(f"{tag} rail yard: no horizontal scroll", no_hscroll(pg, "#view-railyard"))
+        check(f"{tag}: tab label fits", pg.evaluate("document.querySelector('#dd-btn').scrollWidth <= document.querySelector('#dd-btn').clientWidth + 1"))
+        shot(pg, f"yard/{tag.replace(' ', '-')}-railyard.png")
+        go_dd(pg, "Bus depot"); pg.wait_for_selector("#view-busdepot .depot")
+        depot_checks(pg, f"{tag} bus depot", "busdepot", "bay2", "bus")
+        check(f"{tag} bus depot: no horizontal scroll", no_hscroll(pg, "#view-busdepot"))
+        shot(pg, f"yard/{tag.replace(' ', '-')}-busdepot.png")
+        check(f"{tag}: no page errors", not errs, errs[:3])
+        pg.close()
+
+    # only train rides: Bus depot hidden, #busdepot falls back to the hangar
+    pg, errs = new_page(b, page="trainonly/index.html", mode="both")
+    pg.click("#dd-btn")
+    check("train-only data: Bus depot entry hidden", pg.locator("#dd-menu a[data-view=busdepot]").is_hidden() and pg.locator("#dd-menu a[data-view=railyard]").is_visible())
+    pg.keyboard.press("Escape")
+    pg.evaluate("location.hash='busdepot'"); pg.wait_for_timeout(300)
+    check("train-only data: #busdepot shows the hangar", pg.is_visible("#view-hangar") and pg.is_hidden("#view-busdepot"))
+    check("train-only: no page errors", not errs, errs[:3])
+    pg.close()
+
+    # ---- estimated legs and special liveries ----
+    if EST or LIV:
+        print("PASS sprite_pairs emits type|livery for livery legs")
+        for q, tag in (("", "est"), ("?pixel=1", "est pixel")):
+            pg, errs = new_page(b, q, mode="flights")
+            pg.evaluate("location.hash='stats'"); pg.wait_for_selector("#view-stats .tile")
+            check(f"{tag}: estimated legs still counted in stats", pg.locator("#view-stats .tiles .tile b").first.inner_text().replace(",", "") == str(len(DATA["legs"])))
+            pg.evaluate("location.hash='globe'"); pg.wait_for_timeout(300)
+            st_ = pg.evaluate("__flightsDebug.arcStyle()")
+            check(f"{tag}: estimated-only routes fainter", any(e for e, o in st_) == bool(EST) and all(o == (0.5 if e else 1) for e, o in st_), st_[:6])
+            settle(pg); shot(pg, f"est/{tag.replace(' ', '-')}-globe.png")
+            pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .leg")
+            n_est = pg.locator("#view-trips .leg small.est").count()
+            check(f"{tag}: trips 'est.' marker per estimated leg", n_est == len(EST), (n_est, len(EST)))
+            row = pg.locator("#view-trips .leg", has=pg.locator("small.est")).first
+            row.scroll_into_view_if_needed(); shot(pg, f"est/{tag.replace(' ', '-')}-trips.png")
+            label = row.get_attribute("aria-label"); row.click()
+            pg.wait_for_function("!document.querySelector('#panel').hidden")
+            check(f"{tag}: panel Estimated badge + note", pg.locator("#p-sub .badge.est").count() == 1
+                  and "Reconstructed from memory and schedules; date and aircraft approximate" in pg.inner_text("#p-body"), label)
+            check(f"{tag}: flight number shown as is", pg.inner_text("#p-title").split(" · ")[0] in label)
+            settle(pg); shot(pg, f"est/{tag.replace(' ', '-')}-panel.png")
+            pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .leg")
+            pg.locator("#view-trips .leg:not(:has(small.est))").first.click()
+            pg.wait_for_function("!document.querySelector('#panel').hidden")
+            check(f"{tag}: confirmed leg has no Estimated badge", pg.locator("#p-sub .badge.est").count() == 0 and "Reconstructed" not in pg.inner_text("#p-body"))
+            if LIV:
+                lv = LIV[0]
+                known = pg.evaluate("n => !!(window.Plane && Plane.livery && Plane.livery(n))", lv["livery"])
+                pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .leg")
+                y_, m_, d_ = lv["date"].split("-")
+                lab = f'{lv["flight"]} {lv["airline"]}, {lv["from"]} to {lv["to"]}, {int(d_)} {"JanFebMarAprMayJunJulAugSepOctNovDec"[3 * int(m_) - 3:3 * int(m_)]} {y_}'
+                pg.locator(f'#view-trips .leg[aria-label^="{lab}"]').first.click()
+                pg.wait_for_function("!document.querySelector('#panel').hidden")
+                if q:
+                    sprites_loaded(pg, ".p-sprite img.sprite")
+                else:
+                    pg.wait_for_function("window.__flightsDebug.model", timeout=20000)
+                check(f"{tag}: livery leg panel builds (livery {'known' if known else 'not in liveries.json yet: airline paint'})",
+                      lv["livery"] in pg.inner_text("#p-body"), [lab, pg.inner_text("#p-title"), pg.inner_text("#p-sub")])
+                settle(pg); shot(pg, f"est/{tag.replace(' ', '-')}-livery-panel.png")
+                pg.evaluate("location.hash='hangar'"); pg.wait_for_selector("#view-hangar .bay")
+                # expected stands: airline x type x paint (paint = livery only when liveries.json knows it)
+                want = pg.evaluate("""legs => { const s = new Set(); for (const l of legs) if (l.aircraft !== 'Unknown') {
+                    const p = l.livery && window.Plane && Plane.livery && Plane.livery(l.livery) ? l.livery : l.airline; s.add(l.airline + '|' + l.aircraft + '|' + p); } return s.size; }""", DATA["legs"])
+                check(f"{tag}: hangar stand per airline x type x livery", pg.locator("#view-hangar .bay").count() == want, (pg.locator("#view-hangar .bay").count(), want))
+                sp = pg.locator(f"#view-hangar .bay[data-paint='{lv['livery']}']")
+                check(f"{tag}: special-livery stand {'labelled with the livery' if known else 'absent until the livery exists'}",
+                      (sp.count() == 1 and lv["livery"] in sp.locator(".plaque").inner_text()) if known else sp.count() == 0)
+                if known:
+                    sp.scroll_into_view_if_needed()
+                sprites_loaded(pg, "#view-hangar img.sprite")
+                shot(pg, f"est/{tag.replace(' ', '-')}-hangar.png")
+            check(f"{tag}: no page errors", not errs, errs[:3])
+            pg.close()
+
+    # ---- without TrainSprite: no sprites, no crash ----
+    if not REAL_TS:
+        pg, errs = new_page(b, "", page="nosprite.html", mode="both")
+        pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .ride")
+        check("no TrainSprite: rows without sprites", pg.locator("#view-trips .tsprite").count() == 0)
+        pg.click("#view-trips .ride >> nth=0"); pg.wait_for_function("!document.querySelector('#panel').hidden")
+        pg.evaluate("location.hash='stats'"); pg.wait_for_selector(".ground-stats")
+        pg.evaluate("location.hash='railyard'"); pg.wait_for_selector("#view-railyard .yard")
+        check("no TrainSprite: yard without sprites", pg.locator("#view-railyard .tsprite").count() == 0 and pg.locator("#view-railyard .road").count() > 0)
+        check("no TrainSprite: no page errors", not errs, errs[:3])
+        pg.close()
+    b.close()
+
+print("sprites:", USING, "| data:", "real" if args.real else "synthetic fixture")
+print(f"{len(fails)} failed" if fails else "all passed")
+sys.exit(1 if fails else 0)

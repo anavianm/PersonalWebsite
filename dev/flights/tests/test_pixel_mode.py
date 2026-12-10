@@ -79,6 +79,7 @@ with sync_playwright() as p:
     check("hangar page: stand label and count", pg.locator("#view-hangar .bay .stand").first.inner_text() in ("A1", "B1", "C1")
           and "×1" in pg.locator("#view-hangar .bay .cnt").first.inner_text())
     check("hangar page: tab is current", pg.locator(".tabs a[data-view=hangar]").get_attribute("aria-current") == "page")
+    check("no rides: Rail yard / Bus depot entries hidden", pg.evaluate("['railyard','busdepot'].every(v => document.querySelector('#dd-menu a[data-view=' + v + ']').hidden)"))
     sprites_loaded(pg, "#view-hangar img.sprite", 2)
     pg.evaluate("location.hash='stats'"); pg.wait_for_selector("#view-stats .lineup figure")
     check("stats: no hangar section, links to it", pg.locator("#view-stats .bay").count() == 0 and pg.locator("#view-stats a[href='#hangar']").count() == 1)

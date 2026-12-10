@@ -233,6 +233,31 @@
     var G = { body: new Geo(), wing: new Geo(), color: new Geo(), dark: new Geo(), trim: new Geo(), hinge: new Geo(), mask: new Geo() };
     var S = { wing: new Geo(), color: new Geo(), dark: new Geo(), trim: new Geo() }; // mirrored later
 
+    // hump: a measured crown line (747 upper deck), [[s, y], ...] = metres from the nose, crown height above the axis.
+    // Between its first and last points it replaces the crown; only the upper part of each section (above sin 0.35) stretches,
+    // so the main-deck window line stays straight. Monotone cubic through the points (no overshoot). Absent = no change.
+    var HUMP = (Array.isArray(P.hump) ? P.hump : []).filter(function (q) { return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); })
+      .sort(function (p, q) { return p[0] - q[0]; });
+    var hmT = [];
+    if (HUMP.length < 2) HUMP = null;
+    else {
+      var hd = [];
+      for (var hk = 0; hk < HUMP.length - 1; hk++) hd.push((HUMP[hk + 1][1] - HUMP[hk][1]) / Math.max(HUMP[hk + 1][0] - HUMP[hk][0], 1e-6));
+      for (hk = 0; hk < HUMP.length; hk++) {
+        var da = hk ? hd[hk - 1] : hd[0], db = hk < hd.length ? hd[hk] : hd[hd.length - 1];
+        hmT.push(hk && hk < hd.length ? (da * db <= 0 ? 0 : 2 / (1 / da + 1 / db)) : (hk ? da : db));
+      }
+    }
+    function humpY(s) {
+      var n = HUMP.length, k = 0;
+      while (k < n - 2 && s > HUMP[k + 1][0]) k++;
+      var h = HUMP[k + 1][0] - HUMP[k][0], t = Math.max(0, Math.min(1, (s - HUMP[k][0]) / h)), t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * HUMP[k][1] + (t3 - 2 * t2 + t) * h * hmT[k] + (-2 * t3 + 3 * t2) * HUMP[k + 1][1] + (t3 - t2) * h * hmT[k + 1];
+    }
+    function humpW(v) { return v <= 0.35 ? 0 : Math.pow((v - 0.35) / 0.65, 2); }
+    // height of the section c at angle th (k = 1 + offset off the skin)
+    function secY(c, th, k) { var sn = Math.sin(th), y = c.cy + c.ry * k * sn; return c.hu ? y + c.hu * k * humpW(sn) : y; }
+
     // fuselage cross-section at distance s from the nose
     function at(s) {
       var z = L / 2 - s, cy = 0, rx = Rx, ry = Ry, u;
@@ -259,11 +284,24 @@
         ry = Math.max((top - bot) / 2, 0.04 * Ry); cy = (top + bot) / 2;
         rx = Rx * (1 - 0.86 * Math.pow(u, 1.5));
       }
-      return { z: z, cy: cy, rx: rx, ry: ry };
+      var c = { z: z, cy: cy, rx: rx, ry: ry };
+      if (HUMP && s >= HUMP[0][0] && s <= HUMP[HUMP.length - 1][0]) c.hu = humpY(s) - (cy + ry);
+      return c;
     }
     function surf(s, th, off) {
       var c = at(s), k = 1 + (off || 0);
-      return [c.rx * k * Math.cos(th), c.cy + c.ry * k * Math.sin(th), c.z];
+      return [c.rx * k * Math.cos(th), secY(c, th, k), c.z];
+    }
+    // hump types: the angle at which the side of the section at s reaches height y (so windows and doors keep true heights)
+    function thAt(s, y) {
+      var c = at(s), lo = -Math.asin(0.95), hi = Math.asin(0.95), k;
+      for (k = 0; k < 30; k++) { var m = (lo + hi) / 2; if (secY(c, m, 1) < y) lo = m; else hi = m; }
+      return (lo + hi) / 2;
+    }
+    // hump types: angle per metre of height at (s, th), relative to the plain section's 1 / (Ry cos th)
+    function humpK(s, th) {
+      var c = at(s), e = 0.01, dy = (secY(c, th + e, 1) - secY(c, th - e, 1)) / (2 * e);
+      return dy > 1e-3 ? Ry * Math.cos(th) / dy : 1;
     }
 
     // fuselage tube
@@ -275,6 +313,10 @@
     for (i = 0; i <= 16; i++) ss.push(lnC * Math.max(0.003, Math.pow(i / 16, 1.6)));
     for (i = 1; i < 4; i++) ss.push(lnC + (L - lt - lnC) * i / 4);
     for (i = 0; i <= 12; i++) ss.push(L - lt + lt * (i / 12) * 0.999);
+    if (HUMP) { // extra rings at the hump points wherever the existing rings are sparse
+      HUMP.forEach(function (q) { if (q[0] > 0.1 && q[0] < L - lt && ss.every(function (s) { return Math.abs(s - q[0]) > 0.3; })) ss.push(q[0]); });
+      ss.sort(function (a, b) { return a - b; });
+    }
     var fb = G.body, rows = [];
     ss.forEach(function (s) {
       var row = [];
@@ -307,7 +349,7 @@
     var dd = !!P.double_deck;
     var wyl = num(P.cockpit_low, dd ? 0.42 : 0.3) * Ry, wyu = num(P.cockpit_high, dd ? 0.66 : 0.57) * Ry;
     var sBack = num(P.cockpit_back, 0.62) * ln;
-    function yOn(s, th) { var c = at(s); return c.cy + c.ry * Math.sin(th); }
+    function yOn(s, th) { return secY(at(s), th, 1); }
     function sWhere(th, y, sMax) { // first distance from the nose at which the surface at angle th reaches height y
       var lo = 0, hi = sMax, k;
       if (yOn(hi, th) < y) return sMax;
@@ -408,15 +450,20 @@
     // a very long nose (A380) must not push the cabin windows behind door 1: start just ahead of it instead
     var d1 = Array.isArray(P.doors) && P.doors.length ? Math.min.apply(null, P.doors) * L : 0;
     if (d1 > 0 && s0 > d1 + 1.05) s0 = d1 - 0.6;
+    // window_start: metres from the nose where the main (and, as [main, upper], the upper-deck) window rows begin (747 nose)
+    var wSt = Array.isArray(P.window_start) ? P.window_start : [P.window_start];
+    if (num(wSt[0], 0) > 0) s0 = wSt[0];
     var winW = num(P.window_w, 0.3 * num(P.window_scale, 1)), winH = num(P.window_h, 0.42 * num(P.window_scale, 1));
     var winR = clamp(fnum(P.window_round, 0), 0, 1);
     // one window centred at (sc, thc); w along the body, h in metres mapped to angle; rounded = a fan of triangles
     function win(geo, sc, thc, w, h) {
-      if (!(winR > 0)) { patch(geo, function (a, v) { return [sc + (a - 0.5) * w, thc + (v - 0.5) * h / Ry]; }, 1, 1, 0.009); return; }
+      var hk = 1; // hump types: thc is read as the height sin(thc) x Ry, kept true on the stretched section
+      if (HUMP) { thc = thAt(sc, Math.sin(thc) * Ry); hk = humpK(sc, thc); }
+      if (!(winR > 0)) { patch(geo, function (a, v) { return [sc + (a - 0.5) * w, thc + (v - 0.5) * h * hk / Ry]; }, 1, 1, 0.009); return; }
       var r = winR * Math.min(w, h) / 2, n = 2, ids = [], k, p = surf(sc, thc, 0.009), c = geo.v(p[0], p[1], p[2]);
       [[w / 2 - r, h / 2 - r, 0], [r - w / 2, h / 2 - r, 1], [r - w / 2, r - h / 2, 2], [w / 2 - r, r - h / 2, 3]].forEach(function (q) {
         for (var m = 0; m <= n; m++) {
-          var an = (q[2] + m / n) * Math.PI / 2, pp = surf(sc + q[0] + r * Math.cos(an), thc + (q[1] + r * Math.sin(an)) / Ry, 0.009);
+          var an = (q[2] + m / n) * Math.PI / 2, pp = surf(sc + q[0] + r * Math.cos(an), thc + (q[1] + r * Math.sin(an)) * hk / Ry, 0.009);
           ids.push(geo.v(pp[0], pp[1], pp[2]));
         }
       });
@@ -440,7 +487,7 @@
         var dx = B[0] - A[0], dy = B[1] - A[1], dl = Math.hypot(dx, dy) || 1, nx = -dy / dl * lw / 2, ny = dx / dl * lw / 2;
         patch(S.trim, function (a, w) {
           var x = A[0] + dx * a + nx * (2 * w - 1), y = A[1] + dy * a + ny * (2 * w - 1);
-          return [x, thOf(y)];
+          return [x, HUMP ? thAt(x, y) : thOf(y)];
         }, Math.max(1, Math.ceil(Math.hypot(dx, dy) / Math.min(0.3, 0.12 * Ry))), 1, 0.01);
       })(pts[k], pts[k + 1]);
     }
@@ -458,14 +505,16 @@
     var mainTh = dd && typeof P.window_y === 'number' && isFinite(P.window_y) ? Math.asin(clamp(P.window_y, -0.95, 0.95)) : winTh;
     doors.forEach(function (dp) { door(s0 + dp * (s1 - s0), mainTh); });
     var rowTh = dd ? [-0.22, 0.62] : [0.22];
+    if (dd && typeof P.window_y_upper === 'number' && isFinite(P.window_y_upper)) rowTh[1] = Math.asin(clamp(P.window_y_upper, -0.95, 0.95));
     if (typeof P.window_y === 'number' && isFinite(P.window_y)) rowTh[0] = Math.asin(clamp(P.window_y, -0.95, 0.95));
     // upper-deck doors (double-deck types) on the upper window row
     var upDoors = dd ? fracs(P.doors_upper).map(function (f) { return f * L; }) : [];
     // their top sits above the upper window row like the main-deck doors (kept below the crown); the window keeps to the row
     var dUpH = Math.min(num(P.door_upper_height, doorH), 0.45 * Dh), yUpTop = Math.min(Math.sin(rowTh[1]) * Ry + 0.5 + doorDy, Ry - 0.1 * Dh);
     upDoors.forEach(function (sc) {
-      outline(sc, yUpTop, doorW, dUpH, Math.min(rc, dUpH / 2));
-      win(S.dark, sc, thOf(Math.min(Math.sin(rowTh[1]) * Ry, yUpTop - 0.35)), 0.26, 0.4);
+      var yT = HUMP ? Math.min(Math.sin(rowTh[1]) * Ry + 0.5 + doorDy, humpY(sc) - 0.1 * Dh) : yUpTop; // hump: below the local crown
+      outline(sc, yT, doorW, dUpH, Math.min(rc, dUpH / 2));
+      win(S.dark, sc, thOf(Math.min(Math.sin(rowTh[1]) * Ry, yT - 0.35)), 0.26, 0.4);
     });
     // over-wing exits: small rounded hatches with a window on the main window row
     var exitW = num(P.exit_w, 0.5), exitH = num(P.exit_h, 0.95), exits = fracs(P.exits).map(function (f) { return f * L; });
@@ -477,8 +526,10 @@
     rowTh.forEach(function (thc, ri) {
       var gaps = ri ? upDoors : exits, gapR = ri ? 1.05 : exitW / 2 + winW / 2 + 0.05;
       // upper deck: its windows begin where the crown is nearly full
-      for (var sw0 = ri ? Math.max(s0, 0.9 * lnC) : s0; sw0 < s1; sw0 += pitch) {
+      for (var sw0 = ri ? (num(wSt[1], 0) > 0 ? wSt[1] : Math.max(s0, 0.9 * lnC)) : s0; sw0 < s1; sw0 += pitch) {
         var f = (sw0 - s0) / (s1 - s0);
+        // hump types: upper-deck windows only where the hump stands well above the row
+        if (ri && HUMP && (sw0 > HUMP[HUMP.length - 1][0] || humpY(sw0) < Math.sin(thc) * Ry + 0.6)) continue;
         if (doors.some(function (dp) { return Math.abs(dp - f) * (s1 - s0) < 1.05; })) continue;
         if (gaps.some(function (sc) { return Math.abs(sc - sw0) < gapR; })) continue;
         win(S.dark, sw0, thc, winW, winH);
@@ -619,6 +670,7 @@
       box(S.wing, cs.rx * 0.5, ex2 - 0.3 * De, ey - 0.08 * De, ey + 0.08 * De, cs.z - 0.3 * le, cs.z + 0.2 * le);
     } else if (nEng > 0) {
       var span = Array.isArray(P.engine_span) && P.engine_span.length ? P.engine_span : [0.31];
+      var NAC = []; // wing nacelles (one side) for nacelle decals
       var perSide = Math.max(1, Math.round(nEng / 2)), nSq = Math.min(1.5, num(P.nacelle_squash, 1));
       for (i = 0; i < perSide; i++) {
         var fx = span[Math.min(i, span.length - 1)] + (i >= span.length ? 0.25 * (i - span.length + 1) : 0);
@@ -628,6 +680,7 @@
         var zfE = w.z + num(P.nacelle_forward, 0.78) * leW;
         var mk = [S.color.p.length, S.dark.p.length, S.trim.p.length];
         nacelle(w.x, cyE, zfE, leW, De);
+        NAC.push({ x: w.x, y: cyE, z: zfE, le: leW, D: De });
         if (nSq !== 1) [S.color, S.dark, S.trim].forEach(function (g, gi) { // nacelle_squash: flatten the lower half of the cowl
           for (var q = mk[gi] + 1; q < g.p.length; q += 3) if (g.p[q] < cyE) g.p[q] = cyE + (g.p[q] - cyE) * nSq;
         });
@@ -719,7 +772,7 @@
     var openings = doors.map(function (dp) { var c = s0 + dp * (s1 - s0); return [c - doorW / 2, c + doorW / 2]; })
       .concat(exits.map(function (c) { return [c - exitW / 2, c + exitW / 2]; }));
     G.meta = { L: L, Ry: Ry, Dh: Dh, ln: ln, lnC: lnC, lt: lt, s0: s0, s1: s1, doors: doors, openings: openings, finY0: yF, finY1: yF + hF, hinge: tTail ? null : [fLE(0) - 0.68 * fC(0), fLE(1) - 0.68 * fC(1)], finLE: [fLE(0), fLE(1)], finC: [fC(0), fC(1)],
-      fin: { y: yF, h: hF, le: fLE, c: fC }, surf: surf };
+      fin: { y: yF, h: hF, le: fLE, c: fC }, surf: surf, nacelles: typeof NAC !== 'undefined' ? NAC : [] };
     return G;
   }
 
@@ -760,6 +813,19 @@
   var PENDING = [];
   function ready() { var p = PENDING; PENDING = []; return Promise.all(p); }
   function artTex(key, d) {
+    if (d.img) { // a raster image (data URL or path), e.g. a rectified photo; drawn when it loads
+      var pt = TEX[key];
+      if (!pt) {
+        pt = TEX[key] = new THREE.Texture(); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 4;
+        var pim = new Image();
+        PENDING.push(new Promise(function (done) {
+          pim.onload = function () { pt.image = pim; pt.needsUpdate = true; done(); };
+          pim.onerror = function () { done(); };
+        }));
+        pim.src = d.img;
+      }
+      return { tex: pt, aspect: 1 };
+    }
     if (d.svg) {
       var vb = /viewBox="\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(d.svg), aspect = vb ? +vb[3] / +vb[4] : 1;
       var H = 512, W = Math.min(4096, Math.round(H * aspect));
@@ -837,14 +903,16 @@
   function finDecal(meta, d, art, side) {
     var F = meta.fin, along = d.mode === 'along';
     var ang = along ? Math.atan2(0.6 * F.h, F.le(0.2) - F.le(0.8)) : 0, ca = Math.cos(ang), sa = Math.sin(ang);
+    // tilt -1: the text runs down toward the leading-edge root as seen from this side (e.g. old ANA fin, right side)
+    var down = along && d.tilt === -1; if (down) sa = -sa;
     var fy = num(d.y, 0.48), c0 = F.c(fy), cz = F.le(fy) - num(d.x, 0.5) * c0, cyF = F.y + fy * F.h, asp = art.aspect;
     // text that reads toward the leading edge on the mirrored side sits further aft to keep its size
     function at(p, q, sd) {
-      var shift = along && sd < 0 ? 0.14 * c0 : 0;
+      var shift = along && sd < 0 && !down ? 0.14 * c0 : 0;
       return along ? [cyF + p * sa + q * ca, cz - shift + sd * (-p * ca + q * sa)] : [cyF + q, cz - sd * p];
     }
-    var wd = (along ? 0.64 / sa : num(d.size, 0.6) * asp) * F.h, k;
-    if (along && d.size) wd = d.size * F.h / sa;
+    var wd = (along ? 0.64 / Math.abs(sa) : num(d.size, 0.6) * asp) * F.h, k;
+    if (along && d.size) wd = d.size * F.h / Math.abs(sa);
     for (k = 0; k < 40; k++) {
       var ok = [[0.5, 0.5], [0.5, -0.5], [-0.5, 0.5], [-0.5, -0.5], [0, 0.5], [0, -0.5]].every(function (pq) {
         var yz = at(pq[0] * wd, pq[1] * wd / asp, side), f = (yz[0] - F.y) / F.h;
@@ -859,6 +927,44 @@
       var yz = at(p, q, side), y = yz[0], z = yz[1], f = Math.max(0, Math.min(1, (y - F.y) / F.h)), c = F.c(f);
       var uc = Math.max(0, Math.min(1, (F.le(f) - z) / c));
       pos.push(side * (naca(uc) * 0.1 * (1 - 0.2 * f) * c + 0.06), y, z); uv.push(a / na, b / nb);
+    }
+    for (a = 0; a < na; a++) for (b = 0; b < nb; b++) { var i0 = a * (nb + 1) + b, i1 = i0 + nb + 1; idx.push(i0, i1, i1 + 1, i0, i1 + 1, i0 + 1); }
+    return geom(pos, uv, idx);
+  }
+  // nacelle decal (on: 'nacelle'): x = centre along the fan cowl (0 = lip, 1 = fan nozzle), size = art height as a
+  // fraction of the engine diameter, y = angle up from the outboard side (radians). Follows the cowl profile in nacelle().
+  var COWL = [[0, 0.452], [0.045, 0.497], [0.11, 0.505], [0.22, 0.503], [0.38, 0.492], [0.55, 0.47], [0.71, 0.44], [0.86, 0.408], [1, 0.38]];
+  function cowlR(t) {
+    for (var k = 1; k < COWL.length; k++) if (t <= COWL[k][0] || k === COWL.length - 1) {
+      var f = Math.max(0, Math.min(1, (t - COWL[k - 1][0]) / (COWL[k][0] - COWL[k - 1][0]))); return COWL[k - 1][1] + (COWL[k][1] - COWL[k - 1][1]) * f;
+    }
+    return 0.4;
+  }
+  function nacelleDecal(n, d, art, side) {
+    var h = num(d.size, 0.5) * n.D, w = h * art.aspect, tc = typeof d.x === 'number' ? d.x : 0.35, ph0 = typeof d.y === 'number' ? d.y : 0;
+    var na = 8, nb = 8, pos = [], uv = [], idx = [], a, b;
+    function P(a, b) {
+      var t = tc + (a - 0.5) * w / n.le, r = cowlR(Math.max(0, Math.min(1, t))) * n.D * 1.015, ph = ph0 + (b - 0.5) * h / r;
+      return [side * (n.x + r * Math.cos(ph)), n.y + r * Math.sin(ph), n.z - t * n.le];
+    }
+    var p0 = P(0.5, 0.5), pu = P(0.6, 0.5), pv = P(0.5, 0.6);
+    var U = [pu[0] - p0[0], pu[1] - p0[1], pu[2] - p0[2]], V = [pv[0] - p0[0], pv[1] - p0[1], pv[2] - p0[2]];
+    var Nx = U[1] * V[2] - U[2] * V[1], Ny = U[2] * V[0] - U[0] * V[2]; // (U x V) must point away from the nacelle axis
+    var flip = Nx * (p0[0] - side * n.x) + Ny * (p0[1] - n.y) < 0;
+    for (a = 0; a <= na; a++) for (b = 0; b <= nb; b++) { var p = P(a / na, b / nb); pos.push(p[0], p[1], p[2]); uv.push(flip ? 1 - a / na : a / na, b / nb); }
+    for (a = 0; a < na; a++) for (b = 0; b < nb; b++) { var i0 = a * (nb + 1) + b, i1 = i0 + nb + 1; idx.push(i0, i1, i1 + 1, i0, i1 + 1, i0 + 1); }
+    return geom(pos, uv, idx);
+  }
+  // side-projected photo (on: 'fuselage_photo'): the image is projected straight across onto one side of the body skin.
+  // box = [x0, x1, y0, y1] in metres in the model frame (x toward the nose, y up) that the image's left, right, bottom
+  // and top edges map to, as seen from that side (on the right side the nose is at the right edge of the image).
+  function photoDecal(meta, d, side) {
+    var B = d.box || [-meta.L / 2, meta.L / 2, -meta.Ry, meta.Ry], na = 80, nb = 16, pos = [], uv = [], idx = [], a, b;
+    for (a = 0; a <= na; a++) for (b = 0; b <= nb; b++) {
+      var t = -Math.PI / 2 + Math.PI * b / nb, p = meta.surf(meta.L * a / na, side > 0 ? t : Math.PI - t, 0.014); // above windows (0.009) and door outlines (0.012): the photo has its own
+      pos.push(p[0], p[1], p[2]);
+      var u = (p[2] - B[0]) / (B[1] - B[0]); // final x (after the turn to +X) is the build-frame z
+      uv.push(side > 0 ? 1 - u : u, (p[1] - B[2]) / (B[3] - B[2]));
     }
     for (a = 0; a < na; a++) for (b = 0; b < nb; b++) { var i0 = a * (nb + 1) + b, i1 = i0 + nb + 1; idx.push(i0, i1, i1 + 1, i0, i1 + 1, i0 + 1); }
     return geom(pos, uv, idx);
@@ -880,8 +986,14 @@
       // a little self-light so pale art stays pale on shaded surfaces, as in photos
       if (d.glow) { mat.emissive = new THREE.Color(0xffffff); mat.emissiveMap = art.tex; mat.emissiveIntensity = d.glow; }
       mat.userData.shared = false; mats.push(mat);
+      var dside = d.side === 'right' ? -1 : d.side === 'left' ? 1 : d.side;
       [1, -1].forEach(function (side) {
-        if (d.side && d.side !== side) return;
+        if (dside && dside !== side) return;
+        if (d.on === 'fuselage_photo') { var mp = new THREE.Mesh(photoDecal(meta, d, side), mat); mp.renderOrder = 3; out.push(mp); return; }
+        if (d.on === 'nacelle') { // one patch on the outboard face of every wing nacelle on this side
+          (meta.nacelles || []).forEach(function (n) { var mn = new THREE.Mesh(nacelleDecal(n, d, art, side), mat); mn.renderOrder = 3; out.push(mn); });
+          return;
+        }
         var g = d.on === 'fin' ? finDecal(meta, d, art, side) : bodyDecal(meta, d, art, side);
         var mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 3; out.push(mesh);
       });

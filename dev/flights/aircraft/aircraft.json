@@ -2469,6 +2469,283 @@
    ]
   }
  },
+ "Boeing 747-400": {
+  "manufacturer": "Boeing",
+  "model": "747-400",
+  "first_flight": 1988,
+  "length_m": 70.66,
+  "wingspan_m": 64.44,
+  "height_m": 19.4,
+  "typical_seats": "416–524",
+  "range_km": 13450,
+  "engines": "4 × GE CF6-80C2, PW4056 or RB211-524G/H",
+  "cruise_mach": 0.85,
+  "aliases": [
+   "747-400",
+   "744",
+   "B744",
+   "747",
+   "Boeing 747",
+   "747-400D",
+   "74D"
+  ],
+  "params": {
+   "fuselage_length": 69.9,
+   "fuselage_diameter": 6.5,
+   "fuselage_height": 6.76,
+   "wingspan": 64.44,
+   "wing_sweep_deg": 37.5,
+   "wing_root_chord": 19.0,
+   "wing_taper": 0.27,
+   "wing_station": 0.3248,
+   "dihedral_deg": 7,
+   "engine_count": 4,
+   "engine_mount": "wing",
+   "engine_diameter": 2.65,
+   "engine_span": [
+    0.341,
+    0.636
+   ],
+   "nacelle_length": 3.9,
+   "nacelle_forward": 1.05,
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": true,
+   "nose_len": 2.246,
+   "nose_droop": 0.035,
+   "nose_chin": 0.78,
+   "nose_fullness": -0.24,
+   "hump": [
+    [
+     0,
+     -0.12
+    ],
+    [
+     0.2,
+     0.57
+    ],
+    [
+     0.5,
+     0.9
+    ],
+    [
+     0.8,
+     1.12
+    ],
+    [
+     1.1,
+     1.34
+    ],
+    [
+     1.5,
+     1.55
+    ],
+    [
+     2,
+     1.81
+    ],
+    [
+     2.5,
+     2.03
+    ],
+    [
+     3,
+     2.26
+    ],
+    [
+     3.5,
+     2.45
+    ],
+    [
+     4,
+     2.64
+    ],
+    [
+     4.5,
+     2.8
+    ],
+    [
+     4.75,
+     3.04
+    ],
+    [
+     5,
+     3.3
+    ],
+    [
+     5.25,
+     3.55
+    ],
+    [
+     5.5,
+     3.73
+    ],
+    [
+     6,
+     3.97
+    ],
+    [
+     6.5,
+     4.11
+    ],
+    [
+     7,
+     4.21
+    ],
+    [
+     7.5,
+     4.27
+    ],
+    [
+     8,
+     4.32
+    ],
+    [
+     9,
+     4.35
+    ],
+    [
+     22,
+     4.35
+    ],
+    [
+     23,
+     4.3
+    ],
+    [
+     24,
+     4.19
+    ],
+    [
+     25,
+     4.07
+    ],
+    [
+     26,
+     3.93
+    ],
+    [
+     27,
+     3.79
+    ],
+    [
+     28,
+     3.65
+    ],
+    [
+     29,
+     3.53
+    ],
+    [
+     30,
+     3.45
+    ],
+    [
+     31,
+     3.4
+    ],
+    [
+     32,
+     3.38
+    ]
+   ],
+   "tail_len": 3.68,
+   "tail_up": 1.56,
+   "tail_linear": 0.8,
+   "tail_top_drop": 0.12,
+   "fin_height": 10.9,
+   "fin_chord": 14.1,
+   "fin_taper": 0.27,
+   "fin_te_sweep_deg": 10.4,
+   "fin_station": 0.981,
+   "fin_fillet": 0.5,
+   "stab_span": 22.17,
+   "stab_chord": 10.2,
+   "stab_station": 0.966,
+   "doors": [
+    0.1362,
+    0.2705,
+    0.4313,
+    0.6109,
+    0.7768
+   ],
+   "doors_upper": [
+    0.2189
+   ],
+   "door_y": 0.18,
+   "door_height": 1.82,
+   "door_upper_height": 1.5,
+   "window_start": [
+    1.7,
+    9.5
+   ],
+   "window_y": 0.118,
+   "window_y_upper": 0.893,
+   "window_pitch": 0.51,
+   "window_w": 0.25,
+   "window_h": 0.36,
+   "window_round": 0.85,
+   "cockpit_low": 0.784,
+   "cockpit_high": 0.98,
+   "cockpit_back": 0.452,
+   "cockpit_polys": [
+    [
+     [
+      4.001,
+      1.557
+     ],
+     [
+      4.943,
+      1.558
+     ],
+     [
+      5.242,
+      1.265
+     ],
+     [
+      5.04,
+      1.075
+     ]
+    ],
+    [
+     [
+      5.17,
+      1.048
+     ],
+     [
+      5.372,
+      1.222
+     ],
+     [
+      5.98,
+      1.126
+     ],
+     [
+      5.98,
+      0.948
+     ]
+    ],
+    [
+     [
+      6.14,
+      0.937
+     ],
+     [
+      6.14,
+      1.112
+     ],
+     [
+      6.62,
+      1.078
+     ],
+     [
+      6.62,
+      0.915
+     ]
+    ]
+   ]
+  }
+ },
  "Airbus A220-100": {
   "manufacturer": "Airbus (Bombardier)",
   "model": "A220-100",

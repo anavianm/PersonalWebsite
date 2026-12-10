@@ -19,8 +19,9 @@ AIRPORTS = {k: tuple(v[:3]) for k, v in _AP.items()}
 COUNTRY = {k: v[3] for k, v in _AP.items()}
 
 
-def gc_miles(a, b):
-    la1, lo1, _ = AIRPORTS[a]; la2, lo2, _ = AIRPORTS[b]
+def gc_miles(a, b, table=None):
+    t = AIRPORTS if table is None else table
+    la1, lo1 = t[a][:2]; la2, lo2 = t[b][:2]
     p1, p2 = math.radians(la1), math.radians(la2)
     h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lo2 - lo1) / 2) ** 2
     return round(2 * 3958.8 * math.asin(math.sqrt(h)))
@@ -39,6 +40,7 @@ def build_data():
     legs = [{
         "date": r["date"], "flight": r["flight"], "airline": r["airline"], "from": r["from"], "to": r["to"],
         "aircraft": r["aircraft"] or "Unknown", "status": r["status"], "miles": gc_miles(r["from"], r["to"]),
+        **({"est": True} if r.get("est") else {}), **({"livery": r["livery"]} if r.get("livery") else {}),
     } for r in rows]
     key = {f'{l["date"]} {l["flight"]}': i for i, l in enumerate(legs)}
     trips = []
@@ -51,7 +53,28 @@ def build_data():
     used = {c for l in legs for c in (l["from"], l["to"])}
     airports = {c: {"lat": AIRPORTS[c][0], "lon": AIRPORTS[c][1], "city": AIRPORTS[c][2], "country": COUNTRY.get(c, "US")}
                 for c in sorted(used)}
-    return {"legs": legs, "trips": trips, "airports": airports}
+    rides, stations = build_ground()
+    return {"legs": legs, "trips": trips, "airports": airports, "rides": rides, "stations": stations}
+
+
+def build_ground():
+    """Trains and buses from the git-ignored ground.csv + stations.json (both optional)."""
+    gp, sp = HERE / "ground.csv", HERE / "stations.json"
+    if not gp.exists():
+        return [], {}
+    st = json.load(open(sp)) if sp.exists() else {}
+    rows = sorted(csv.DictReader(open(gp, newline="")), key=lambda r: (r["date"], r["train"]))
+    missing = {c for r in rows for c in (r["from"], r["to"]) if c not in st}
+    if missing:
+        sys.exit(f"add station coordinates for: {sorted(missing)}")
+    rides = [{
+        "date": r["date"], "train": r["train"], "operator": r["operator"], "service": r["service"],
+        "vehicle": r["vehicle"], "from": r["from"], "to": r["to"], "status": r["status"],
+        "miles": gc_miles(r["from"], r["to"], st),
+    } for r in rows]
+    used = {c for r in rides for c in (r["from"], r["to"])}
+    stations = {c: {"lat": st[c][0], "lon": st[c][1], "name": st[c][2], "country": st[c][3]} for c in sorted(used)}
+    return rides, stations
 
 
 def font_face():
@@ -65,7 +88,17 @@ def font_face():
 
 # pre-rendered sprites (tools/bake_sprites.py). The pair list shows what the user flew, so sprites.json is git-ignored.
 # The cache is only used while the files that draw sprites are unchanged.
-SPRITE_SOURCES = ("aircraft/plane.js", "aircraft/sprite.js", "aircraft/aircraft.json", "aircraft/liveries.json")
+SPRITE_SOURCES = ("aircraft/plane.js", "aircraft/sprite.js", "aircraft/aircraft.json", "aircraft/liveries.json",
+                  "aircraft/liveries.private.json")
+
+
+def liveries():
+    """Public liveries.json, with records from the git-ignored liveries.private.json replacing those of the same key."""
+    out = json.loads((HERE / "aircraft" / "liveries.json").read_text())
+    priv = HERE / "aircraft" / "liveries.private.json"
+    if priv.exists():
+        out.update({k: v for k, v in json.loads(priv.read_text()).items() if not k.startswith("_")})
+    return out
 
 
 def sprite_hash():
@@ -84,8 +117,9 @@ def sprite_cache():
 
 
 def sprite_pairs(data):
-    """Every type|airline key the page can ask for (Unknown types draw a generic narrow-body)."""
-    return sorted({l["aircraft"] + "|" + l["airline"] for l in data["legs"]})
+    """Every type|paint key the page can ask for: paint is the leg's special livery if it has one, else its airline
+    (Unknown types draw a generic narrow-body)."""
+    return sorted({l["aircraft"] + "|" + (l.get("livery") or l["airline"]) for l in data["legs"]})
 
 
 def build_page(baked=True):
@@ -98,11 +132,13 @@ def build_page(baked=True):
         "/*__AIRCRAFT__*/": ("window.AIRCRAFT=" + (HERE / "aircraft" / "aircraft.json").read_text() + ";"
                              if (HERE / "aircraft" / "aircraft.json").exists() else ""),
         # liveries.json holds SVG markup; escape "</" so nothing in it can close the script tag
-        "/*__LIVERIES__*/": ("window.LIVERIES=" + (HERE / "aircraft" / "liveries.json").read_text().replace("</", "<\\/") + ";"
+        "/*__LIVERIES__*/": ("window.LIVERIES=" + json.dumps(liveries(), ensure_ascii=False).replace("</", "<\\/") + ";"
                              if (HERE / "aircraft" / "liveries.json").exists() else ""),
         "/*__PLANE__*/": (HERE / "aircraft" / "plane.js").read_text() if (HERE / "aircraft" / "plane.js").exists() else "",
         "/*__SPRITE__*/": (HERE / "aircraft" / "sprite.js").read_text() if (HERE / "aircraft" / "sprite.js").exists() else "",
         "/*__SPRITES__*/": "window.SPRITE_CACHE=" + json.dumps(sprite_cache() if baked else {}, separators=(",", ":")) + ";",
+        # trains/buses sprites (window.TrainSprite); optional, and not part of the baked plane cache or its hash
+        "/*__TRAINSPRITE__*/": (HERE / "trains" / "trainsprite.js").read_text() if (HERE / "trains" / "trainsprite.js").exists() else "",
         "/*__APP__*/": (HERE / "app.js").read_text(),
     }
     html = (HERE / "template.html").read_text()
@@ -129,7 +165,7 @@ if __name__ == "__main__":
     if (HERE / "flights.csv").exists():
         data = build_data()
         (OUT / "data.json").write_text(json.dumps(data, separators=(",", ":")))
-        print(f"data.json: {len(data['legs'])} legs, {len(data['trips'])} trips")
+        print(f"data.json: {len(data['legs'])} legs, {len(data['trips'])} trips, {len(data['rides'])} rides")
         have = sprite_cache()
         miss = [k for k in sprite_pairs(data) if k not in have]
         print(f"sprites: {len(have)} baked" + (f", {len(miss)} not baked (they render in the browser)" if miss else ""))
