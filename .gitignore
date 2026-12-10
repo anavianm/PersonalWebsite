@@ -11,4 +11,5 @@ __pycache__/
 dev/flights/sprites.json
 dev/flights/ground.csv
 dev/flights/stations.json
+dev/flights/routes.json
 dev/flights/aircraft/liveries.private.json

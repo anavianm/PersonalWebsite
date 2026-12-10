@@ -40,7 +40,15 @@ else:
         {"date": "2010-07-20", "flight": "NH55", "airline": "ANA", "from": "HND", "to": "CTS", "aircraft": "Boeing 747-400", "status": "flown", "miles": 510, "est": True, "livery": "ANA Pokémon Jet"},
         {"date": "2010-07-25", "flight": "NH60", "airline": "ANA", "from": "CTS", "to": "HND", "aircraft": "Boeing 747-400", "status": "flown", "miles": 510},
     ]
+    # a real-path (multi-point, detouring west of the straight line) for the Rail A rides; Local 3 and the bus have none
+    DATA["paths"] = {"AAA-BBB|Rail A": [[48.84, 2.37], [47.9, 2.2], [47.0, 3.0], [46.3, 4.2], [45.76, 4.86]]}
+    _pm = round(sum(build._hav_mi(p, q) for p, q in zip(DATA["paths"]["AAA-BBB|Rail A"], DATA["paths"]["AAA-BBB|Rail A"][1:])))
+    for r in DATA["rides"][:2]:
+        r["path"], r["track_miles"] = "AAA-BBB|Rail A", _pm
 RIDES, STATIONS = DATA.get("rides", []), DATA.get("stations", {})
+RMI = lambda r: r.get("track_miles") or r["miles"]
+PATHED = [r for r in RIDES if r.get("path")]
+UNPATHED = [r for r in RIDES if not r.get("path")]
 EST = [l for l in DATA["legs"] if l.get("est")]
 LIV = [l for l in DATA["legs"] if l.get("livery")]
 # build.py: a livery leg's sprite is baked under type|livery
@@ -199,11 +207,12 @@ with sync_playwright() as p:
     # ---- Stats ----
     pg.evaluate("location.hash='stats'"); pg.wait_for_selector("#view-stats .ground-stats")
     t = lambda c: pg.locator(f".ground-stats .{c} b").inner_text().replace(",", "")
-    rail = sum(r["miles"] for r in RIDES if r["service"] != "bus"); bus = sum(r["miles"] for r in RIDES if r["service"] == "bus")
+    rail = sum(RMI(r) for r in RIDES if r["service"] != "bus"); bus = sum(RMI(r) for r in RIDES if r["service"] == "bus")
     check("stats: tiles match data", [t("t-rides"), t("t-stations"), t("t-ops")] == [str(N_RIDES), str(N_ST), str(N_OPS)],
           [t("t-rides"), t("t-stations"), t("t-ops")])
     check("stats: rail and bus miles", t("t-rail") == f"{rail} mi" and t("t-bus") == f"{bus} mi", [t("t-rail"), t("t-bus")])
-    check("stats: longest ride", t("t-long") == f"{max(r['miles'] for r in RIDES)} mi")
+    check("stats: longest ride", t("t-long").replace(",", "") == f"{max(RMI(r) for r in RIDES)} mi")
+    check("stats: rail tile says track miles when paths exist", ("along the track" in pg.inner_text(".ground-stats .t-rail span")) == bool(PATHED))
     check("stats: platform, one per vehicle", pg.locator(".platform figure").count() == N_VEH)
     check("stats: platform edge + station sign", pg.locator(".platform figure .edge").count() == N_VEH and "×" in pg.locator(".platform .stn").first.inner_text())
     check("stats: by train type rows", pg.locator(".srow.tr").count() == N_VEH)
@@ -285,6 +294,65 @@ with sync_playwright() as p:
     shot(pg, "phone-filters.png")
     check("phone: no page errors", not errs, errs[:3])
     pg.close()
+
+    # ---- real paths: tubes follow the path, panel shows track distance, fallback without a path ----
+    pg, errs = new_page(b, mode="both")
+    def _mid_gc(a, b_):
+        import math
+        A, B = STATIONS[a], STATIONS[b_]
+        v = lambda s: (math.cos(math.radians(s["lat"])) * math.cos(math.radians(s["lon"])), math.cos(math.radians(s["lat"])) * math.sin(math.radians(s["lon"])), math.sin(math.radians(s["lat"])))
+        x, y, z = [p + q for p, q in zip(v(A), v(B))]
+        return math.degrees(math.atan2(z, math.hypot(x, y))), math.degrees(math.atan2(y, x))
+    if PATHED:
+        pth = DATA["paths"][PATHED[0]["path"]]
+        check("path: tube passes through the path's points", all(pg.evaluate("q => __flightsDebug.rideNear(q[0], q[1])", q) < 3 for q in pth[1:-1][:40]))
+        if not args.real:
+            m = _mid_gc("AAA", "BBB")
+            check("path: tube leaves the straight line", pg.evaluate("q => __flightsDebug.rideNear(q[0], q[1])", list(m)) > 20)
+        check("credit: OpenStreetMap shown in Both mode", pg.locator("#osm-credit").is_visible() and "OpenStreetMap" in pg.inner_text("#osm-credit"))
+        pg.click("#f-mode button[data-v=flights]")
+        check("credit: hidden in Flights mode", pg.locator("#osm-credit").is_hidden())
+        pg.click("#f-mode button[data-v=both]")
+    if UNPATHED:
+        u = UNPATHED[0]; m = _mid_gc(u["from"], u["to"])
+        check("fallback: ride without a path follows the great circle", pg.evaluate("q => __flightsDebug.rideNear(q[0], q[1])", list(m)) < 3)
+    def open_ride(r):
+        pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .ride")
+        pg.locator("#view-trips .ride", has_text=r["train"]).first.click()
+        pg.wait_for_function("!document.querySelector('#panel').hidden")
+        return pg.inner_text("#p-body")
+    if PATHED:
+        r = PATHED[0]; body = open_ride(r)
+        want = f"{r['track_miles']:,} mi by {'road' if r['service'] == 'bus' else 'rail'}"
+        check("panel: track distance", want in body and "Straight line" in body, want)
+        pg.click("#p-close")
+    if UNPATHED:
+        r = UNPATHED[0]; body = open_ride(r)
+        check("panel: no path, straight distance only", " by rail" not in body and " by road" not in body and f"{r['miles']:,} mi" in body)
+        pg.click("#p-close")
+    pg.evaluate("location.hash='globe'"); pg.click("#z-flat")
+    check("flat: rides with paths drawn", pg.evaluate("__flightsDebug.flatRoutes") >= N_ROUTES)
+    pg.click("#z-flat")
+    check("paths: no page errors", not errs, errs[:3])
+    pg.close()
+
+    # ---- path screenshots: the longest ride with a path in each country, zoomed in by opening it ----
+    if args.shots and PATHED:
+        picks = {}
+        for r in PATHED:
+            c = STATIONS[r["from"]]["country"]
+            if c not in picks or RMI(r) > RMI(picks[c]):
+                picks[c] = r
+        for q, tag in (("", "normal"), ("?pixel=1", "pixel")):
+            pg, errs = new_page(b, q, mode="trains")
+            for c, r in sorted(picks.items()):
+                pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .ride")
+                pg.locator("#view-trips .ride", has_text=r["train"]).first.click()
+                pg.wait_for_function("!document.querySelector('#panel').hidden")
+                settle(pg); pg.click("#p-close"); settle(pg)
+                shot(pg, f"paths/{c}-{tag}.png")
+            check(f"paths {tag}: no page errors", not errs, errs[:3])
+            pg.close()
 
     # ---- Hangar / Rail yard / Bus depot dropdown ----
     from collections import Counter
@@ -397,6 +465,66 @@ with sync_playwright() as p:
     pg.evaluate("location.hash='busdepot'"); pg.wait_for_timeout(300)
     check("train-only data: #busdepot shows the hangar", pg.is_visible("#view-hangar") and pg.is_hidden("#view-busdepot"))
     check("train-only: no page errors", not errs, errs[:3])
+    pg.close()
+
+    # ---- overhead wires: only over overhead trains, contact wire touching the pantograph head ----
+    def wire_checks(pg, tag, sel):
+        rows = pg.evaluate("s => __flightsDebug.wires(s)", sel)
+        ov = pg.evaluate("vs => vs.map(v => { try { return !!(window.TrainSprite && TrainSprite.overhead && TrainSprite.overhead(v) && TrainSprite.wireY(v) != null); } catch (e) { return false; } })", [r[0] for r in rows])
+        ok_on = all(c is not None and abs(c - h) <= 1 for (v, c, h), o in zip(rows, ov) if o)
+        ok_off = all(c is None for (v, c, h), o in zip(rows, ov) if not o)
+        check(f"{tag}: wires only over overhead trains, at the pantograph", rows and ok_on and ok_off, [(r, o) for r, o in zip(rows, ov)][:6])
+        return sum(ov)
+    # ---- fill: one shared whole-number scale, the largest at which the widest sprite still fits its container ----
+    FILL_JS = """([imgSel, roomJs]) => { const cw = e => { const c = getComputedStyle(e); return e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); };
+      const ims = [...document.querySelectorAll(imgSel)].filter(i => i.naturalWidth), room = new Function('i', 'cw', roomJs);
+      const ks = ims.map(i => parseFloat(i.style.getPropertyValue('--sprite-scale')));
+      const tight = ims.map(i => room(i, cw) / i.naturalWidth);
+      return { ks: [...new Set(ks)], fits: ims.every(i => i.getBoundingClientRect().width <= room(i, cw) + 1), slack: Math.min(...tight) - ks[0] }; }"""
+    def fill_checks(pg, tag, img_sel, room_js):
+        r = pg.evaluate(FILL_JS, [img_sel, room_js])
+        check(f"{tag}: one shared whole-number scale", len(r["ks"]) == 1 and r["ks"][0] >= 1 and r["ks"][0] == int(r["ks"][0]), r["ks"])
+        check(f"{tag}: widest sprite fits, one step bigger would not (fills the width)", r["fits"] and (r["slack"] < 1 or r["ks"][0] >= 8), r)
+    YARD_ROOM, PLAT_ROOM = "return cw(i.parentNode)", "return cw(document.querySelector('.platform')) - 20"
+    for q, dark, tag in (("", False, "wires"), ("?pixel=1", False, "wires pixel"), ("", True, "wires dark")):
+        pg, errs = new_page(b, q, mode="both", dark=dark)
+        has_api = pg.evaluate("!!(window.TrainSprite && TrainSprite.overhead && TrainSprite.wireY)")
+        pg.evaluate("location.hash='railyard'"); pg.wait_for_selector("#view-railyard .yard"); sprites_loaded(pg, "#view-railyard img.sprite"); pg.wait_for_timeout(300)
+        n = wire_checks(pg, f"{tag} rail yard", "#view-railyard")
+        fill_checks(pg, f"{tag} rail yard", "#view-railyard img.sprite", YARD_ROOM)
+        check(f"{tag} rail yard: no catenary on non-overhead roads", pg.evaluate("[...document.querySelectorAll('#view-railyard .road .line')].every(l => !!l.querySelector('.cat') === l.classList.contains('wired'))"))
+        if not has_api:
+            check(f"{tag}: no wire API, no wires", pg.locator(".cat").count() == 0)
+        shot(pg, f"wires/{tag.replace(' ', '-')}-railyard.png")
+        pg.evaluate("location.hash='stats'"); pg.wait_for_selector(".ground-stats .platform"); sprites_loaded(pg, ".platform img.sprite"); pg.wait_for_timeout(300)
+        wire_checks(pg, f"{tag} platform", ".platform")
+        fill_checks(pg, f"{tag} platform", ".platform img.sprite", PLAT_ROOM)
+        check(f"{tag} platform: sprites fit their figure", pg.evaluate("[...document.querySelectorAll('.platform figure')].every(f => { const i = f.querySelector('img'); if (!i) return true; const a = f.getBoundingClientRect(), r = i.getBoundingClientRect(); return r.left >= a.left - 1 && r.right <= a.right + 1; })"))
+        pg.evaluate("document.querySelector('.platform').scrollIntoView()"); shot(pg, f"wires/{tag.replace(' ', '-')}-platform.png")
+        if n:
+            ov_v = pg.evaluate("vs => vs.filter(v => TrainSprite.overhead(v))", list(per_vehicle))
+            r_ = next(r for r in RIDES if r["vehicle"] in ov_v)
+            pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .ride")
+            pg.locator("#view-trips .ride", has_text=r_["train"]).first.click(); pg.wait_for_function("!document.querySelector('#panel').hidden")
+            sprites_loaded(pg, ".p-train img.sprite"); pg.wait_for_timeout(300)
+            wire_checks(pg, f"{tag} panel", "#panel")
+            check(f"{tag} panel: sprite fills the panel width", pg.evaluate("(() => { const i = document.querySelector('.p-train img.sprite'), b = i.parentElement; return i.getBoundingClientRect().width >= (b.clientWidth - 24) * 0.97 || i.getBoundingClientRect().height >= b.clientHeight - 100; })()"))
+            check(f"{tag} panel: sprite fits", pg.evaluate("(() => { const i = document.querySelector('.p-train img.sprite'), p = i.parentElement.getBoundingClientRect(), r = i.getBoundingClientRect(); return r.left >= p.left - 1 && r.right <= p.right + 1; })()"))
+            settle(pg); shot(pg, f"wires/{tag.replace(' ', '-')}-panel.png")
+        check(f"{tag}: no page errors", not errs, errs[:3])
+        pg.close()
+    pg, errs = new_page(b, "", 390, 844, mode="both")
+    pg.evaluate("location.hash='railyard'"); pg.wait_for_selector("#view-railyard .yard"); sprites_loaded(pg, "#view-railyard img.sprite"); pg.wait_for_timeout(300)
+    wire_checks(pg, "phone rail yard", "#view-railyard")
+    fill_checks(pg, "phone rail yard", "#view-railyard img.sprite", YARD_ROOM)
+    pg.set_viewport_size({"width": 1280, "height": 844}); pg.wait_for_timeout(500)
+    fill_checks(pg, "rail yard after resize to desktop", "#view-railyard img.sprite", YARD_ROOM)
+    pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(500)
+    check("phone rail yard (wires): no horizontal scroll", no_hscroll(pg, "#view-railyard"))
+    shot(pg, "wires/phone-railyard.png")
+    pg.evaluate("location.hash='stats'"); pg.wait_for_selector(".ground-stats .platform"); sprites_loaded(pg, ".platform img.sprite")
+    pg.evaluate("document.querySelector('.platform').scrollIntoView()"); pg.wait_for_timeout(300); shot(pg, "wires/phone-platform.png")
+    check("phone stats (wires): no horizontal scroll", no_hscroll(pg, "#view-stats"))
     pg.close()
 
     # ---- estimated legs and special liveries ----

@@ -53,15 +53,15 @@ def build_data():
     used = {c for l in legs for c in (l["from"], l["to"])}
     airports = {c: {"lat": AIRPORTS[c][0], "lon": AIRPORTS[c][1], "city": AIRPORTS[c][2], "country": COUNTRY.get(c, "US")}
                 for c in sorted(used)}
-    rides, stations = build_ground()
-    return {"legs": legs, "trips": trips, "airports": airports, "rides": rides, "stations": stations}
+    rides, stations, paths = build_ground()
+    return {"legs": legs, "trips": trips, "airports": airports, "rides": rides, "stations": stations, "paths": paths}
 
 
 def build_ground():
     """Trains and buses from the git-ignored ground.csv + stations.json (both optional)."""
     gp, sp = HERE / "ground.csv", HERE / "stations.json"
     if not gp.exists():
-        return [], {}
+        return [], {}, {}
     st = json.load(open(sp)) if sp.exists() else {}
     rows = sorted(csv.DictReader(open(gp, newline="")), key=lambda r: (r["date"], r["train"]))
     missing = {c for r in rows for c in (r["from"], r["to"]) if c not in st}
@@ -72,9 +72,28 @@ def build_ground():
         "vehicle": r["vehicle"], "from": r["from"], "to": r["to"], "status": r["status"],
         "miles": gc_miles(r["from"], r["to"], st),
     } for r in rows]
+    # real track / road paths from tools/fetch_routes.py (git-ignored routes.json), keyed "A-B|operator" with A < B.
+    # Each path is stored once in "paths"; a ride names it in "path" (and runs it backwards when it goes B -> A)
+    rp = HERE / "routes.json"
+    allp = json.loads(rp.read_text()) if rp.exists() else {}
+    paths = {}
+    for r in rides:
+        a, b = sorted((r["from"], r["to"]))
+        k = f"{a}-{b}|{r['operator']}"
+        if len(allp.get(k) or []) >= 2:
+            paths[k] = allp[k]
+            r["path"] = k
+            r["track_miles"] = round(sum(_hav_mi(p, q) for p, q in zip(allp[k], allp[k][1:])))
     used = {c for r in rides for c in (r["from"], r["to"])}
     stations = {c: {"lat": st[c][0], "lon": st[c][1], "name": st[c][2], "country": st[c][3]} for c in sorted(used)}
-    return rides, stations
+    return rides, stations, paths
+
+
+def _hav_mi(p, q):
+    """Great-circle miles between two [lat, lon] points, unrounded."""
+    p1, p2 = math.radians(p[0]), math.radians(q[0])
+    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(q[1] - p[1]) / 2) ** 2
+    return 2 * 3958.8 * math.asin(math.sqrt(min(1, h)))
 
 
 def font_face():

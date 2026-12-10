@@ -274,12 +274,37 @@
     }
     return pts;
   }
-  function tube(pts, r) { return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, r, 6, false); }
+  function tube(pts, r) { return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), Math.min(3000, pts.length * 2), r, 6, false); }
 
   function wantArcR() { return Math.max(0.00045, 0.0011 * (cam.dist - 1)) * (isPhone() ? 1.25 : 1) * (pixel ? PX * 0.9 : 1); }
 
-  // ground line along the great circle between two stations, hugging the sphere (no arc)
-  function groundPts(a, b, r) {
+  // a ride route's real path (D.paths, from tools/fetch_routes.py) as [[lat, lon], ...] from station a to b, or null.
+  // Paths are stored once per "A-B|operator" key with A < B, the same order as a ride route's a/b
+  function routePath(r) {
+    var x = r.rides ? r.rides[0] : r, p = x.path && D.paths && D.paths[x.path];
+    if (!p || p.length < 2) return null;
+    return r.rides ? p : (x.from < x.to ? p : p.slice().reverse());
+  }
+  function rideMi(x) { return x.track_miles || x.miles; }
+  // ground line hugging the sphere (no arc): along the real path when there is one (long straight runs are
+  // subdivided so they follow the curve), else the great circle between the two stations
+  function groundPts(a, b, r, path) {
+    if (path) {
+      var out = [], prev = null;
+      path.forEach(function (q) {
+        var v = vec(q[0], q[1], 1);
+        if (prev) {
+          var ang2 = prev.angleTo(v), k = Math.ceil(ang2 / 0.004), s2 = Math.sin(ang2);
+          for (var j = 1; j < k; j++) {
+            var t2 = j / k;
+            out.push(prev.clone().multiplyScalar(Math.sin((1 - t2) * ang2) / s2).add(v.clone().multiplyScalar(Math.sin(t2 * ang2) / s2)).normalize().multiplyScalar(r));
+          }
+          if (ang2 < 1e-7) return; // duplicate point
+        }
+        out.push(v.clone().multiplyScalar(r)); prev = v;
+      });
+      if (out.length >= 2) return out;
+    }
     var va = stVec(a), vb = stVec(b), ang = va.angleTo(vb), s = Math.sin(ang), pts = [];
     var n = Math.max(8, Math.ceil(ang * 300));
     for (var i = 0; i <= n; i++) {
@@ -312,10 +337,10 @@
     builtDist = cam.dist;
     var dash = 0.006 * (cam.dist - 1) + 0.0006; // world length of one dash: about the same on screen at every zoom
     rideRoutes(globeRides()).forEach(function (r) {
-      var c = opColors(r.operator), rr = r.bus ? arcR * 0.7 : arcR * 1.25, pts = groundPts(r.a, r.b, 1.0005 + rr);
+      var c = opColors(r.operator), rr = r.bus ? arcR * 0.7 : arcR * 1.25, pts = groundPts(r.a, r.b, 1.0005 + rr, routePath(r));
       var curve = new THREE.CatmullRomCurve3(pts), len = curve.getLength();
       var tex = r.bus ? dashTexture(c.primary, null) : dashTexture(c.primary, r.upcoming ? null : c.secondary);
-      var geo = new THREE.TubeGeometry(curve, Math.max(16, pts.length * 2), rr, 6, false);
+      var geo = new THREE.TubeGeometry(curve, Math.min(3000, Math.max(16, pts.length * 2)), rr, 6, false);
       var period = (r.bus ? dash * 0.9 : dash * 2) * (r.upcoming ? 1.6 : 1), uv = geo.attributes.uv;
       for (var i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * Math.max(1, len / period));
       var mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 1, alphaTest: 0.01 });
@@ -557,7 +582,7 @@
     var tr = r.rides.map(function (x) { return x.train; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     return '<b>' + esc(st(r.a).name) + ' ↔ ' + esc(st(r.b).name) + '</b><span class="mut">' + esc(SERVICE[r.rides[0].service] || r.rides[0].service) + '</span><br>' +
       '<span class="sw" style="background:' + opColors(r.operator).primary + '"></span> ' + esc(r.operator) + ': ' + esc(tr.slice(0, 4).join(', ') + (tr.length > 4 ? ' …' : '')) +
-      '<br>' + fmt(r.miles) + ' mi · ' + r.rides.length + (r.rides.length > 1 ? ' rides' : ' ride') + (r.upcoming ? ' · upcoming' : '');
+      '<br>' + fmt(rideMi(r.rides[0])) + ' mi' + (r.rides[0].track_miles ? (r.bus ? ' by road' : ' by rail') : '') + ' · ' + r.rides.length + (r.rides.length > 1 ? ' rides' : ' ride') + (r.upcoming ? ' · upcoming' : '');
   }
   function routeTip(r) {
     if (r.ground) return rideTip(r);
@@ -676,13 +701,39 @@
     var url; try { url = TrainSprite.url(vehicle); } catch (e) { url = null; }
     if (!url) return null;
     var im = el('img', 'sprite tsprite' + (cls ? ' ' + cls : '')); im.alt = ''; im.decoding = 'async';
+    im.dataset.vehicle = vehicle;
     im.onload = function () {
       var w = im.naturalWidth || 1, h = im.naturalHeight || 1, k = Math.min(maxW / w, maxH / h);
       if (k >= 1) k = Math.floor(k); else im.classList.add('shrunk');
       im.style.setProperty('--sprite-scale', k);
+      placeWires(im);
     };
     im.src = url;
     return im;
+  }
+  // overhead line over a train that runs under wires (TrainSprite.overhead): contact wire at the sprite's wireY row
+  // (where the pantograph head touches it) times the sprite scale, a messenger wire above with droppers, and masts.
+  // Drawn in the sprite's nearest [data-wires] container, behind the train. No TrainSprite.overhead: no wires
+  function placeWires(im, tries) {
+    var box = im.closest && im.closest('[data-wires]');
+    if (!box) return;
+    if (!im.isConnected || !im.getBoundingClientRect().height) { if ((tries || 0) < 30) requestAnimationFrame(function () { placeWires(im, (tries || 0) + 1); }); return; }
+    var old = box.querySelector(':scope > .cat'); if (old) old.remove();
+    var v = im.dataset.vehicle, on = false, wy = null;
+    try { on = !!(window.TrainSprite && TrainSprite.overhead && TrainSprite.overhead(v)); wy = on && TrainSprite.wireY ? TrainSprite.wireY(v) : null; } catch (e) { on = false; }
+    box.classList.toggle('wired', on && wy != null);
+    if (!on || wy == null) return;
+    var k = parseFloat(im.style.getPropertyValue('--sprite-scale')) || 1, u = Math.max(1, Math.round(k));
+    var top = Math.round(im.getBoundingClientRect().top - box.getBoundingClientRect().top + box.clientTop + wy * k);
+    var cat = el('div', 'cat'); cat.setAttribute('aria-hidden', 'true');
+    cat.style.setProperty('--u', u + 'px');
+    if (box.style.getPropertyValue('--wire-room') !== 5 * u + 8 + 'px') { // headroom above the train for the messenger wire
+      box.style.setProperty('--wire-room', 5 * u + 8 + 'px');
+      top = Math.round(im.getBoundingClientRect().top - box.getBoundingClientRect().top + box.clientTop + wy * k);
+    }
+    cat.style.top = (top - 7 * u) + 'px'; // messenger 7 art pixels above the contact wire
+    cat.dataset.contact = top;
+    box.insertBefore(cat, box.firstChild);
   }
   function rideKind(x) { return isBus(x) ? 'Bus' : 'Train'; }
   function renderRidePanel() {
@@ -697,9 +748,10 @@
       b.onclick = function () { selRide = y; renderRidePanel(); };
       pl.appendChild(b);
     });
-    var mins = Math.round(x.miles / (x.service === 'high_speed' ? 140 : isBus(x) ? 40 : 55) * 60 + 10);
+    var mins = Math.round(rideMi(x) / (x.service === 'high_speed' ? 140 : isBus(x) ? 40 : 55) * 60 + 10);
     $('#p-body').innerHTML = '<div class="route">' + esc(A.name) + ' → ' + esc(B.name) + '<small>' + esc(x.from) + ' → ' + esc(x.to) + '</small></div>' +
-      '<h3>Ride</h3>' + kv([['Distance', fmt(x.miles) + ' mi · ' + fmt(x.miles * 1.609) + ' km'], ['Time', 'est. ' + Math.floor(mins / 60) + 'h ' + String(mins % 60).padStart(2, '0') + 'm'],
+      '<h3>Ride</h3>' + kv([['Distance', x.track_miles ? fmt(x.track_miles) + ' mi by ' + (isBus(x) ? 'road' : 'rail') + ' · ' + fmt(x.track_miles * 1.609) + ' km' : fmt(x.miles) + ' mi · ' + fmt(x.miles * 1.609) + ' km'],
+        ['Straight line', x.track_miles ? fmt(x.miles) + ' mi' : null], ['Time', 'est. ' + Math.floor(mins / 60) + 'h ' + String(mins % 60).padStart(2, '0') + 'm'],
         ['Service', esc(SERVICE[x.service] || x.service)], ['Operator', esc(x.operator)], ['Date', fdate(x.date)], ['Status', esc(x.status)]]) +
       '<h3>' + rideKind(x) + '</h3><div class="route">' + esc(x.vehicle) + '</div>';
     // platform (or bus bay) with the sprite; no 3D model and no flyer
@@ -710,17 +762,19 @@
     var box = el('div', 'p-sprite p-train' + (isBus(x) ? ' bus' : ''), '<div class="sky"></div><div class="stn-sign">' + esc(A.name) + '</div>');
     var im = trainImg(x.vehicle, null, 320, 120);
     if (im) {
-      // fit ~88% of the panel width, in whole device pixels when enlarging
-      im.onload = function () {
-        var dpr = Math.max(1, Math.round(window.devicePixelRatio || 1)), w = im.naturalWidth || 1, h = im.naturalHeight || 1;
-        var k = Math.min(box.clientWidth * 0.88 / w, 110 / h);
-        k = k >= 1 ? Math.min(4, Math.floor(k * dpr) / dpr) : k;
-        if (k < 1) im.classList.add('shrunk');
+      // fill the panel width (12 px margin each side), short of crowding the station sign
+      var fit = function () {
+        var w = im.naturalWidth || 1, h = im.naturalHeight || 1;
+        var k = Math.min((box.clientWidth - 24) / w, Math.max(40, box.clientHeight - 96) / h);
+        im.classList.toggle('shrunk', k < 1);
         im.style.setProperty('--sprite-scale', k);
+        placeWires(im);
       };
+      im.onload = function () { fit(); refits.push({ imgs: [im], fit: fit }); };
       box.appendChild(im);
     } else box.insertAdjacentHTML('beforeend', '<span class="nosprite">' + esc(x.vehicle) + '</span>');
     box.insertAdjacentHTML('beforeend', '<div class="plat" aria-hidden="true"></div>');
+    box.setAttribute('data-wires', '');
     slot.appendChild(box);
   }
 
@@ -928,7 +982,7 @@
     var focus = hl.hover || hl.pinned;
     // trains: two-tone sleeper dashes (secondary underneath, primary dashes on top); buses: thin dots; upcoming: gaps
     rideRoutes(globeRides()).forEach(function (r) {
-      var pts = pathLL(st(r.a), st(r.b)).map(function (q) { return pr.P(q[0], q[1]); }), c = opColors(r.operator);
+      var pts = (routePath(r) || pathLL(st(r.a), st(r.b))).map(function (q) { return pr.P(q[0], q[1]); }), c = opColors(r.operator);
       var on = selArc ? selArc.key === r.key : !focus, u = pixel ? PX : 1;
       var line = function () { ctx.beginPath(); pts.forEach(function (p, i) { if (i === 0 || Math.abs(p[0] - pts[i - 1][0]) > pr.w / 2) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }); ctx.stroke(); };
       ctx.globalAlpha = on ? 1 : 0.18; ctx.lineCap = 'butt';
@@ -1021,7 +1075,9 @@
   function totals() {
     var ls = globeLegs(), rs = globeRides(), mi = 0, aps = {}, sts = {}, parts = [];
     ls.forEach(function (l) { mi += l.miles; aps[l.from] = aps[l.to] = 1; });
-    rs.forEach(function (r) { mi += r.miles; sts[r.from] = sts[r.to] = 1; });
+    rs.forEach(function (r) { mi += rideMi(r); sts[r.from] = sts[r.to] = 1; });
+    // OpenStreetMap credit (ODbL) while ride paths are on the map
+    $('#osm-credit').hidden = !rs.some(function (r) { return r.path; });
     if (mode !== 'trains') parts.push(ls.length + ' flights', Object.keys(aps).length + ' airports');
     if (mode !== 'flights' && (D.rides || []).length) parts.push(rs.length + (rs.length === 1 ? ' ride' : ' rides'), Object.keys(sts).length + ' stations');
     $('#totals').innerHTML = '<b>' + fmt(mi) + ' mi</b><small>' + parts.join(' · ') + '</small>';
@@ -1209,7 +1265,7 @@
     rides.forEach(function (x) { (years[x.date.slice(0, 4)] = years[x.date.slice(0, 4)] || []).push(x); });
     Object.keys(years).sort().reverse().forEach(function (y) {
       var rs = years[y].slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
-      var mi = rs.reduce(function (s, x) { return s + x.miles; }, 0), c = el('section', 'trip rides');
+      var mi = rs.reduce(function (s, x) { return s + rideMi(x); }, 0), c = el('section', 'trip rides');
       c.appendChild(el('h3', null, y));
       c.appendChild(el('div', 'meta', rs.length + (rs.length > 1 ? ' rides' : ' ride') + ' · ' + fmt(mi) + ' mi'));
       rs.forEach(function (x) {
@@ -1218,10 +1274,10 @@
           '<span class="mut">' + fdate(x.date) + '</span><b>' + esc(x.train) + '</b>' +
           '<span class="tp"></span>' +
           '<span class="rt">' + esc(st(x.from).name) + ' → ' + esc(st(x.to).name) + '</span>' +
-          '<span class="r mi mut">' + fmt(x.miles) + ' mi</span>');
+          '<span class="r mi mut">' + fmt(rideMi(x)) + ' mi</span>');
         var im = trainImg(x.vehicle, 'sprite-xs', isPhone() ? 60 : 72, 18);
         if (im) row.querySelector('.tp').appendChild(im);
-        row.setAttribute('aria-label', x.train + ' ' + x.operator + ', ' + st(x.from).name + ' to ' + st(x.to).name + ', ' + fdate(x.date) + ', ' + fmt(x.miles) + ' miles, ' + x.status);
+        row.setAttribute('aria-label', x.train + ' ' + x.operator + ', ' + st(x.from).name + ' to ' + st(x.to).name + ', ' + fdate(x.date) + ', ' + fmt(rideMi(x)) + ' miles, ' + x.status);
         row.onclick = function () { openRide(x); };
         c.appendChild(row);
       });
@@ -1280,7 +1336,7 @@
   // legs grouped by key: [{key, legs, n, mi}], sorted by the Stats sort (flights or miles)
   function groupLegs(ls, key) {
     var m = {};
-    ls.forEach(function (l) { var k = key(l), g = m[k] || (m[k] = { key: k, legs: [], n: 0, mi: 0 }); g.legs.push(l); g.n++; g.mi += l.miles; });
+    ls.forEach(function (l) { var k = key(l), g = m[k] || (m[k] = { key: k, legs: [], n: 0, mi: 0 }); g.legs.push(l); g.n++; g.mi += l.track_miles || l.miles; });
     return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) {
       return statSort === 'miles' ? b.mi - a.mi || b.n - a.n : b.n - a.n || b.mi - a.mi;
     });
@@ -1327,15 +1383,35 @@
   }
 
   // ---------- Rail yard and Bus depot: one stabling road / bay per vehicle, sprites at whole-number scale ----------
-  // every sprite on the page at the same whole-number scale (true relative size): the largest that fits all of them
-  function scaleTogether(imgs, maxW, maxH) {
+  // every sprite on the page at the same whole-number scale (true relative size): the largest at which the widest one
+  // still fits its container. room(img) gives the width available to an image (measured when they have all loaded);
+  // fallbackW is used while the page is hidden and has no width yet
+  function contentW(e) {
+    if (!e || !e.clientWidth) return 0;
+    var cs = getComputedStyle(e);
+    return e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  }
+  // fitted sprites re-fit after a resize (debounced); entries whose images left the page are dropped
+  var refits = [], refitT = 0;
+  addEventListener('resize', function () {
+    clearTimeout(refitT);
+    refitT = setTimeout(function () {
+      refits = refits.filter(function (f) { return f.imgs.some(function (i) { return i.isConnected; }); });
+      refits.forEach(function (f) { f.fit(); });
+    }, 150);
+  });
+  function scaleTogether(imgs, room, fallbackW, maxH) {
     var left = imgs.length;
-    var done = function () {
-      if (--left) return;
-      var k = imgs.reduce(function (k, i) { return i.naturalWidth ? Math.min(k, Math.floor(Math.min(maxW / i.naturalWidth, maxH / i.naturalHeight))) : k; }, 6);
+    var fit = function () {
+      var k = imgs.reduce(function (k, i) {
+        if (!i.naturalWidth) return k;
+        var w = room(i) || fallbackW;
+        return Math.min(k, Math.floor(w / i.naturalWidth), maxH ? Math.floor(maxH / i.naturalHeight) : 99);
+      }, 8);
       k = Math.max(1, k);
-      imgs.forEach(function (i) { i.style.setProperty('--sprite-scale', k); });
+      imgs.forEach(function (i) { i.style.setProperty('--sprite-scale', k); placeWires(i); });
     };
+    var done = function () { if (!--left) { fit(); refits.push({ imgs: imgs, fit: fit }); } };
     imgs.forEach(function (im) { im.onload = null; if (im.complete && im.naturalWidth) done(); else { im.onload = done; im.onerror = done; } });
   }
   function opChips(g) {
@@ -1357,7 +1433,8 @@
       fig.setAttribute('data-vehicle', g.key); fig.setAttribute('data-n', g.n);
       fig.title = g.key + '\n' + g.n + (g.n === 1 ? ' ride' : ' rides') + ' · ' + fmt(g.mi) + ' mi · last ' + monthOf(last);
       fig.innerHTML = '<div class="board" aria-hidden="true"><span>' + (i + 1) + '</span></div>';
-      var ln = el('div', 'line'), im = trainImg(g.key, 'whole', maxW, 64);
+      var ln = el('div', 'line'), im = trainImg(g.key, 'whole', maxW, 200);
+      ln.setAttribute('data-wires', '');
       if (im) imgs.push(im);
       ln.appendChild(im || el('span', 'nosprite', esc(g.key)));
       fig.appendChild(ln);
@@ -1365,7 +1442,7 @@
       roads.appendChild(fig);
     });
     yard.appendChild(roads);
-    scaleTogether(imgs, maxW, 64);
+    scaleTogether(imgs, function (i) { return contentW(i.parentNode); }, maxW);
     wrap.appendChild(yard);
     box.innerHTML = ''; box.appendChild(wrap);
   }
@@ -1391,7 +1468,7 @@
       apron.appendChild(fig);
     });
     dep.appendChild(apron);
-    scaleTogether(imgs, maxW, 60);
+    scaleTogether(imgs, function () { return maxW; }, maxW, 60);
     wrap.appendChild(dep);
     box.innerHTML = ''; box.appendChild(wrap);
   }
@@ -1477,40 +1554,44 @@
   // Stats: "Trains & buses", separate from the flight stats
   function rideStats(rides) {
     var out = el('section', 'ground-stats'), tot = { n: rides.length, mi: 0 }, rail = 0, bus = 0, sts = {};
-    rides.forEach(function (x) { tot.mi += x.miles; if (isBus(x)) bus += x.miles; else rail += x.miles; sts[x.from] = sts[x.to] = 1; });
+    var tracked = rides.some(function (x) { return x.track_miles; });
+    rides.forEach(function (x) { var m = rideMi(x); tot.mi += m; if (isBus(x)) bus += m; else rail += m; sts[x.from] = sts[x.to] = 1; });
     var byVeh = groupLegs(rides, function (x) { return x.vehicle; }), byOp = groupLegs(rides, function (x) { return x.operator; });
-    var longest = rides.reduce(function (a, b) { return b.miles > a.miles ? b : a; });
+    var longest = rides.reduce(function (a, b) { return rideMi(b) > rideMi(a) ? b : a; });
     var tile = function (v, k, cls) { return '<div class="tile' + (cls ? ' ' + cls : '') + '"><b>' + v + '</b><span>' + k + '</span></div>'; };
     out.innerHTML = '<div class="stat-head"><h2 class="sec-h">Trains &amp; buses</h2></div>' +
-      '<div class="tiles tiles6">' + tile(rides.length, rides.length === 1 ? 'ride' : 'rides', 't-rides') + tile(fmt(rail) + ' mi', 'rail miles', 't-rail') +
-      tile(fmt(bus) + ' mi', 'bus miles', 't-bus') + tile(Object.keys(sts).length, 'stations', 't-stations') + tile(byOp.length, 'operators', 't-ops') +
-      tile(fmt(longest.miles) + ' mi', 'longest: ' + esc(longest.from) + '–' + esc(longest.to), 't-long') + '</div>';
+      '<div class="tiles tiles6">' + tile(rides.length, rides.length === 1 ? 'ride' : 'rides', 't-rides') + tile(fmt(rail) + ' mi', tracked ? 'rail miles, along the track' : 'rail miles', 't-rail') +
+      tile(fmt(bus) + ' mi', tracked ? 'bus miles, by road' : 'bus miles', 't-bus') + tile(Object.keys(sts).length, 'stations', 't-stations') + tile(byOp.length, 'operators', 't-ops') +
+      tile(fmt(rideMi(longest)) + ' mi', 'longest: ' + esc(longest.from) + '–' + esc(longest.to), 't-long') + '</div>';
 
     // the platform: one sprite per vehicle, most ridden first, on a station platform with a name-sign label
-    var pf = el('section', 'sec', '<h3>The platform</h3><p class="sub">Every train and bus ridden</p>'), strip = el('div', 'platform');
+    var pf = el('section', 'sec', '<h3>The platform</h3><p class="sub">Every train and bus ridden, at true relative size</p>'), strip = el('div', 'platform'), pimgs = [];
     byVeh.forEach(function (g) {
       var fig = el('figure', isBus(g.legs[0]) ? 'bus' : null);
       fig.title = g.key + ' · ' + g.n + (g.n === 1 ? ' ride' : ' rides') + ' · ' + fmt(g.mi) + ' mi\n' +
         groupLegs(g.legs, function (x) { return x.operator; }).map(function (q) { return q.key + ' ×' + q.n; }).join(', ');
-      var pl = el('div', 'pl'), im = trainImg(g.key, null, isPhone() ? 140 : 200, 40);
-      if (im) pl.appendChild(im); else pl.appendChild(el('span', 'nosprite', esc(g.key)));
+      var pl = el('div', 'pl'), im = trainImg(g.key, 'whole', 9999, 9999);
+      pl.setAttribute('data-wires', '');
+      if (im) { pl.appendChild(im); pimgs.push(im); } else pl.appendChild(el('span', 'nosprite', esc(g.key)));
       fig.appendChild(pl); fig.appendChild(el('div', 'edge'));
       fig.appendChild(el('figcaption', null, '<span class="stn">' + esc(g.key) + ' ×' + g.n + '</span>'));
       strip.appendChild(fig);
     });
     pf.appendChild(strip); out.appendChild(pf);
+    // one shared whole-number scale: the widest vehicle fills the platform (less the .pl side padding)
+    scaleTogether(pimgs, function () { return contentW(strip) - 20; }, Math.min(innerWidth, 1000) - 80);
 
     // by train type (vehicle)
     var sv = el('section', 'sec', '<h3>By train type</h3>'), list = el('div', 'slist');
     byVeh.forEach(function (g) {
       var row = el('div', 'srow tr'), pic = el('div', 'pic'), im = trainImg(g.key, null, 140, 30);
       if (im) pic.appendChild(im);
-      var lg = g.legs.reduce(function (a, b) { return b.miles > a.miles ? b : a; });
+      var lg = g.legs.reduce(function (a, b) { return rideMi(b) > rideMi(a) ? b : a; });
       row.appendChild(pic);
       row.insertAdjacentHTML('beforeend', '<div class="nm">' + esc(g.key) + '</div><div class="tot">' + totalsText(g, 'ride') + '</div>' +
         shareBar(g, tot, null, 'rides') + '<div class="meta">' + groupLegs(g.legs, function (x) { return x.operator; }).map(function (q) {
           return '<span class="ch"><i style="background:' + opColors(q.key).primary + '"></i>' + esc(q.key) + ' ×' + q.n + '</span>'; }).join('') + '</div>' +
-        '<div class="meta">' + esc(SERVICE[g.legs[0].service] || g.legs[0].service) + ' · ' + spanOf(g.legs) + ' · longest ' + esc(lg.from) + '–' + esc(lg.to) + ' ' + fmt(lg.miles) + ' mi</div>');
+        '<div class="meta">' + esc(SERVICE[g.legs[0].service] || g.legs[0].service) + ' · ' + spanOf(g.legs) + ' · longest ' + esc(lg.from) + '–' + esc(lg.to) + ' ' + fmt(rideMi(lg)) + ' mi</div>');
       list.appendChild(row);
     });
     sv.appendChild(list); out.appendChild(sv);
@@ -1607,6 +1688,21 @@
     get model() { return !!model; }, get flyer() { return !!flyer; },
     get rides() { return rideGroup ? rideGroup.children.length : 0; }, get arcs() { return arcGroup ? arcGroup.children.length : 0; },
     get mode() { return mode; },
+    // [vehicle, contact wire y, pantograph-head y] for every drawn overhead line in sel (both relative to its container)
+    wires: function (sel) {
+      return [].slice.call(document.querySelectorAll(sel + ' [data-wires]')).map(function (b) {
+        var im = b.querySelector('img.tsprite'), c = b.querySelector(':scope > .cat');
+        if (!im) return null;
+        var k = parseFloat(im.style.getPropertyValue('--sprite-scale')) || 1, wy = window.TrainSprite && TrainSprite.wireY ? TrainSprite.wireY(im.dataset.vehicle) : null;
+        return [im.dataset.vehicle, c ? +c.dataset.contact : null, wy == null ? null : Math.round(im.getBoundingClientRect().top - b.getBoundingClientRect().top + b.clientTop + wy * k)];
+      }).filter(Boolean);
+    },
+    // km from (lat, lon) to the nearest point of any ride line on the globe
+    rideNear: function (lat, lon) {
+      var v = vec(lat, lon, 1), best = 1e9;
+      rideObjs.forEach(function (o) { o.pts.forEach(function (p) { best = Math.min(best, p.clone().normalize().angleTo(v) * 6371); }); });
+      return best;
+    },
     arcStyle: function () { return arcObjs.map(function (o) { return [!!o.route.est, +o.mat.opacity.toFixed(3)]; }); }, get flatRoutes() { return flatRoutes.length; },
     // screen position of the middle of ride line i (globe), or null when it is behind the globe
     rideAt: function (i) {

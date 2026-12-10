@@ -466,6 +466,7 @@ body.pixel .ride:hover { outline: 2px solid var(--pxb); outline-offset: -2px; }
 body.pixel .ground-stats { border-top: 2px solid var(--pxb); }
 body.pixel .p-train { background: var(--sky); justify-content: flex-end; align-items: center; }
 body.pixel .p-train img.tsprite { animation: px-bob 1.2s steps(1) infinite; }
+body.pixel .p-train.wired img.tsprite { animation: none; } /* pantograph stays on the wire */
 body.pixel .chip.op i.rail { box-shadow: none; }
 body.pixel .lbl.st::before { box-shadow: none; }
 @media (max-width: 899px) { body.pixel .ride { font-size: 8px; gap: 6px; } }
@@ -526,9 +527,6 @@ img.tsprite.whole { image-rendering: pixelated; image-rendering: crisp-edges; }
   border: 2px solid #f2f2ee; box-shadow: 0 0 0 2px #111; }
 .road .line { position: relative; min-width: 0; min-height: 92px; display: flex; align-items: flex-end; padding: 24px 14px 12px; overflow: hidden;
   background:
-    linear-gradient(var(--wire), var(--wire)) 0 5px / 100% 1px no-repeat,
-    linear-gradient(var(--wire), var(--wire)) 0 13px / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 180px, var(--mast) 180px 184px, transparent 184px 260px) 0 0 / 100% calc(100% - 12px) no-repeat,
     linear-gradient(var(--rail), var(--rail)) 0 calc(100% - 10px) / 100% 2px no-repeat,
     repeating-linear-gradient(90deg, var(--sleeper) 0 6px, transparent 6px 13px) 0 calc(100% - 6px) / 100% 4px no-repeat,
     repeating-linear-gradient(90deg, var(--ballast) 0 3px, var(--ballast2) 3px 5px, var(--ballast) 5px 9px) 0 100% / 100% 10px no-repeat,
@@ -589,9 +587,6 @@ body.pixel .road .meta, body.pixel .bay2 .meta { font-size: 8px; line-height: 1.
 body.pixel .bay2 .paint { font-size: 18px; }
 body.pixel .bay2 .spot img.tsprite { filter: none; }
 body.pixel .road .line { background:
-    linear-gradient(var(--wire), var(--wire)) 0 4px / 100% 2px no-repeat,
-    linear-gradient(var(--wire), var(--wire)) 0 12px / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 180px, var(--mast) 180px 184px, transparent 184px 260px) 0 0 / 100% calc(100% - 12px) no-repeat,
     linear-gradient(var(--rail), var(--rail)) 0 calc(100% - 10px) / 100% 2px no-repeat,
     repeating-linear-gradient(90deg, var(--sleeper) 0 6px, transparent 6px 12px) 0 calc(100% - 6px) / 100% 4px no-repeat,
     repeating-linear-gradient(90deg, var(--ballast) 0 4px, var(--ballast2) 4px 6px) 0 100% / 100% 10px no-repeat, var(--sky2); }
@@ -608,3 +603,22 @@ body.pixel .canopy { background: linear-gradient(var(--canopy) 0 18px, transpare
 body.pixel .badge.est { border-style: dashed; }
 body.pixel .leg small.est { font-size: 7px; font-style: normal; }
 .route small.credit{display:block;font-size:.72em;opacity:.7;margin-top:.2em}
+
+/* OpenStreetMap credit for the ride paths (HUD footer) */
+.credit { margin-top: 6px; font-size: 10.5px; color: var(--muted); }
+.credit a { color: inherit; }
+body.pixel .credit { font-size: 7px; line-height: 1.6; }
+
+/* overhead line (app.js placeWires): only over trains that run under wires. --u is one sprite pixel on screen;
+   messenger wire at the top, droppers down to the contact wire 7 art pixels below, masts at intervals */
+[data-wires] { position: relative; }
+[data-wires] > img.tsprite { position: relative; z-index: 1; }
+.cat { --wire: #2b2f36; --mast: #7a828c; position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(var(--wire), var(--wire)) 0 0 / 100% var(--u) no-repeat,
+    linear-gradient(var(--wire), var(--wire)) 0 calc(var(--u) * 7) / 100% var(--u) no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 11), var(--wire) calc(var(--u) * 11) calc(var(--u) * 12), transparent calc(var(--u) * 12) calc(var(--u) * 24)) 0 var(--u) / 100% calc(var(--u) * 6) no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 6), var(--mast) calc(var(--u) * 6) calc(var(--u) * 9), transparent calc(var(--u) * 9) calc(var(--u) * 96)) 0 0 / 100% 100% no-repeat; }
+:root[data-theme="dark"] .cat { --wire: #b5bdc7; --mast: #5f6873; }
+.platform .pl.wired { padding-top: var(--wire-room, 14px); }
+.road .line.wired { padding-top: max(24px, var(--wire-room, 24px)); }
