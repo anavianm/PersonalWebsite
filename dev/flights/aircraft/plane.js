@@ -966,7 +966,8 @@
       var t = -Math.PI / 2 + Math.PI * b / nb, p = meta.surf(meta.L * a / na, side > 0 ? t : Math.PI - t, 0.014); // above windows (0.009) and door outlines (0.012): the photo has its own
       pos.push(p[0], p[1], p[2]);
       var u = (p[2] - B[0]) / (B[1] - B[0]); // final x (after the turn to +X) is the build-frame z
-      uv.push(side > 0 ? 1 - u : u, (p[1] - B[2]) / (B[3] - B[2]));
+      // a one-sided image (side set) is drawn as seen from that side; a shared image keeps its nose edge at the nose on both sides
+      uv.push(side > 0 || !d.side ? 1 - u : u, (p[1] - B[2]) / (B[3] - B[2]));
     }
     for (a = 0; a < na; a++) for (b = 0; b < nb; b++) { var i0 = a * (nb + 1) + b, i1 = i0 + nb + 1; idx.push(i0, i1, i1 + 1, i0, i1 + 1, i0 + 1); }
     return geom(pos, uv, idx);
@@ -977,7 +978,7 @@
     var F = meta.fin, na = 10, nb = 14, pos = [], uv = [], idx = [], a, b;
     for (a = 0; a <= na; a++) for (b = 0; b <= nb; b++) {
       var f = b / nb, c = F.c(f), uc = a / na;
-      pos.push(side * (naca(uc) * 0.1 * (1 - 0.2 * f) * c + 0.06), F.y + f * F.h, F.le(f) - uc * c); uv.push(side > 0 ? uc : 1 - uc, f);
+      pos.push(side * (naca(uc) * 0.1 * (1 - 0.2 * f) * c + 0.06), F.y + f * F.h, F.le(f) - uc * c); uv.push(uc, f); // leading edge = image left on both sides, so the art faces forward on each side (mirrored)
     }
     for (a = 0; a < na; a++) for (b = 0; b < nb; b++) { var i0 = a * (nb + 1) + b, i1 = i0 + nb + 1; idx.push(i0, i1, i1 + 1, i0, i1 + 1, i0 + 1); }
     return geom(pos, uv, idx);
