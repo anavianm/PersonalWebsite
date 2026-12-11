@@ -1,0 +1,5882 @@
+{
+ "_about": "Reference data about aircraft TYPES only (published figures; no personal data). Keyed by display name. Display stats are typical published values for the variant named. 'params' drive the procedural 3D model in plane.js (metres). Required params: fuselage_length, fuselage_diameter, wingspan, wing_sweep_deg, wing_root_chord, engine_count, engine_mount (wing|tail), engine_diameter, tail (conventional|t-tail), winglet (none|blended|split-scimitar|raked|sharklet|curved), double_deck. Optional: fuselage_height, wing_station (root quarter-chord as a fraction of length from the nose), wing_taper, wing_kink, dihedral_deg, engine_span (spanwise fractions of the semi-span), nose_len / tail_len (x diameter), fin_height, stab_span, wingtip_fence.",
+ "Boeing 717": {
+  "manufacturer": "Boeing (McDonnell Douglas)",
+  "model": "717-200",
+  "first_flight": 1998,
+  "length_m": 37.8,
+  "wingspan_m": 28.4,
+  "height_m": 8.9,
+  "typical_seats": "106–117",
+  "range_km": 3820,
+  "engines": "2 × Rolls-Royce BR715",
+  "cruise_mach": 0.77,
+  "aliases": [
+   "717",
+   "717-200",
+   "Boeing 717-200",
+   "B712",
+   "MD-95"
+  ],
+  "params": {
+   "fuselage_length": 34.4,
+   "fuselage_diameter": 3.34,
+   "wingspan": 28.4,
+   "wing_sweep_deg": 24.5,
+   "wing_root_chord": 6.0,
+   "wing_station": 0.46,
+   "wing_taper": 0.22,
+   "dihedral_deg": 3,
+   "engine_count": 2,
+   "engine_mount": "tail",
+   "engine_diameter": 1.75,
+   "tail": "t-tail",
+   "winglet": "none",
+   "double_deck": false,
+   "tail_len": 2.6,
+   "stab_span": 12.2,
+   "window_pitch": 0.56,
+   "window_scale": 0.78,
+   "doors": [
+    0.125,
+    0.79
+   ],
+   "nose_len": 1.2,
+   "nose_droop": 0.25,
+   "cockpit_low": 0.3,
+   "cockpit_high": 0.64,
+   "tail_overhang": 3.8,
+   "window_round": 0.8,
+   "window_w": 0.25,
+   "window_h": 0.35,
+   "exits": [
+    0.506,
+    0.535
+   ],
+   "exit_w": 0.51,
+   "exit_h": 0.91,
+   "door_width": 0.86,
+   "door_height": 1.83,
+   "door_round": 0.25,
+   "nacelle_length": 5.0,
+   "engine_station": 0.78,
+   "engine_height": 0.0,
+   "fin_height": 4.5,
+   "fin_chord": 6.5,
+   "fin_sweep_deg": 48,
+   "cockpit_panes": [
+    0.2,
+    0.72,
+    1.07
+   ],
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "cockpit_back": 0.85,
+   "cockpit_round": 0.25,
+   "nose_crown": 1.1,
+   "nose_fullness": -0.25,
+   "nose_crown_shape": 1,
+   "cockpit_polys": [
+    [
+     [
+      2.273,
+      1.571
+     ],
+     [
+      2.581,
+      1.571
+     ],
+     [
+      2.889,
+      1.571
+     ],
+     [
+      2.901,
+      1.508
+     ],
+     [
+      2.913,
+      1.444
+     ],
+     [
+      2.603,
+      1.44
+     ],
+     [
+      2.294,
+      1.434
+     ],
+     [
+      2.284,
+      1.503
+     ]
+    ],
+    [
+     [
+      2.947,
+      1.374
+     ],
+     [
+      3.106,
+      1.199
+     ],
+     [
+      3.265,
+      1.092
+     ],
+     [
+      2.998,
+      1.029
+     ],
+     [
+      2.73,
+      0.977
+     ],
+     [
+      2.531,
+      1.114
+     ],
+     [
+      2.332,
+      1.346
+     ],
+     [
+      2.639,
+      1.345
+     ]
+    ],
+    [
+     [
+      3.378,
+      1.033
+     ],
+     [
+      3.612,
+      0.937
+     ],
+     [
+      3.847,
+      0.866
+     ],
+     [
+      3.678,
+      0.759
+     ],
+     [
+      3.508,
+      0.663
+     ],
+     [
+      3.207,
+      0.759
+     ],
+     [
+      2.905,
+      0.887
+     ],
+     [
+      3.141,
+      0.955
+     ]
+    ],
+    [
+     [
+      3.575,
+      1.289
+     ],
+     [
+      3.737,
+      1.2
+     ],
+     [
+      3.898,
+      1.138
+     ],
+     [
+      3.915,
+      1.032
+     ],
+     [
+      3.933,
+      0.943
+     ],
+     [
+      3.706,
+      1.016
+     ],
+     [
+      3.479,
+      1.118
+     ],
+     [
+      3.527,
+      1.194
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 737-800": {
+  "manufacturer": "Boeing",
+  "model": "737-800",
+  "first_flight": 1997,
+  "length_m": 39.5,
+  "wingspan_m": 35.8,
+  "height_m": 12.5,
+  "typical_seats": "162–189",
+  "range_km": 5436,
+  "engines": "2 × CFM56-7B",
+  "cruise_mach": 0.785,
+  "aliases": [
+   "737-800",
+   "B737-800",
+   "738",
+   "73H",
+   "B738",
+   "Boeing 737-800 (winglets)",
+   "Boeing 737-8"
+  ],
+  "params": {
+   "fuselage_length": 39.5,
+   "fuselage_diameter": 3.76,
+   "wingspan": 35.8,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 7.6,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 1.85,
+   "engine_span": [
+    0.27
+   ],
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": false,
+   "doors": [
+    0.117,
+    0.806
+   ],
+   "nose_len": 1.4,
+   "nose_droop": 0.2,
+   "wing_station": 0.44,
+   "tail_len": 2.9,
+   "fin_chord": 5.9,
+   "fin_taper": 0.22,
+   "stab_span": 14.35,
+   "window_scale": 0.78,
+   "wing_taper": 0.2,
+   "dihedral_deg": 5,
+   "window_pitch": 0.56,
+   "nacelle_length": 3.3,
+   "nacelle_forward": 0.95,
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.58,
+   "exits": [
+    0.428,
+    0.456
+   ],
+   "window_round": 0.8,
+   "window_w": 0.26,
+   "window_h": 0.36,
+   "exit_w": 0.51,
+   "exit_h": 0.97,
+   "door_width": 0.86,
+   "door_height": 1.83,
+   "door_round": 0.25,
+   "nacelle_squash": 0.86,
+   "nacelle_gap": 0.02,
+   "wing_height": -0.5,
+   "fin_height": 8.5,
+   "fin_te_sweep_deg": 5,
+   "fin_dorsal": 1.4,
+   "cockpit_panes": [
+    0.2,
+    0.75,
+    1.09
+   ],
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "cockpit_back": 0.565,
+   "cockpit_round": 0.25,
+   "nose_crown": 1.2,
+   "nose_fullness": -0.25,
+   "fuselage_height": 4.0,
+   "cockpit_polys": [
+    [
+     [
+      1.205,
+      1.535
+     ],
+     [
+      1.871,
+      1.542
+     ],
+     [
+      2.279,
+      1.082
+     ],
+     [
+      1.588,
+      0.972
+     ]
+    ],
+    [
+     [
+      2.412,
+      1.018
+     ],
+     [
+      2.74,
+      0.889
+     ],
+     [
+      2.58,
+      0.553
+     ],
+     [
+      1.864,
+      0.805
+     ]
+    ],
+    [
+     [
+      2.8,
+      0.862
+     ],
+     [
+      3.22,
+      0.771
+     ],
+     [
+      3.32,
+      0.696
+     ],
+     [
+      3.32,
+      0.532
+     ],
+     [
+      2.64,
+      0.527
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 737-700": {
+  "manufacturer": "Boeing",
+  "model": "737-700",
+  "first_flight": 1997,
+  "length_m": 33.6,
+  "wingspan_m": 35.8,
+  "height_m": 12.5,
+  "typical_seats": "126–149",
+  "range_km": 6370,
+  "engines": "2 × CFM56-7B",
+  "cruise_mach": 0.785,
+  "aliases": [
+   "737-700",
+   "B737-700",
+   "73G",
+   "B737",
+   "73W",
+   "Boeing 737-700 (winglets)",
+   "Boeing 737-7"
+  ],
+  "params": {
+   "fuselage_length": 33.6,
+   "fuselage_diameter": 3.76,
+   "wingspan": 35.8,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 7.6,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 1.85,
+   "engine_span": [
+    0.27
+   ],
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": false,
+   "doors": [
+    0.144,
+    0.808
+   ],
+   "nose_len": 1.4,
+   "nose_droop": 0.2,
+   "wing_station": 0.385,
+   "tail_len": 2.9,
+   "fin_chord": 5.9,
+   "fin_taper": 0.22,
+   "stab_span": 14.35,
+   "window_scale": 0.78,
+   "wing_taper": 0.2,
+   "dihedral_deg": 5,
+   "window_pitch": 0.56,
+   "nacelle_length": 3.3,
+   "nacelle_forward": 0.95,
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.58,
+   "exits": [
+    0.4345
+   ],
+   "window_round": 0.8,
+   "window_w": 0.26,
+   "window_h": 0.36,
+   "exit_w": 0.51,
+   "exit_h": 0.97,
+   "door_width": 0.86,
+   "door_height": 1.83,
+   "door_round": 0.25,
+   "nacelle_squash": 0.86,
+   "nacelle_gap": 0.02,
+   "wing_height": -0.5,
+   "fin_height": 8.5,
+   "fin_te_sweep_deg": 5,
+   "fin_dorsal": 1.4,
+   "cockpit_panes": [
+    0.2,
+    0.75,
+    1.09
+   ],
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "cockpit_back": 0.565,
+   "cockpit_round": 0.25,
+   "nose_crown": 1.2,
+   "nose_fullness": -0.25,
+   "fuselage_height": 4.0,
+   "cockpit_polys": [
+    [
+     [
+      1.205,
+      1.535
+     ],
+     [
+      1.871,
+      1.542
+     ],
+     [
+      2.279,
+      1.082
+     ],
+     [
+      1.588,
+      0.972
+     ]
+    ],
+    [
+     [
+      2.412,
+      1.018
+     ],
+     [
+      2.74,
+      0.889
+     ],
+     [
+      2.58,
+      0.553
+     ],
+     [
+      1.864,
+      0.805
+     ]
+    ],
+    [
+     [
+      2.8,
+      0.862
+     ],
+     [
+      3.22,
+      0.771
+     ],
+     [
+      3.32,
+      0.696
+     ],
+     [
+      3.32,
+      0.532
+     ],
+     [
+      2.64,
+      0.527
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 737-500": {
+  "manufacturer": "Boeing",
+  "model": "737-500",
+  "first_flight": 1989,
+  "length_m": 31.0,
+  "wingspan_m": 28.9,
+  "height_m": 11.1,
+  "typical_seats": "108–132",
+  "range_km": 4400,
+  "engines": "2 × CFM56-3",
+  "cruise_mach": 0.745,
+  "aliases": [
+   "737-500",
+   "B737-500",
+   "735",
+   "B735"
+  ],
+  "params": {
+   "fuselage_length": 31.0,
+   "fuselage_diameter": 3.76,
+   "wingspan": 28.9,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 7.0,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 1.9,
+   "engine_span": [
+    0.323
+   ],
+   "tail": "conventional",
+   "winglet": "none",
+   "double_deck": false,
+   "doors": [
+    0.1532,
+    0.7871
+   ],
+   "nose_len": 1.4,
+   "nose_droop": 0.2,
+   "wing_station": 0.3839,
+   "tail_len": 2.9,
+   "fin_chord": 4.6,
+   "fin_taper": 0.37,
+   "stab_span": 12.7,
+   "window_scale": 0.78,
+   "wing_taper": 0.24,
+   "dihedral_deg": 6,
+   "window_pitch": 0.56,
+   "nacelle_length": 3.1,
+   "nacelle_forward": 0.64,
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.58,
+   "exits": [
+    0.4161
+   ],
+   "window_round": 0.8,
+   "window_w": 0.26,
+   "window_h": 0.36,
+   "exit_w": 0.51,
+   "exit_h": 0.97,
+   "door_width": 0.86,
+   "door_height": 1.83,
+   "door_round": 0.25,
+   "nacelle_squash": 0.9,
+   "nacelle_gap": 0.02,
+   "wing_height": -0.5,
+   "fin_height": 7.3,
+   "fin_te_sweep_deg": 18,
+   "fin_dorsal": 2.0,
+   "cockpit_panes": [
+    0.2,
+    0.75,
+    1.09
+   ],
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "cockpit_back": 0.565,
+   "cockpit_round": 0.25,
+   "nose_crown": 1.2,
+   "nose_fullness": -0.25,
+   "fuselage_height": 4.0,
+   "cockpit_polys": [
+    [
+     [
+      1.205,
+      1.535
+     ],
+     [
+      1.871,
+      1.542
+     ],
+     [
+      2.279,
+      1.082
+     ],
+     [
+      1.588,
+      0.972
+     ]
+    ],
+    [
+     [
+      2.412,
+      1.018
+     ],
+     [
+      2.74,
+      0.889
+     ],
+     [
+      2.58,
+      0.553
+     ],
+     [
+      1.864,
+      0.805
+     ]
+    ],
+    [
+     [
+      2.8,
+      0.862
+     ],
+     [
+      3.22,
+      0.771
+     ],
+     [
+      3.32,
+      0.696
+     ],
+     [
+      3.32,
+      0.532
+     ],
+     [
+      2.64,
+      0.527
+     ]
+    ]
+   ],
+   "fin_station": 0.9516,
+   "stab_station": 0.9097
+  }
+ },
+ "Boeing 737-900": {
+  "manufacturer": "Boeing",
+  "model": "737-900",
+  "first_flight": 2000,
+  "length_m": 42.1,
+  "wingspan_m": 35.8,
+  "height_m": 12.5,
+  "typical_seats": "177–215",
+  "range_km": 5083,
+  "engines": "2 × CFM56-7B",
+  "cruise_mach": 0.785,
+  "note": "Range is for the original -900; the -900ER flies about 5,900 km.",
+  "aliases": [
+   "737-900",
+   "737-900ER",
+   "Boeing 737-900ER",
+   "739",
+   "73J",
+   "B739",
+   "Boeing 737-9"
+  ],
+  "params": {
+   "fuselage_length": 42.1,
+   "fuselage_diameter": 3.76,
+   "wingspan": 35.8,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 7.6,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 1.87,
+   "engine_span": [
+    0.27
+   ],
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": false,
+   "doors": [
+    0.11,
+    0.826
+   ],
+   "nose_len": 1.4,
+   "nose_droop": 0.2,
+   "wing_station": 0.449,
+   "tail_len": 2.9,
+   "fin_chord": 5.9,
+   "fin_taper": 0.22,
+   "stab_span": 14.35,
+   "window_scale": 0.78,
+   "wing_taper": 0.2,
+   "dihedral_deg": 5,
+   "window_pitch": 0.56,
+   "nacelle_length": 3.3,
+   "nacelle_forward": 0.95,
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.58,
+   "exits": [
+    0.431,
+    0.457
+   ],
+   "window_round": 0.8,
+   "window_w": 0.26,
+   "window_h": 0.36,
+   "exit_w": 0.51,
+   "exit_h": 0.97,
+   "door_width": 0.86,
+   "door_height": 1.83,
+   "door_round": 0.25,
+   "nacelle_squash": 0.86,
+   "nacelle_gap": 0.02,
+   "wing_height": -0.5,
+   "fin_height": 8.5,
+   "fin_te_sweep_deg": 5,
+   "fin_dorsal": 1.4,
+   "cockpit_panes": [
+    0.2,
+    0.75,
+    1.09
+   ],
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "cockpit_back": 0.565,
+   "cockpit_round": 0.25,
+   "nose_crown": 1.2,
+   "nose_fullness": -0.25,
+   "fuselage_height": 4.0,
+   "cockpit_polys": [
+    [
+     [
+      1.205,
+      1.535
+     ],
+     [
+      1.871,
+      1.542
+     ],
+     [
+      2.279,
+      1.082
+     ],
+     [
+      1.588,
+      0.972
+     ]
+    ],
+    [
+     [
+      2.412,
+      1.018
+     ],
+     [
+      2.74,
+      0.889
+     ],
+     [
+      2.58,
+      0.553
+     ],
+     [
+      1.864,
+      0.805
+     ]
+    ],
+    [
+     [
+      2.8,
+      0.862
+     ],
+     [
+      3.22,
+      0.771
+     ],
+     [
+      3.32,
+      0.696
+     ],
+     [
+      3.32,
+      0.532
+     ],
+     [
+      2.64,
+      0.527
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 737 MAX 8": {
+  "manufacturer": "Boeing",
+  "model": "737 MAX 8",
+  "first_flight": 2016,
+  "length_m": 39.5,
+  "wingspan_m": 35.9,
+  "height_m": 12.3,
+  "typical_seats": "162–178",
+  "range_km": 6570,
+  "engines": "2 × CFM LEAP-1B",
+  "cruise_mach": 0.79,
+  "aliases": [
+   "737 MAX 8",
+   "737-8 MAX",
+   "B38M",
+   "7M8",
+   "Boeing 737-8 MAX",
+   "737 MAX"
+  ],
+  "params": {
+   "fuselage_length": 39.5,
+   "fuselage_diameter": 3.76,
+   "wingspan": 35.9,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 7.6,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.05,
+   "engine_span": [
+    0.27
+   ],
+   "tail": "conventional",
+   "winglet": "split-scimitar",
+   "double_deck": false,
+   "doors": [
+    0.117,
+    0.806
+   ],
+   "nose_len": 1.4,
+   "nose_droop": 0.2,
+   "wing_station": 0.44,
+   "tail_len": 2.9,
+   "fin_chord": 5.9,
+   "fin_taper": 0.22,
+   "stab_span": 14.35,
+   "window_scale": 0.78,
+   "wing_taper": 0.2,
+   "dihedral_deg": 5,
+   "window_pitch": 0.56,
+   "nacelle_length": 3.4,
+   "nacelle_forward": 1.05,
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.58,
+   "exits": [
+    0.428,
+    0.456
+   ],
+   "window_round": 0.8,
+   "window_w": 0.26,
+   "window_h": 0.36,
+   "exit_w": 0.51,
+   "exit_h": 0.97,
+   "door_width": 0.86,
+   "door_height": 1.83,
+   "door_round": 0.25,
+   "nacelle_squash": 0.86,
+   "nacelle_gap": 0.02,
+   "wing_height": -0.5,
+   "fin_height": 8.5,
+   "fin_te_sweep_deg": 5,
+   "fin_dorsal": 1.4,
+   "cockpit_panes": [
+    0.2,
+    0.75,
+    1.09
+   ],
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "cockpit_back": 0.565,
+   "cockpit_round": 0.25,
+   "nose_crown": 1.2,
+   "nose_fullness": -0.25,
+   "fuselage_height": 4.0,
+   "cockpit_polys": [
+    [
+     [
+      1.205,
+      1.535
+     ],
+     [
+      1.871,
+      1.542
+     ],
+     [
+      2.279,
+      1.082
+     ],
+     [
+      1.588,
+      0.972
+     ]
+    ],
+    [
+     [
+      2.412,
+      1.018
+     ],
+     [
+      2.74,
+      0.889
+     ],
+     [
+      2.58,
+      0.553
+     ],
+     [
+      1.864,
+      0.805
+     ]
+    ],
+    [
+     [
+      2.8,
+      0.862
+     ],
+     [
+      3.22,
+      0.771
+     ],
+     [
+      3.32,
+      0.696
+     ],
+     [
+      3.32,
+      0.532
+     ],
+     [
+      2.64,
+      0.527
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 737 MAX 9": {
+  "manufacturer": "Boeing",
+  "model": "737 MAX 9",
+  "first_flight": 2017,
+  "length_m": 42.2,
+  "wingspan_m": 35.9,
+  "height_m": 12.3,
+  "typical_seats": "178–193",
+  "range_km": 6570,
+  "engines": "2 × CFM LEAP-1B",
+  "cruise_mach": 0.79,
+  "aliases": [
+   "737 MAX 9",
+   "737-9 MAX",
+   "B39M",
+   "7M9",
+   "Boeing 737-9 MAX"
+  ],
+  "params": {
+   "fuselage_length": 42.2,
+   "fuselage_diameter": 3.76,
+   "wingspan": 35.9,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 7.6,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.05,
+   "engine_span": [
+    0.27
+   ],
+   "tail": "conventional",
+   "winglet": "split-scimitar",
+   "double_deck": false,
+   "doors": [
+    0.11,
+    0.826
+   ],
+   "nose_len": 1.4,
+   "nose_droop": 0.2,
+   "wing_station": 0.449,
+   "tail_len": 2.9,
+   "fin_chord": 5.9,
+   "fin_taper": 0.22,
+   "stab_span": 14.35,
+   "window_scale": 0.78,
+   "wing_taper": 0.2,
+   "dihedral_deg": 5,
+   "window_pitch": 0.56,
+   "nacelle_length": 3.4,
+   "nacelle_forward": 1.05,
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.58,
+   "exits": [
+    0.431,
+    0.457
+   ],
+   "window_round": 0.8,
+   "window_w": 0.26,
+   "window_h": 0.36,
+   "exit_w": 0.51,
+   "exit_h": 0.97,
+   "door_width": 0.86,
+   "door_height": 1.83,
+   "door_round": 0.25,
+   "nacelle_squash": 0.86,
+   "nacelle_gap": 0.02,
+   "wing_height": -0.5,
+   "fin_height": 8.5,
+   "fin_te_sweep_deg": 5,
+   "fin_dorsal": 1.4,
+   "cockpit_panes": [
+    0.2,
+    0.75,
+    1.09
+   ],
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "cockpit_back": 0.565,
+   "cockpit_round": 0.25,
+   "nose_crown": 1.2,
+   "nose_fullness": -0.25,
+   "fuselage_height": 4.0,
+   "cockpit_polys": [
+    [
+     [
+      1.205,
+      1.535
+     ],
+     [
+      1.871,
+      1.542
+     ],
+     [
+      2.279,
+      1.082
+     ],
+     [
+      1.588,
+      0.972
+     ]
+    ],
+    [
+     [
+      2.412,
+      1.018
+     ],
+     [
+      2.74,
+      0.889
+     ],
+     [
+      2.58,
+      0.553
+     ],
+     [
+      1.864,
+      0.805
+     ]
+    ],
+    [
+     [
+      2.8,
+      0.862
+     ],
+     [
+      3.22,
+      0.771
+     ],
+     [
+      3.32,
+      0.696
+     ],
+     [
+      3.32,
+      0.532
+     ],
+     [
+      2.64,
+      0.527
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 737 (variant n/a)": {
+  "manufacturer": "Boeing",
+  "model": "737 (variant unknown)",
+  "first_flight": 1967,
+  "length_m": 39.5,
+  "wingspan_m": 35.8,
+  "height_m": 12.5,
+  "typical_seats": "162–189",
+  "range_km": 5436,
+  "engines": "2 × CFM56-7B",
+  "cruise_mach": 0.785,
+  "note": "Variant unknown; size and performance shown are for the 737-800. First flight is the original 737.",
+  "aliases": [
+   "Boeing 737",
+   "737",
+   "B737",
+   "73G",
+   "Boeing 737 (variant unknown)"
+  ],
+  "params": {
+   "fuselage_length": 39.5,
+   "fuselage_diameter": 3.76,
+   "wingspan": 35.8,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 7.6,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 1.85,
+   "engine_span": [
+    0.27
+   ],
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": false,
+   "doors": [
+    0.117,
+    0.806
+   ],
+   "nose_len": 1.4,
+   "nose_droop": 0.2,
+   "wing_station": 0.44,
+   "tail_len": 2.9,
+   "fin_chord": 5.9,
+   "fin_taper": 0.22,
+   "stab_span": 14.35,
+   "window_scale": 0.78,
+   "wing_taper": 0.2,
+   "dihedral_deg": 5,
+   "window_pitch": 0.56,
+   "nacelle_length": 3.3,
+   "nacelle_forward": 0.95,
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.58,
+   "exits": [
+    0.428,
+    0.456
+   ],
+   "window_round": 0.8,
+   "window_w": 0.26,
+   "window_h": 0.36,
+   "exit_w": 0.51,
+   "exit_h": 0.97,
+   "door_width": 0.86,
+   "door_height": 1.83,
+   "door_round": 0.25,
+   "nacelle_squash": 0.86,
+   "nacelle_gap": 0.02,
+   "wing_height": -0.5,
+   "fin_height": 8.5,
+   "fin_te_sweep_deg": 5,
+   "fin_dorsal": 1.4,
+   "cockpit_panes": [
+    0.2,
+    0.75,
+    1.09
+   ],
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "cockpit_back": 0.565,
+   "cockpit_round": 0.25,
+   "nose_crown": 1.2,
+   "nose_fullness": -0.25,
+   "fuselage_height": 4.0,
+   "cockpit_polys": [
+    [
+     [
+      1.205,
+      1.535
+     ],
+     [
+      1.871,
+      1.542
+     ],
+     [
+      2.279,
+      1.082
+     ],
+     [
+      1.588,
+      0.972
+     ]
+    ],
+    [
+     [
+      2.412,
+      1.018
+     ],
+     [
+      2.74,
+      0.889
+     ],
+     [
+      2.58,
+      0.553
+     ],
+     [
+      1.864,
+      0.805
+     ]
+    ],
+    [
+     [
+      2.8,
+      0.862
+     ],
+     [
+      3.22,
+      0.771
+     ],
+     [
+      3.32,
+      0.696
+     ],
+     [
+      3.32,
+      0.532
+     ],
+     [
+      2.64,
+      0.527
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 757-200": {
+  "manufacturer": "Boeing",
+  "model": "757-200",
+  "first_flight": 1982,
+  "length_m": 47.3,
+  "wingspan_m": 38.0,
+  "height_m": 13.6,
+  "typical_seats": "200",
+  "range_km": 7250,
+  "engines": "2 × Rolls-Royce RB211-535 or PW2000",
+  "cruise_mach": 0.8,
+  "note": "Wingspan without the optional blended winglets (41.1 m with them).",
+  "aliases": [
+   "757-200",
+   "757",
+   "Boeing 757",
+   "752",
+   "75W",
+   "B752"
+  ],
+  "params": {
+   "fuselage_length": 47.3,
+   "fuselage_diameter": 3.76,
+   "fuselage_height": 4.0,
+   "wingspan": 38.0,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 8.6,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.7,
+   "engine_span": [
+    0.33
+   ],
+   "tail": "conventional",
+   "winglet": "none",
+   "double_deck": false,
+   "nose_len": 1.4,
+   "nose_droop": 0.5,
+   "window_pitch": 0.56,
+   "window_scale": 0.78,
+   "tail_len": 2.9,
+   "doors": [
+    0.106,
+    0.295,
+    0.808
+   ],
+   "wing_station": 0.43,
+   "dihedral_deg": 5,
+   "fin_chord": 6.6,
+   "fin_taper": 0.3,
+   "fin_te_sweep_deg": 8,
+   "stab_span": 15.2,
+   "nacelle_length": 4.2,
+   "nacelle_forward": 0.9,
+   "cockpit_low": 0.0,
+   "cockpit_high": 0.5,
+   "window_round": 0.8,
+   "window_w": 0.27,
+   "window_h": 0.38,
+   "exits": [
+    0.436,
+    0.455
+   ],
+   "exit_w": 0.51,
+   "exit_h": 0.97,
+   "door_width": 0.84,
+   "door_height": 1.83,
+   "door_round": 0.25,
+   "nacelle_gap": 0.03,
+   "fin_height": 8.3,
+   "cockpit_panes": [
+    0.2,
+    0.72,
+    1.07
+   ],
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "cockpit_back": 0.57,
+   "cockpit_round": 0.25,
+   "nose_crown": 1.05,
+   "nose_fullness": -0.25,
+   "cockpit_polys": [
+    [
+     [
+      0.843,
+      1.508
+     ],
+     [
+      1.125,
+      1.516
+     ],
+     [
+      1.407,
+      1.521
+     ],
+     [
+      1.689,
+      1.525
+     ],
+     [
+      1.846,
+      1.186
+     ],
+     [
+      2.003,
+      1.043
+     ],
+     [
+      2.16,
+      0.941
+     ],
+     [
+      2.04,
+      0.762
+     ],
+     [
+      1.92,
+      0.603
+     ],
+     [
+      1.8,
+      0.453
+     ],
+     [
+      1.481,
+      0.599
+     ],
+     [
+      1.162,
+      0.829
+     ]
+    ],
+    [
+     [
+      2.24,
+      0.877
+     ],
+     [
+      2.46,
+      0.765
+     ],
+     [
+      2.68,
+      0.676
+     ],
+     [
+      2.9,
+      0.603
+     ],
+     [
+      2.9,
+      0.448
+     ],
+     [
+      2.9,
+      0.305
+     ],
+     [
+      2.9,
+      0.167
+     ],
+     [
+      2.567,
+      0.223
+     ],
+     [
+      2.233,
+      0.292
+     ],
+     [
+      1.9,
+      0.381
+     ],
+     [
+      2.013,
+      0.536
+     ],
+     [
+      2.127,
+      0.698
+     ]
+    ],
+    [
+     [
+      2.98,
+      0.577
+     ],
+     [
+      3.137,
+      0.54
+     ],
+     [
+      3.293,
+      0.506
+     ],
+     [
+      3.45,
+      0.476
+     ],
+     [
+      3.487,
+      0.439
+     ],
+     [
+      3.523,
+      0.403
+     ],
+     [
+      3.56,
+      0.368
+     ],
+     [
+      3.56,
+      0.278
+     ],
+     [
+      3.56,
+      0.19
+     ],
+     [
+      3.56,
+      0.103
+     ],
+     [
+      3.367,
+      0.119
+     ],
+     [
+      3.173,
+      0.136
+     ],
+     [
+      2.98,
+      0.156
+     ],
+     [
+      2.98,
+      0.289
+     ],
+     [
+      2.98,
+      0.428
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 767-300ER": {
+  "manufacturer": "Boeing",
+  "model": "767-300ER",
+  "first_flight": 1986,
+  "length_m": 54.9,
+  "wingspan_m": 47.6,
+  "height_m": 15.8,
+  "typical_seats": "218–269",
+  "range_km": 11070,
+  "engines": "2 × GE CF6-80C2, PW4000 or RB211-524",
+  "cruise_mach": 0.8,
+  "note": "Wingspan without the optional blended winglets (50.9 m with them).",
+  "aliases": [
+   "767-300ER",
+   "767-300",
+   "Boeing 767-300",
+   "763",
+   "76W",
+   "B763",
+   "767"
+  ],
+  "params": {
+   "fuselage_length": 54.9,
+   "fuselage_diameter": 5.03,
+   "wingspan": 47.6,
+   "wing_sweep_deg": 31.5,
+   "wing_root_chord": 12.8,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.8,
+   "engine_span": [
+    0.333
+   ],
+   "tail": "conventional",
+   "winglet": "none",
+   "double_deck": false,
+   "doors": [
+    0.104,
+    0.291,
+    0.775
+   ],
+   "stab_span": 18.6,
+   "nose_len": 1.29,
+   "nose_droop": 0.09,
+   "window_scale": 0.82,
+   "tail_len": 2.7,
+   "wing_station": 0.362,
+   "fin_chord": 7.6,
+   "fin_taper": 0.3,
+   "fin_te_sweep_deg": 8,
+   "fin_fillet": 0.5,
+   "nacelle_length": 4.0,
+   "nacelle_forward": 0.95,
+   "dihedral_deg": 5,
+   "wing_taper": 0.18,
+   "window_pitch": 0.52,
+   "window_w": 0.25,
+   "window_h": 0.36,
+   "window_round": 0.85,
+   "window_y": 0.3,
+   "fuselage_height": 5.41,
+   "fin_height": 9.9,
+   "cockpit_panes": [
+    0.4,
+    0.75,
+    1.02
+   ],
+   "cockpit_low": 0.22,
+   "cockpit_high": 0.5,
+   "cockpit_back": 0.5,
+   "exits": [
+    0.41
+   ],
+   "cockpit_round": 0.2,
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "nose_crown": 1.0,
+   "nose_fullness": -0.36,
+   "nose_chin": 0.7,
+   "cockpit_polys": [
+    [
+     [
+      0.85,
+      1.515
+     ],
+     [
+      1.065,
+      1.521
+     ],
+     [
+      1.281,
+      1.525
+     ],
+     [
+      1.496,
+      1.528
+     ],
+     [
+      1.711,
+      1.157
+     ],
+     [
+      1.925,
+      1.012
+     ],
+     [
+      2.14,
+      0.913
+     ],
+     [
+      2.02,
+      0.769
+     ],
+     [
+      1.9,
+      0.634
+     ],
+     [
+      1.78,
+      0.503
+     ],
+     [
+      1.47,
+      0.64
+     ],
+     [
+      1.16,
+      0.857
+     ]
+    ],
+    [
+     [
+      2.24,
+      0.876
+     ],
+     [
+      2.43,
+      0.816
+     ],
+     [
+      2.62,
+      0.766
+     ],
+     [
+      2.81,
+      0.724
+     ],
+     [
+      2.81,
+      0.561
+     ],
+     [
+      2.81,
+      0.413
+     ],
+     [
+      2.81,
+      0.274
+     ],
+     [
+      2.533,
+      0.311
+     ],
+     [
+      2.257,
+      0.355
+     ],
+     [
+      1.98,
+      0.408
+     ],
+     [
+      2.067,
+      0.555
+     ],
+     [
+      2.153,
+      0.708
+     ]
+    ],
+    [
+     [
+      2.92,
+      0.702
+     ],
+     [
+      3.06,
+      0.674
+     ],
+     [
+      3.2,
+      0.649
+     ],
+     [
+      3.34,
+      0.626
+     ],
+     [
+      3.377,
+      0.59
+     ],
+     [
+      3.413,
+      0.555
+     ],
+     [
+      3.45,
+      0.522
+     ],
+     [
+      3.45,
+      0.424
+     ],
+     [
+      3.45,
+      0.331
+     ],
+     [
+      3.45,
+      0.24
+     ],
+     [
+      3.283,
+      0.247
+     ],
+     [
+      3.117,
+      0.255
+     ],
+     [
+      2.95,
+      0.264
+     ],
+     [
+      2.94,
+      0.399
+     ],
+     [
+      2.93,
+      0.543
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 767-400ER": {
+  "manufacturer": "Boeing",
+  "model": "767-400ER",
+  "first_flight": 1999,
+  "length_m": 61.4,
+  "wingspan_m": 51.9,
+  "height_m": 16.9,
+  "typical_seats": "245–304",
+  "range_km": 10415,
+  "engines": "2 × GE CF6-80C2",
+  "cruise_mach": 0.8,
+  "aliases": [
+   "767-400ER",
+   "767-400",
+   "764",
+   "B764"
+  ],
+  "params": {
+   "fuselage_length": 61.4,
+   "fuselage_diameter": 5.03,
+   "wingspan": 51.9,
+   "wing_sweep_deg": 31.5,
+   "wing_root_chord": 12.8,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.8,
+   "engine_span": [
+    0.305
+   ],
+   "tail": "conventional",
+   "winglet": "raked",
+   "double_deck": false,
+   "doors": [
+    0.093,
+    0.315,
+    0.798
+   ],
+   "stab_span": 19.5,
+   "nose_len": 1.29,
+   "nose_droop": 0.09,
+   "window_scale": 0.82,
+   "tail_len": 2.7,
+   "wing_station": 0.379,
+   "fin_chord": 7.6,
+   "fin_taper": 0.3,
+   "fin_te_sweep_deg": 8,
+   "fin_fillet": 0.5,
+   "nacelle_length": 4.0,
+   "nacelle_forward": 0.95,
+   "dihedral_deg": 5,
+   "wing_taper": 0.18,
+   "window_pitch": 0.52,
+   "window_w": 0.25,
+   "window_h": 0.36,
+   "window_round": 0.85,
+   "window_y": 0.3,
+   "fuselage_height": 5.41,
+   "fin_height": 9.9,
+   "cockpit_panes": [
+    0.4,
+    0.75,
+    1.02
+   ],
+   "cockpit_low": 0.22,
+   "cockpit_high": 0.5,
+   "cockpit_back": 0.5,
+   "exits": [
+    0.42
+   ],
+   "cockpit_round": 0.2,
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "nose_crown": 1.0,
+   "nose_fullness": -0.36,
+   "nose_chin": 0.7,
+   "cockpit_polys": [
+    [
+     [
+      0.85,
+      1.515
+     ],
+     [
+      1.065,
+      1.521
+     ],
+     [
+      1.281,
+      1.525
+     ],
+     [
+      1.496,
+      1.528
+     ],
+     [
+      1.711,
+      1.157
+     ],
+     [
+      1.925,
+      1.012
+     ],
+     [
+      2.14,
+      0.913
+     ],
+     [
+      2.02,
+      0.769
+     ],
+     [
+      1.9,
+      0.634
+     ],
+     [
+      1.78,
+      0.503
+     ],
+     [
+      1.47,
+      0.64
+     ],
+     [
+      1.16,
+      0.857
+     ]
+    ],
+    [
+     [
+      2.24,
+      0.876
+     ],
+     [
+      2.43,
+      0.816
+     ],
+     [
+      2.62,
+      0.766
+     ],
+     [
+      2.81,
+      0.724
+     ],
+     [
+      2.81,
+      0.561
+     ],
+     [
+      2.81,
+      0.413
+     ],
+     [
+      2.81,
+      0.274
+     ],
+     [
+      2.533,
+      0.311
+     ],
+     [
+      2.257,
+      0.355
+     ],
+     [
+      1.98,
+      0.408
+     ],
+     [
+      2.067,
+      0.555
+     ],
+     [
+      2.153,
+      0.708
+     ]
+    ],
+    [
+     [
+      2.92,
+      0.702
+     ],
+     [
+      3.06,
+      0.674
+     ],
+     [
+      3.2,
+      0.649
+     ],
+     [
+      3.34,
+      0.626
+     ],
+     [
+      3.377,
+      0.59
+     ],
+     [
+      3.413,
+      0.555
+     ],
+     [
+      3.45,
+      0.522
+     ],
+     [
+      3.45,
+      0.424
+     ],
+     [
+      3.45,
+      0.331
+     ],
+     [
+      3.45,
+      0.24
+     ],
+     [
+      3.283,
+      0.247
+     ],
+     [
+      3.117,
+      0.255
+     ],
+     [
+      2.95,
+      0.264
+     ],
+     [
+      2.94,
+      0.399
+     ],
+     [
+      2.93,
+      0.543
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 777-300ER": {
+  "manufacturer": "Boeing",
+  "model": "777-300ER",
+  "first_flight": 2003,
+  "length_m": 73.9,
+  "wingspan_m": 64.8,
+  "height_m": 18.5,
+  "typical_seats": "365–396",
+  "range_km": 13650,
+  "engines": "2 × GE90-115B",
+  "cruise_mach": 0.84,
+  "aliases": [
+   "777-300ER",
+   "777-300",
+   "77W",
+   "B77W",
+   "Boeing 777",
+   "777"
+  ],
+  "params": {
+   "fuselage_length": 73.9,
+   "fuselage_diameter": 6.19,
+   "wingspan": 64.8,
+   "wing_sweep_deg": 31.6,
+   "wing_root_chord": 15.3,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 3.9,
+   "engine_span": [
+    0.297
+   ],
+   "tail": "conventional",
+   "winglet": "raked",
+   "double_deck": false,
+   "nose_len": 1.4,
+   "nose_droop": 0.08,
+   "window_scale": 1.1,
+   "doors": [
+    0.0913,
+    0.2311,
+    0.4457,
+    0.629,
+    0.8078
+   ],
+   "nacelle_length": 5.3,
+   "nacelle_forward": 1.1,
+   "fin_chord": 10.2,
+   "fin_taper": 0.3,
+   "fin_te_sweep_deg": 8,
+   "fin_fillet": 0.75,
+   "stab_span": 21.8,
+   "tail_len": 2.6,
+   "wing_station": 0.386,
+   "dihedral_deg": 6,
+   "window_w": 0.27,
+   "window_h": 0.38,
+   "window_round": 0.85,
+   "window_pitch": 0.5,
+   "window_y": 0.28,
+   "wing_taper": 0.17,
+   "fin_height": 11.0,
+   "cockpit_panes": [
+    0.4,
+    0.88,
+    1.2
+   ],
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.5,
+   "cockpit_back": 0.4,
+   "cockpit_round": 0.2,
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "nose_crown": 1.0,
+   "nose_fullness": -0.4,
+   "cockpit_polys": [
+    [
+     [
+      1.05,
+      1.522
+     ],
+     [
+      1.584,
+      1.531
+     ],
+     [
+      1.895,
+      1.133
+     ],
+     [
+      1.55,
+      0.804
+     ]
+    ],
+    [
+     [
+      1.941,
+      1.106
+     ],
+     [
+      2.5,
+      0.881
+     ],
+     [
+      2.5,
+      0.509
+     ],
+     [
+      1.75,
+      0.672
+     ]
+    ],
+    [
+     [
+      2.56,
+      0.864
+     ],
+     [
+      3.0,
+      0.76
+     ],
+     [
+      3.09,
+      0.692
+     ],
+     [
+      3.09,
+      0.432
+     ],
+     [
+      2.56,
+      0.488
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 777-200ER": {
+  "manufacturer": "Boeing",
+  "model": "777-200ER",
+  "first_flight": 1996,
+  "length_m": 63.7,
+  "wingspan_m": 60.9,
+  "height_m": 18.5,
+  "typical_seats": "301–368",
+  "range_km": 13080,
+  "engines": "2 × GE90-94B / PW4090 / Trent 895",
+  "cruise_mach": 0.84,
+  "aliases": [
+   "777-200ER",
+   "Boeing 777-200",
+   "777-200",
+   "772",
+   "B772",
+   "77E"
+  ],
+  "params": {
+   "fuselage_length": 63.7,
+   "fuselage_diameter": 6.19,
+   "wingspan": 60.9,
+   "wing_sweep_deg": 31.6,
+   "wing_root_chord": 15.3,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 3.4,
+   "engine_span": [
+    0.328
+   ],
+   "tail": "conventional",
+   "winglet": "none",
+   "double_deck": false,
+   "nose_len": 1.4,
+   "nose_droop": 0.08,
+   "window_scale": 1.1,
+   "doors": [
+    0.1059,
+    0.2681,
+    0.5696,
+    0.777
+   ],
+   "nacelle_length": 5.2,
+   "nacelle_forward": 1.1,
+   "fin_chord": 10.2,
+   "fin_taper": 0.3,
+   "fin_te_sweep_deg": 8,
+   "fin_fillet": 0.75,
+   "stab_span": 21.8,
+   "tail_len": 2.6,
+   "wing_station": 0.3646,
+   "dihedral_deg": 6,
+   "window_w": 0.27,
+   "window_h": 0.38,
+   "window_round": 0.85,
+   "window_pitch": 0.5,
+   "window_y": 0.28,
+   "wing_taper": 0.17,
+   "fin_height": 11.0,
+   "cockpit_panes": [
+    0.4,
+    0.88,
+    1.2
+   ],
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.5,
+   "cockpit_back": 0.4,
+   "cockpit_round": 0.2,
+   "cockpit_post": [
+    0.05,
+    0.04
+   ],
+   "nose_crown": 1.0,
+   "nose_fullness": -0.4,
+   "cockpit_polys": [
+    [
+     [
+      1.05,
+      1.522
+     ],
+     [
+      1.584,
+      1.531
+     ],
+     [
+      1.895,
+      1.133
+     ],
+     [
+      1.55,
+      0.804
+     ]
+    ],
+    [
+     [
+      1.941,
+      1.106
+     ],
+     [
+      2.5,
+      0.881
+     ],
+     [
+      2.5,
+      0.509
+     ],
+     [
+      1.75,
+      0.672
+     ]
+    ],
+    [
+     [
+      2.56,
+      0.864
+     ],
+     [
+      3.0,
+      0.76
+     ],
+     [
+      3.09,
+      0.692
+     ],
+     [
+      3.09,
+      0.432
+     ],
+     [
+      2.56,
+      0.488
+     ]
+    ]
+   ],
+   "fin_station": 0.971,
+   "stab_station": 0.9188
+  }
+ },
+ "Boeing 787-8": {
+  "manufacturer": "Boeing",
+  "model": "787-8 Dreamliner",
+  "first_flight": 2009,
+  "length_m": 56.7,
+  "wingspan_m": 60.1,
+  "height_m": 17.0,
+  "typical_seats": "242–248",
+  "range_km": 13530,
+  "engines": "2 × GEnx-1B or Trent 1000",
+  "cruise_mach": 0.85,
+  "aliases": [
+   "787-8",
+   "788",
+   "B788",
+   "Boeing 787"
+  ],
+  "params": {
+   "fuselage_length": 56.7,
+   "fuselage_diameter": 5.77,
+   "wingspan": 60.1,
+   "wing_sweep_deg": 32.2,
+   "wing_root_chord": 13.6,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 3.6,
+   "engine_span": [
+    0.324
+   ],
+   "dihedral_deg": 7,
+   "nose_len": 1.45,
+   "tail": "conventional",
+   "winglet": "raked",
+   "double_deck": false,
+   "chevrons": 12,
+   "wing_flex": 0.065,
+   "nose_droop": 0.355,
+   "stab_span": 19.9,
+   "window_scale": 1.15,
+   "doors": [
+    0.111,
+    0.27,
+    0.571,
+    0.768
+   ],
+   "nacelle_length": 4.2,
+   "fuselage_height": 5.94,
+   "fin_chord": 9.4,
+   "fin_taper": 0.28,
+   "fin_te_sweep_deg": 7,
+   "fin_fillet": 0.6,
+   "nacelle_forward": 1.4,
+   "window_w": 0.3,
+   "window_h": 0.46,
+   "window_round": 1.0,
+   "window_pitch": 0.6,
+   "window_y": 0.25,
+   "wing_taper": 0.17,
+   "fin_height": 10.4,
+   "cockpit_panes": [
+    0.5,
+    1.05
+   ],
+   "cockpit_round": 0.7,
+   "wing_station": 0.354,
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.48,
+   "cockpit_back": 0.41,
+   "cockpit_post": [
+    0.05,
+    0.06
+   ],
+   "nose_crown": 1.0,
+   "nose_fullness": -0.2,
+   "cockpit_polys": [
+    [
+     [
+      1.302,
+      1.51
+     ],
+     [
+      2.12,
+      1.522
+     ],
+     [
+      2.57,
+      1.098
+     ],
+     [
+      1.97,
+      0.84
+     ]
+    ],
+    [
+     [
+      2.84,
+      0.97
+     ],
+     [
+      3.37,
+      0.78
+     ],
+     [
+      3.6,
+      0.522
+     ],
+     [
+      3.27,
+      0.457
+     ],
+     [
+      2.22,
+      0.74
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 787-9": {
+  "manufacturer": "Boeing",
+  "model": "787-9 Dreamliner",
+  "first_flight": 2013,
+  "length_m": 62.8,
+  "wingspan_m": 60.1,
+  "height_m": 17.0,
+  "typical_seats": "290–296",
+  "range_km": 14010,
+  "engines": "2 × GEnx-1B or Trent 1000",
+  "cruise_mach": 0.85,
+  "aliases": [
+   "787-9",
+   "789",
+   "B789"
+  ],
+  "params": {
+   "fuselage_length": 62.8,
+   "fuselage_diameter": 5.77,
+   "wingspan": 60.1,
+   "wing_sweep_deg": 32.2,
+   "wing_root_chord": 13.6,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 3.6,
+   "engine_span": [
+    0.324
+   ],
+   "dihedral_deg": 7,
+   "nose_len": 1.45,
+   "tail": "conventional",
+   "winglet": "raked",
+   "double_deck": false,
+   "chevrons": 12,
+   "wing_flex": 0.065,
+   "nose_droop": 0.355,
+   "stab_span": 19.9,
+   "window_scale": 1.15,
+   "doors": [
+    0.1,
+    0.292,
+    0.564,
+    0.791
+   ],
+   "nacelle_length": 4.2,
+   "fuselage_height": 5.94,
+   "fin_chord": 9.4,
+   "fin_taper": 0.28,
+   "fin_te_sweep_deg": 7,
+   "fin_fillet": 0.6,
+   "nacelle_forward": 1.4,
+   "wing_station": 0.369,
+   "fin_height": 10.4,
+   "window_w": 0.3,
+   "window_h": 0.46,
+   "window_round": 1.0,
+   "window_pitch": 0.6,
+   "window_y": 0.25,
+   "wing_taper": 0.17,
+   "cockpit_panes": [
+    0.5,
+    1.05
+   ],
+   "cockpit_round": 0.7,
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.48,
+   "cockpit_back": 0.41,
+   "cockpit_post": [
+    0.05,
+    0.06
+   ],
+   "nose_crown": 1.0,
+   "nose_fullness": -0.2,
+   "cockpit_polys": [
+    [
+     [
+      1.302,
+      1.51
+     ],
+     [
+      2.12,
+      1.522
+     ],
+     [
+      2.57,
+      1.098
+     ],
+     [
+      1.97,
+      0.84
+     ]
+    ],
+    [
+     [
+      2.84,
+      0.97
+     ],
+     [
+      3.37,
+      0.78
+     ],
+     [
+      3.6,
+      0.522
+     ],
+     [
+      3.27,
+      0.457
+     ],
+     [
+      2.22,
+      0.74
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 787-10": {
+  "manufacturer": "Boeing",
+  "model": "787-10 Dreamliner",
+  "first_flight": 2017,
+  "length_m": 68.3,
+  "wingspan_m": 60.1,
+  "height_m": 17.0,
+  "typical_seats": "318–336",
+  "range_km": 11730,
+  "engines": "2 × GEnx-1B or Trent 1000",
+  "cruise_mach": 0.85,
+  "aliases": [
+   "787-10",
+   "781",
+   "B78X"
+  ],
+  "params": {
+   "fuselage_length": 68.3,
+   "fuselage_diameter": 5.77,
+   "wingspan": 60.1,
+   "wing_sweep_deg": 32.2,
+   "wing_root_chord": 13.6,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 3.6,
+   "engine_span": [
+    0.324
+   ],
+   "dihedral_deg": 7,
+   "nose_len": 1.45,
+   "tail": "conventional",
+   "winglet": "raked",
+   "double_deck": false,
+   "chevrons": 12,
+   "wing_flex": 0.065,
+   "nose_droop": 0.355,
+   "stab_span": 19.9,
+   "window_scale": 1.15,
+   "doors": [
+    0.0922,
+    0.3135,
+    0.5634,
+    0.807
+   ],
+   "nacelle_length": 4.2,
+   "fuselage_height": 5.94,
+   "fin_chord": 9.4,
+   "fin_taper": 0.28,
+   "fin_te_sweep_deg": 7,
+   "fin_fillet": 0.6,
+   "nacelle_forward": 1.4,
+   "window_w": 0.3,
+   "window_h": 0.46,
+   "window_round": 1.0,
+   "window_pitch": 0.6,
+   "window_y": 0.25,
+   "wing_taper": 0.17,
+   "fin_height": 10.4,
+   "cockpit_panes": [
+    0.5,
+    1.05
+   ],
+   "cockpit_round": 0.7,
+   "wing_station": 0.384,
+   "cockpit_low": 0.2,
+   "cockpit_high": 0.48,
+   "cockpit_back": 0.41,
+   "cockpit_post": [
+    0.05,
+    0.06
+   ],
+   "nose_crown": 1.0,
+   "nose_fullness": -0.2,
+   "cockpit_polys": [
+    [
+     [
+      1.302,
+      1.51
+     ],
+     [
+      2.12,
+      1.522
+     ],
+     [
+      2.57,
+      1.098
+     ],
+     [
+      1.97,
+      0.84
+     ]
+    ],
+    [
+     [
+      2.84,
+      0.97
+     ],
+     [
+      3.37,
+      0.78
+     ],
+     [
+      3.6,
+      0.522
+     ],
+     [
+      3.27,
+      0.457
+     ],
+     [
+      2.22,
+      0.74
+     ]
+    ]
+   ]
+  }
+ },
+ "Boeing 747-400": {
+  "manufacturer": "Boeing",
+  "model": "747-400",
+  "first_flight": 1988,
+  "length_m": 70.66,
+  "wingspan_m": 64.44,
+  "height_m": 19.4,
+  "typical_seats": "416–524",
+  "range_km": 13450,
+  "engines": "4 × GE CF6-80C2, PW4056 or RB211-524G/H",
+  "cruise_mach": 0.85,
+  "aliases": [
+   "747-400",
+   "744",
+   "B744",
+   "747",
+   "Boeing 747",
+   "747-400D",
+   "74D"
+  ],
+  "params": {
+   "fuselage_length": 69.9,
+   "fuselage_diameter": 6.5,
+   "fuselage_height": 6.76,
+   "wingspan": 64.44,
+   "wing_sweep_deg": 37.5,
+   "wing_root_chord": 19.0,
+   "wing_taper": 0.27,
+   "wing_station": 0.3248,
+   "dihedral_deg": 7,
+   "engine_count": 4,
+   "engine_mount": "wing",
+   "engine_diameter": 2.65,
+   "engine_span": [
+    0.341,
+    0.636
+   ],
+   "nacelle_length": 3.9,
+   "nacelle_forward": 1.05,
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": true,
+   "nose_len": 2.246,
+   "nose_droop": 0.035,
+   "nose_chin": 0.78,
+   "nose_fullness": -0.24,
+   "hump": [
+    [
+     0,
+     -0.12
+    ],
+    [
+     0.2,
+     0.57
+    ],
+    [
+     0.5,
+     0.9
+    ],
+    [
+     0.8,
+     1.12
+    ],
+    [
+     1.1,
+     1.34
+    ],
+    [
+     1.5,
+     1.55
+    ],
+    [
+     2,
+     1.81
+    ],
+    [
+     2.5,
+     2.03
+    ],
+    [
+     3,
+     2.26
+    ],
+    [
+     3.5,
+     2.45
+    ],
+    [
+     4,
+     2.64
+    ],
+    [
+     4.5,
+     2.8
+    ],
+    [
+     4.75,
+     3.04
+    ],
+    [
+     5,
+     3.3
+    ],
+    [
+     5.25,
+     3.55
+    ],
+    [
+     5.5,
+     3.73
+    ],
+    [
+     6,
+     3.97
+    ],
+    [
+     6.5,
+     4.11
+    ],
+    [
+     7,
+     4.21
+    ],
+    [
+     7.5,
+     4.27
+    ],
+    [
+     8,
+     4.32
+    ],
+    [
+     9,
+     4.35
+    ],
+    [
+     22,
+     4.35
+    ],
+    [
+     23,
+     4.3
+    ],
+    [
+     24,
+     4.19
+    ],
+    [
+     25,
+     4.07
+    ],
+    [
+     26,
+     3.93
+    ],
+    [
+     27,
+     3.79
+    ],
+    [
+     28,
+     3.65
+    ],
+    [
+     29,
+     3.53
+    ],
+    [
+     30,
+     3.45
+    ],
+    [
+     31,
+     3.4
+    ],
+    [
+     32,
+     3.38
+    ]
+   ],
+   "tail_len": 3.68,
+   "tail_up": 1.56,
+   "tail_linear": 0.8,
+   "tail_top_drop": 0.12,
+   "fin_height": 10.9,
+   "fin_chord": 14.1,
+   "fin_taper": 0.27,
+   "fin_te_sweep_deg": 10.4,
+   "fin_station": 0.981,
+   "fin_fillet": 0.5,
+   "stab_span": 22.17,
+   "stab_chord": 10.2,
+   "stab_station": 0.966,
+   "doors": [
+    0.1362,
+    0.2705,
+    0.4313,
+    0.6109,
+    0.7768
+   ],
+   "doors_upper": [
+    0.2189
+   ],
+   "door_y": 0.18,
+   "door_height": 1.82,
+   "door_upper_height": 1.5,
+   "window_start": [
+    1.7,
+    9.5
+   ],
+   "window_y": 0.118,
+   "window_y_upper": 0.893,
+   "window_pitch": 0.51,
+   "window_w": 0.25,
+   "window_h": 0.36,
+   "window_round": 0.85,
+   "cockpit_low": 0.784,
+   "cockpit_high": 0.98,
+   "cockpit_back": 0.452,
+   "cockpit_polys": [
+    [
+     [
+      4.001,
+      1.557
+     ],
+     [
+      4.943,
+      1.558
+     ],
+     [
+      5.242,
+      1.265
+     ],
+     [
+      5.04,
+      1.075
+     ]
+    ],
+    [
+     [
+      5.17,
+      1.048
+     ],
+     [
+      5.372,
+      1.222
+     ],
+     [
+      5.98,
+      1.126
+     ],
+     [
+      5.98,
+      0.948
+     ]
+    ],
+    [
+     [
+      6.14,
+      0.937
+     ],
+     [
+      6.14,
+      1.112
+     ],
+     [
+      6.62,
+      1.078
+     ],
+     [
+      6.62,
+      0.915
+     ]
+    ]
+   ]
+  }
+ },
+ "Airbus A220-100": {
+  "manufacturer": "Airbus (Bombardier)",
+  "model": "A220-100",
+  "first_flight": 2013,
+  "length_m": 35.0,
+  "wingspan_m": 35.1,
+  "height_m": 11.5,
+  "typical_seats": "100–120",
+  "range_km": 6390,
+  "engines": "2 × PW1500G",
+  "cruise_mach": 0.78,
+  "aliases": [
+   "A220-100",
+   "Airbus A220",
+   "A220",
+   "BCS1",
+   "221",
+   "CS100",
+   "Bombardier CS100"
+  ],
+  "params": {
+   "fuselage_length": 35.0,
+   "fuselage_diameter": 3.7,
+   "wingspan": 35.1,
+   "wing_sweep_deg": 21,
+   "wing_root_chord": 6.8,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.2,
+   "engine_span": [
+    0.3
+   ],
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": false,
+   "window_pitch": 0.58,
+   "window_scale": 0.82,
+   "nose_len": 1.6,
+   "nose_droop": 0.48,
+   "doors": [
+    0.139,
+    0.755
+   ],
+   "tail_len": 3.35,
+   "fin_chord": 4.5,
+   "fin_taper": 0.35,
+   "stab_span": 11.5,
+   "nacelle_length": 3.5,
+   "nacelle_forward": 0.95,
+   "wing_station": 0.39,
+   "wing_taper": 0.25,
+   "fin_height": 6.28,
+   "window_w": 0.33,
+   "window_h": 0.39,
+   "window_round": 0.85,
+   "window_y": 0.317,
+   "door_y": 0.29,
+   "door_width": 1.15,
+   "door_height": 1.8,
+   "door_round": 0.2,
+   "exit_w": 0.5,
+   "exit_h": 0.9,
+   "cockpit_low": 0.22,
+   "cockpit_high": 0.68,
+   "cockpit_back": 0.55,
+   "cockpit_panes": [
+    0.45,
+    1.0
+   ],
+   "cockpit_post": [
+    0.07
+   ],
+   "cockpit_round": 0.35,
+   "nose_fullness": -0.05,
+   "exits": [
+    0.417
+   ],
+   "fin_sweep_deg": 37.6,
+   "nose_crown_shape": 0.36,
+   "nose_chin": 0.82,
+   "tail_up": 1.4,
+   "tail_linear": 0.6,
+   "tail_top_drop": 0.2,
+   "fin_station": 0.9275,
+   "stab_station": 0.955,
+   "cockpit_front": 1.3,
+   "cockpit_polys": [
+    [
+     [
+      1.226,
+      1.528
+     ],
+     [
+      1.544,
+      1.532
+     ],
+     [
+      1.861,
+      1.535
+     ],
+     [
+      2.179,
+      1.537
+     ],
+     [
+      2.259,
+      1.295
+     ],
+     [
+      2.34,
+      1.187
+     ],
+     [
+      2.42,
+      1.107
+     ],
+     [
+      2.263,
+      0.937
+     ],
+     [
+      2.107,
+      0.793
+     ],
+     [
+      1.95,
+      0.66
+     ],
+     [
+      1.709,
+      0.79
+     ],
+     [
+      1.467,
+      0.986
+     ]
+    ],
+    [
+     [
+      2.52,
+      1.025
+     ],
+     [
+      2.663,
+      0.953
+     ],
+     [
+      2.807,
+      0.894
+     ],
+     [
+      2.95,
+      0.844
+     ],
+     [
+      3.0,
+      0.739
+     ],
+     [
+      3.05,
+      0.646
+     ],
+     [
+      3.1,
+      0.56
+     ],
+     [
+      3.04,
+      0.491
+     ],
+     [
+      2.98,
+      0.424
+     ],
+     [
+      2.92,
+      0.358
+     ],
+     [
+      2.653,
+      0.417
+     ],
+     [
+      2.387,
+      0.49
+     ],
+     [
+      2.12,
+      0.582
+     ],
+     [
+      2.253,
+      0.717
+     ],
+     [
+      2.387,
+      0.86
+     ]
+    ]
+   ]
+  }
+ },
+ "Airbus A220-300": {
+  "manufacturer": "Airbus (Bombardier)",
+  "model": "A220-300",
+  "first_flight": 2015,
+  "length_m": 38.7,
+  "wingspan_m": 35.1,
+  "height_m": 11.5,
+  "typical_seats": "120–150",
+  "range_km": 6300,
+  "engines": "2 × PW1500G",
+  "cruise_mach": 0.78,
+  "aliases": [
+   "A220-300",
+   "BCS3",
+   "223",
+   "CS300",
+   "Bombardier CS300"
+  ],
+  "params": {
+   "fuselage_length": 38.7,
+   "fuselage_diameter": 3.7,
+   "wingspan": 35.1,
+   "wing_sweep_deg": 21,
+   "wing_root_chord": 6.8,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.2,
+   "engine_span": [
+    0.3
+   ],
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": false,
+   "window_pitch": 0.58,
+   "window_scale": 0.82,
+   "nose_len": 1.6,
+   "nose_droop": 0.48,
+   "doors": [
+    0.1225,
+    0.778
+   ],
+   "tail_len": 3.35,
+   "fin_chord": 4.5,
+   "fin_taper": 0.35,
+   "stab_span": 11.5,
+   "nacelle_length": 3.5,
+   "nacelle_forward": 0.95,
+   "wing_station": 0.4,
+   "wing_taper": 0.25,
+   "fin_height": 6.28,
+   "window_w": 0.33,
+   "window_h": 0.39,
+   "window_round": 0.85,
+   "window_y": 0.317,
+   "door_y": 0.29,
+   "door_width": 1.15,
+   "door_height": 1.8,
+   "door_round": 0.2,
+   "exit_w": 0.5,
+   "exit_h": 0.9,
+   "cockpit_low": 0.22,
+   "cockpit_high": 0.68,
+   "cockpit_back": 0.55,
+   "cockpit_panes": [
+    0.45,
+    1.0
+   ],
+   "cockpit_post": [
+    0.07
+   ],
+   "cockpit_round": 0.35,
+   "nose_fullness": -0.05,
+   "exits": [
+    0.404
+   ],
+   "fin_sweep_deg": 37.6,
+   "nose_crown_shape": 0.36,
+   "nose_chin": 0.82,
+   "tail_up": 1.4,
+   "tail_linear": 0.6,
+   "tail_top_drop": 0.2,
+   "fin_station": 0.9275,
+   "stab_station": 0.955,
+   "cockpit_front": 1.3,
+   "cockpit_polys": [
+    [
+     [
+      1.226,
+      1.528
+     ],
+     [
+      1.544,
+      1.532
+     ],
+     [
+      1.861,
+      1.535
+     ],
+     [
+      2.179,
+      1.537
+     ],
+     [
+      2.259,
+      1.295
+     ],
+     [
+      2.34,
+      1.187
+     ],
+     [
+      2.42,
+      1.107
+     ],
+     [
+      2.263,
+      0.937
+     ],
+     [
+      2.107,
+      0.793
+     ],
+     [
+      1.95,
+      0.66
+     ],
+     [
+      1.709,
+      0.79
+     ],
+     [
+      1.467,
+      0.986
+     ]
+    ],
+    [
+     [
+      2.52,
+      1.025
+     ],
+     [
+      2.663,
+      0.953
+     ],
+     [
+      2.807,
+      0.894
+     ],
+     [
+      2.95,
+      0.844
+     ],
+     [
+      3.0,
+      0.739
+     ],
+     [
+      3.05,
+      0.646
+     ],
+     [
+      3.1,
+      0.56
+     ],
+     [
+      3.04,
+      0.491
+     ],
+     [
+      2.98,
+      0.424
+     ],
+     [
+      2.92,
+      0.358
+     ],
+     [
+      2.653,
+      0.417
+     ],
+     [
+      2.387,
+      0.49
+     ],
+     [
+      2.12,
+      0.582
+     ],
+     [
+      2.253,
+      0.717
+     ],
+     [
+      2.387,
+      0.86
+     ]
+    ]
+   ]
+  }
+ },
+ "Airbus A320": {
+  "manufacturer": "Airbus",
+  "model": "A320-200",
+  "first_flight": 1987,
+  "length_m": 37.6,
+  "wingspan_m": 35.8,
+  "height_m": 11.8,
+  "typical_seats": "150–180",
+  "range_km": 6150,
+  "engines": "2 × CFM56-5B or IAE V2500",
+  "cruise_mach": 0.78,
+  "note": "Wingspan with sharklets (34.1 m with the older wingtip fences).",
+  "aliases": [
+   "A320",
+   "A320-200",
+   "Airbus A320-200",
+   "A320ceo",
+   "320",
+   "32A",
+   "32S",
+   "A320neo",
+   "Airbus A320neo",
+   "32N",
+   "A20N"
+  ],
+  "params": {
+   "fuselage_length": 37.6,
+   "fuselage_diameter": 3.95,
+   "fuselage_height": 4.14,
+   "wingspan": 35.8,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 6.8,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.1,
+   "engine_span": [
+    0.32
+   ],
+   "tail": "conventional",
+   "winglet": "sharklet",
+   "double_deck": false,
+   "window_pitch": 0.508,
+   "window_scale": 0.82,
+   "nose_len": 1.17,
+   "nose_droop": 0.23,
+   "tail_len": 2.8,
+   "dihedral_deg": 5.5,
+   "wing_taper": 0.2,
+   "fin_chord": 5.3,
+   "fin_taper": 0.36,
+   "stab_span": 12.45,
+   "nacelle_length": 3.4,
+   "nacelle_forward": 0.95,
+   "doors": [
+    0.134,
+    0.786
+   ],
+   "wing_station": 0.385,
+   "window_w": 0.27,
+   "window_h": 0.36,
+   "window_round": 0.8,
+   "window_y": 0.32,
+   "door_y": 0.22,
+   "door_width": 0.85,
+   "door_height": 1.85,
+   "door_round": 0.2,
+   "exits": [
+    0.384,
+    0.407
+   ],
+   "exit_w": 0.5,
+   "exit_h": 0.9,
+   "cockpit_low": 0.12,
+   "cockpit_high": 0.47,
+   "cockpit_back": 0.7,
+   "cockpit_panes": [
+    0.72,
+    0.9,
+    1.07
+   ],
+   "cockpit_post": [
+    0.04,
+    0.12
+   ],
+   "cockpit_round": 0.3,
+   "fin_sweep_deg": 40,
+   "fin_station": 0.93,
+   "fin_te_sweep_deg": 14,
+   "nose_fullness": -0.25,
+   "nose_crown_shape": 0.72,
+   "nose_chin": 0.7,
+   "cockpit_polys": [
+    [
+     [
+      1.149,
+      1.534
+     ],
+     [
+      1.925,
+      1.542
+     ],
+     [
+      2.192,
+      1.097
+     ],
+     [
+      1.507,
+      0.913
+     ]
+    ],
+    [
+     [
+      2.267,
+      1.042
+     ],
+     [
+      2.6,
+      0.861
+     ],
+     [
+      2.6,
+      0.432
+     ],
+     [
+      1.836,
+      0.706
+     ]
+    ],
+    [
+     [
+      2.66,
+      0.836
+     ],
+     [
+      3.1,
+      0.691
+     ],
+     [
+      3.26,
+      0.584
+     ],
+     [
+      3.26,
+      0.322
+     ],
+     [
+      3.18,
+      0.32
+     ],
+     [
+      2.66,
+      0.412
+     ]
+    ]
+   ]
+  }
+ },
+ "Airbus A321": {
+  "manufacturer": "Airbus",
+  "model": "A321-200 (ceo, sharklets)",
+  "first_flight": 1993,
+  "length_m": 44.5,
+  "wingspan_m": 35.8,
+  "height_m": 11.8,
+  "typical_seats": "185–220",
+  "range_km": 5950,
+  "engines": "2 × IAE V2500 or CFM56-5B",
+  "cruise_mach": 0.78,
+  "note": "Shown with sharklets; older A321s have small wingtip fences.",
+  "aliases": [
+   "A321",
+   "A321ceo",
+   "A321-200",
+   "Airbus A321-200",
+   "321",
+   "32B",
+   "A321 Mint"
+  ],
+  "params": {
+   "fuselage_length": 44.5,
+   "fuselage_diameter": 3.95,
+   "fuselage_height": 4.14,
+   "wingspan": 35.8,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 6.8,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.1,
+   "engine_span": [
+    0.32
+   ],
+   "tail": "conventional",
+   "winglet": "sharklet",
+   "double_deck": false,
+   "window_pitch": 0.508,
+   "window_scale": 0.82,
+   "nose_len": 1.17,
+   "nose_droop": 0.23,
+   "tail_len": 2.8,
+   "dihedral_deg": 5.5,
+   "wing_taper": 0.2,
+   "fin_chord": 5.3,
+   "fin_taper": 0.36,
+   "stab_span": 12.45,
+   "nacelle_length": 3.4,
+   "nacelle_forward": 0.95,
+   "doors": [
+    0.113,
+    0.311,
+    0.557,
+    0.822
+   ],
+   "wing_station": 0.4,
+   "window_w": 0.27,
+   "window_h": 0.36,
+   "window_round": 0.8,
+   "window_y": 0.32,
+   "door_y": 0.22,
+   "door_width": 0.85,
+   "door_height": 1.85,
+   "door_round": 0.2,
+   "exit_w": 0.5,
+   "exit_h": 0.9,
+   "cockpit_low": 0.12,
+   "cockpit_high": 0.47,
+   "cockpit_back": 0.7,
+   "cockpit_panes": [
+    0.72,
+    0.9,
+    1.07
+   ],
+   "cockpit_post": [
+    0.04,
+    0.12
+   ],
+   "cockpit_round": 0.3,
+   "fin_sweep_deg": 40,
+   "fin_station": 0.93,
+   "fin_te_sweep_deg": 14,
+   "nose_fullness": -0.25,
+   "nose_crown_shape": 0.72,
+   "nose_chin": 0.7,
+   "cockpit_polys": [
+    [
+     [
+      1.149,
+      1.534
+     ],
+     [
+      1.925,
+      1.542
+     ],
+     [
+      2.192,
+      1.097
+     ],
+     [
+      1.507,
+      0.913
+     ]
+    ],
+    [
+     [
+      2.267,
+      1.042
+     ],
+     [
+      2.6,
+      0.861
+     ],
+     [
+      2.6,
+      0.432
+     ],
+     [
+      1.836,
+      0.706
+     ]
+    ],
+    [
+     [
+      2.66,
+      0.836
+     ],
+     [
+      3.1,
+      0.691
+     ],
+     [
+      3.26,
+      0.584
+     ],
+     [
+      3.26,
+      0.322
+     ],
+     [
+      3.18,
+      0.32
+     ],
+     [
+      2.66,
+      0.412
+     ]
+    ]
+   ]
+  }
+ },
+ "Airbus A321neo": {
+  "manufacturer": "Airbus",
+  "model": "A321neo",
+  "first_flight": 2016,
+  "length_m": 44.5,
+  "wingspan_m": 35.8,
+  "height_m": 11.8,
+  "typical_seats": "180–220",
+  "range_km": 7400,
+  "engines": "2 × CFM LEAP-1A or PW1100G",
+  "cruise_mach": 0.78,
+  "aliases": [
+   "A321neo",
+   "A321neo LR",
+   "A321LR",
+   "A321XLR",
+   "32Q",
+   "A21N",
+   "Airbus A321neoLR"
+  ],
+  "params": {
+   "fuselage_length": 44.5,
+   "fuselage_diameter": 3.95,
+   "fuselage_height": 4.14,
+   "wingspan": 35.8,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 6.8,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.4,
+   "engine_span": [
+    0.32
+   ],
+   "tail": "conventional",
+   "winglet": "sharklet",
+   "double_deck": false,
+   "window_pitch": 0.508,
+   "window_scale": 0.82,
+   "nose_len": 1.17,
+   "nose_droop": 0.23,
+   "tail_len": 2.8,
+   "dihedral_deg": 5.5,
+   "wing_taper": 0.2,
+   "fin_chord": 5.3,
+   "fin_taper": 0.36,
+   "stab_span": 12.45,
+   "nacelle_length": 3.9,
+   "nacelle_forward": 1.0,
+   "doors": [
+    0.113,
+    0.603,
+    0.819
+   ],
+   "wing_station": 0.41,
+   "window_w": 0.27,
+   "window_h": 0.36,
+   "window_round": 0.8,
+   "window_y": 0.32,
+   "door_y": 0.22,
+   "door_width": 0.85,
+   "door_height": 1.85,
+   "door_round": 0.2,
+   "exit_w": 0.5,
+   "exit_h": 0.9,
+   "cockpit_low": 0.12,
+   "cockpit_high": 0.47,
+   "cockpit_back": 0.7,
+   "cockpit_panes": [
+    0.72,
+    0.9,
+    1.07
+   ],
+   "cockpit_post": [
+    0.04,
+    0.12
+   ],
+   "cockpit_round": 0.3,
+   "exits": [
+    0.42,
+    0.439
+   ],
+   "fin_sweep_deg": 40,
+   "fin_station": 0.93,
+   "fin_te_sweep_deg": 14,
+   "nose_fullness": -0.25,
+   "nose_crown_shape": 0.72,
+   "nose_chin": 0.7,
+   "cockpit_polys": [
+    [
+     [
+      1.149,
+      1.534
+     ],
+     [
+      1.925,
+      1.542
+     ],
+     [
+      2.192,
+      1.097
+     ],
+     [
+      1.507,
+      0.913
+     ]
+    ],
+    [
+     [
+      2.267,
+      1.042
+     ],
+     [
+      2.6,
+      0.861
+     ],
+     [
+      2.6,
+      0.432
+     ],
+     [
+      1.836,
+      0.706
+     ]
+    ],
+    [
+     [
+      2.66,
+      0.836
+     ],
+     [
+      3.1,
+      0.691
+     ],
+     [
+      3.26,
+      0.584
+     ],
+     [
+      3.26,
+      0.322
+     ],
+     [
+      3.18,
+      0.32
+     ],
+     [
+      2.66,
+      0.412
+     ]
+    ]
+   ]
+  }
+ },
+ "Airbus A330-300": {
+  "manufacturer": "Airbus",
+  "model": "A330-300",
+  "first_flight": 1992,
+  "length_m": 63.7,
+  "wingspan_m": 60.3,
+  "height_m": 16.8,
+  "typical_seats": "250–290",
+  "range_km": 11750,
+  "engines": "2 × GE CF6-80E1, PW4000 or Trent 700",
+  "cruise_mach": 0.82,
+  "aliases": [
+   "A330-300",
+   "A330",
+   "Airbus A330",
+   "333",
+   "A333"
+  ],
+  "params": {
+   "fuselage_length": 63.7,
+   "fuselage_diameter": 5.64,
+   "wingspan": 60.3,
+   "wing_sweep_deg": 30,
+   "wing_root_chord": 11.5,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 3.0,
+   "engine_span": [
+    0.31
+   ],
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": false,
+   "nacelle_length": 4.3,
+   "nose_len": 1.34,
+   "nose_droop": 0.16,
+   "window_scale": 1.05,
+   "tail_len": 2.85,
+   "wing_station": 0.42,
+   "stab_span": 19.0,
+   "fin_chord": 7.7,
+   "fin_taper": 0.34,
+   "fin_te_sweep_deg": 19.8,
+   "fin_fillet": 0.28,
+   "nacelle_forward": 0.9,
+   "dihedral_deg": 5.5,
+   "wing_taper": 0.2,
+   "doors": [
+    0.0918,
+    0.2785,
+    0.8
+   ],
+   "cockpit_low": 0.17,
+   "cockpit_high": 0.46,
+   "exits": [
+    0.5645
+   ],
+   "exit_w": 0.61,
+   "exit_h": 1.46,
+   "cockpit_panes": [
+    0.62,
+    0.86,
+    1.12
+   ],
+   "cockpit_post": [
+    0.035,
+    0.12
+   ],
+   "cockpit_round": 0.2,
+   "window_round": 0.8,
+   "window_w": 0.25,
+   "window_h": 0.34,
+   "window_pitch": 0.53,
+   "window_y": 0.21,
+   "nose_fullness": -0.31,
+   "nose_crown": 1.0,
+   "cockpit_back": 0.5,
+   "cockpit_slope": [
+    0,
+    0
+   ],
+   "nose_crown_shape": 0,
+   "tail_top_drop": 0.1,
+   "tail_up": 1.85,
+   "tail_linear": 0.8,
+   "nose_chin": 0.75,
+   "fin_station": 0.942,
+   "fin_height": 8.5,
+   "cockpit_polys": [
+    [
+     [
+      1.05,
+      1.532
+     ],
+     [
+      1.462,
+      1.538
+     ],
+     [
+      1.873,
+      1.541
+     ],
+     [
+      2.116,
+      1.162
+     ],
+     [
+      2.36,
+      1.017
+     ],
+     [
+      2.005,
+      0.898
+     ],
+     [
+      1.65,
+      0.782
+     ],
+     [
+      1.35,
+      0.969
+     ]
+    ],
+    [
+     [
+      2.44,
+      0.981
+     ],
+     [
+      2.695,
+      0.888
+     ],
+     [
+      2.95,
+      0.816
+     ],
+     [
+      2.95,
+      0.619
+     ],
+     [
+      2.95,
+      0.446
+     ],
+     [
+      2.45,
+      0.531
+     ],
+     [
+      1.95,
+      0.656
+     ],
+     [
+      2.195,
+      0.813
+     ]
+    ],
+    [
+     [
+      3.02,
+      0.799
+     ],
+     [
+      3.31,
+      0.737
+     ],
+     [
+      3.6,
+      0.687
+     ],
+     [
+      3.675,
+      0.64
+     ],
+     [
+      3.75,
+      0.596
+     ],
+     [
+      3.75,
+      0.484
+     ],
+     [
+      3.75,
+      0.378
+     ],
+     [
+      3.385,
+      0.405
+     ],
+     [
+      3.02,
+      0.437
+     ],
+     [
+      3.02,
+      0.606
+     ]
+    ]
+   ]
+  }
+ },
+ "Airbus A330-900": {
+  "manufacturer": "Airbus",
+  "model": "A330-900",
+  "first_flight": 2017,
+  "length_m": 63.7,
+  "wingspan_m": 64.0,
+  "height_m": 16.8,
+  "typical_seats": "260–300",
+  "range_km": 13334,
+  "engines": "2 × Rolls-Royce Trent 7000",
+  "cruise_mach": 0.82,
+  "aliases": [
+   "A330-900",
+   "A330-900neo",
+   "A330neo",
+   "Airbus A330neo",
+   "339",
+   "A339"
+  ],
+  "params": {
+   "fuselage_length": 63.7,
+   "fuselage_diameter": 5.64,
+   "wingspan": 64.0,
+   "wing_sweep_deg": 30,
+   "wing_root_chord": 11.5,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 3.5,
+   "engine_span": [
+    0.3
+   ],
+   "tail": "conventional",
+   "winglet": "curved",
+   "double_deck": false,
+   "nacelle_length": 4.8,
+   "nose_len": 1.34,
+   "nose_droop": 0.16,
+   "window_scale": 1.05,
+   "tail_len": 2.85,
+   "wing_station": 0.42,
+   "stab_span": 19.0,
+   "fin_chord": 7.7,
+   "fin_taper": 0.34,
+   "fin_te_sweep_deg": 19.8,
+   "fin_fillet": 0.28,
+   "nacelle_forward": 0.9,
+   "dihedral_deg": 5.5,
+   "wing_taper": 0.2,
+   "doors": [
+    0.0918,
+    0.2785,
+    0.8
+   ],
+   "cockpit_low": 0.17,
+   "cockpit_high": 0.46,
+   "exits": [
+    0.5645
+   ],
+   "exit_w": 0.61,
+   "exit_h": 1.46,
+   "cockpit_panes": [
+    0.62,
+    0.86,
+    1.12
+   ],
+   "cockpit_post": [
+    0.035,
+    0.12
+   ],
+   "cockpit_round": 0.2,
+   "window_round": 0.8,
+   "window_w": 0.25,
+   "window_h": 0.34,
+   "window_pitch": 0.53,
+   "window_y": 0.21,
+   "nose_fullness": -0.31,
+   "nose_crown": 1.0,
+   "cockpit_back": 0.5,
+   "cockpit_slope": [
+    0,
+    0
+   ],
+   "nose_crown_shape": 0,
+   "tail_top_drop": 0.1,
+   "tail_up": 1.85,
+   "tail_linear": 0.8,
+   "nose_chin": 0.75,
+   "fin_station": 0.942,
+   "fin_height": 8.5,
+   "cockpit_polys": [
+    [
+     [
+      1.05,
+      1.532
+     ],
+     [
+      1.462,
+      1.538
+     ],
+     [
+      1.873,
+      1.541
+     ],
+     [
+      2.116,
+      1.162
+     ],
+     [
+      2.36,
+      1.017
+     ],
+     [
+      2.005,
+      0.898
+     ],
+     [
+      1.65,
+      0.782
+     ],
+     [
+      1.35,
+      0.969
+     ]
+    ],
+    [
+     [
+      2.44,
+      0.981
+     ],
+     [
+      2.695,
+      0.888
+     ],
+     [
+      2.95,
+      0.816
+     ],
+     [
+      2.95,
+      0.619
+     ],
+     [
+      2.95,
+      0.446
+     ],
+     [
+      2.45,
+      0.531
+     ],
+     [
+      1.95,
+      0.656
+     ],
+     [
+      2.195,
+      0.813
+     ]
+    ],
+    [
+     [
+      3.02,
+      0.799
+     ],
+     [
+      3.31,
+      0.737
+     ],
+     [
+      3.6,
+      0.687
+     ],
+     [
+      3.675,
+      0.64
+     ],
+     [
+      3.75,
+      0.596
+     ],
+     [
+      3.75,
+      0.484
+     ],
+     [
+      3.75,
+      0.378
+     ],
+     [
+      3.385,
+      0.405
+     ],
+     [
+      3.02,
+      0.437
+     ],
+     [
+      3.02,
+      0.606
+     ]
+    ]
+   ]
+  }
+ },
+ "Airbus A350-900": {
+  "manufacturer": "Airbus",
+  "model": "A350-900",
+  "first_flight": 2013,
+  "length_m": 66.8,
+  "wingspan_m": 64.75,
+  "height_m": 17.05,
+  "typical_seats": "300–350",
+  "range_km": 15000,
+  "engines": "2 × Rolls-Royce Trent XWB-84",
+  "cruise_mach": 0.85,
+  "aliases": [
+   "A350-900",
+   "A350",
+   "Airbus A350",
+   "359",
+   "A359"
+  ],
+  "params": {
+   "fuselage_length": 66.8,
+   "fuselage_diameter": 5.96,
+   "wingspan": 64.75,
+   "wing_sweep_deg": 31.9,
+   "wing_root_chord": 13.5,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 3.4,
+   "engine_span": [
+    0.31
+   ],
+   "dihedral_deg": 6,
+   "nose_len": 1.4,
+   "tail": "conventional",
+   "winglet": "curved",
+   "double_deck": false,
+   "nose_droop": 0.4,
+   "window_scale": 1.1,
+   "doors": [
+    0.1025,
+    0.282,
+    0.568,
+    0.787
+   ],
+   "nacelle_length": 4.5,
+   "nacelle_forward": 0.85,
+   "fin_chord": 8.2,
+   "fin_taper": 0.376,
+   "fin_te_sweep_deg": 23.4,
+   "fin_fillet": 0.25,
+   "stab_span": 20.0,
+   "fuselage_height": 6.05,
+   "wing_station": 0.44,
+   "cockpit_low": 0.1,
+   "cockpit_high": 0.44,
+   "cockpit_panes": [
+    0.4,
+    0.72,
+    1.0
+   ],
+   "cockpit_post": [
+    0.03,
+    0.06
+   ],
+   "cockpit_round": 0.6,
+   "cockpit_slope": [
+    0.08,
+    0.0
+   ],
+   "window_round": 0.9,
+   "window_w": 0.3,
+   "window_h": 0.43,
+   "window_pitch": 0.53,
+   "window_y": 0.22,
+   "nose_fullness": 0,
+   "door_round": 0.35,
+   "cockpit_back": 0.46,
+   "cockpit_frame": 0.12,
+   "nose_crown": 1.0,
+   "nose_crown_shape": 0.5,
+   "tail_len": 3.1,
+   "tail_up": 1.45,
+   "tail_linear": 0.8,
+   "fin_height": 9.3,
+   "fin_station": 0.933,
+   "cockpit_polys": [
+    [
+     [
+      1.714,
+      1.545
+     ],
+     [
+      2.083,
+      1.547
+     ],
+     [
+      2.453,
+      1.548
+     ],
+     [
+      2.587,
+      1.272
+     ],
+     [
+      2.72,
+      1.155
+     ],
+     [
+      2.585,
+      0.98
+     ],
+     [
+      2.45,
+      0.837
+     ],
+     [
+      2.082,
+      1.024
+     ]
+    ],
+    [
+     [
+      2.86,
+      1.076
+     ],
+     [
+      2.97,
+      1.017
+     ],
+     [
+      3.08,
+      0.967
+     ],
+     [
+      3.11,
+      0.927
+     ],
+     [
+      3.14,
+      0.89
+     ],
+     [
+      3.145,
+      0.748
+     ],
+     [
+      3.15,
+      0.623
+     ],
+     [
+      3.115,
+      0.612
+     ],
+     [
+      3.08,
+      0.601
+     ],
+     [
+      2.94,
+      0.637
+     ],
+     [
+      2.8,
+      0.677
+     ],
+     [
+      2.76,
+      0.721
+     ],
+     [
+      2.72,
+      0.768
+     ],
+     [
+      2.79,
+      0.908
+     ]
+    ],
+    [
+     [
+      3.24,
+      0.911
+     ],
+     [
+      3.41,
+      0.854
+     ],
+     [
+      3.58,
+      0.804
+     ],
+     [
+      3.64,
+      0.752
+     ],
+     [
+      3.7,
+      0.704
+     ],
+     [
+      3.71,
+      0.648
+     ],
+     [
+      3.72,
+      0.594
+     ],
+     [
+      3.69,
+      0.555
+     ],
+     [
+      3.66,
+      0.516
+     ],
+     [
+      3.605,
+      0.506
+     ],
+     [
+      3.55,
+      0.497
+     ],
+     [
+      3.395,
+      0.527
+     ],
+     [
+      3.24,
+      0.559
+     ],
+     [
+      3.24,
+      0.721
+     ]
+    ]
+   ],
+   "cockpit_mask_poly": [
+    [
+     1.61,
+     1.571
+    ],
+    [
+     2.115,
+     1.571
+    ],
+    [
+     2.62,
+     1.571
+    ],
+    [
+     3.11,
+     1.043
+    ],
+    [
+     3.6,
+     0.861
+    ],
+    [
+     3.71,
+     0.778
+    ],
+    [
+     3.82,
+     0.704
+    ],
+    [
+     3.835,
+     0.63
+    ],
+    [
+     3.85,
+     0.56
+    ],
+    [
+     3.8,
+     0.501
+    ],
+    [
+     3.75,
+     0.444
+    ],
+    [
+     3.625,
+     0.446
+    ],
+    [
+     3.5,
+     0.448
+    ],
+    [
+     3.2,
+     0.51
+    ],
+    [
+     2.9,
+     0.584
+    ],
+    [
+     2.66,
+     0.669
+    ],
+    [
+     2.42,
+     0.774
+    ],
+    [
+     2.015,
+     0.975
+    ]
+   ]
+  }
+ },
+ "Airbus A350-1000": {
+  "manufacturer": "Airbus",
+  "model": "A350-1000",
+  "first_flight": 2016,
+  "length_m": 73.8,
+  "wingspan_m": 64.75,
+  "height_m": 17.08,
+  "typical_seats": "350–410",
+  "range_km": 16100,
+  "engines": "2 × Rolls-Royce Trent XWB-97",
+  "cruise_mach": 0.85,
+  "aliases": [
+   "A350-1000",
+   "351",
+   "A35K"
+  ],
+  "params": {
+   "fuselage_length": 73.8,
+   "fuselage_diameter": 5.96,
+   "wingspan": 64.75,
+   "wing_sweep_deg": 31.9,
+   "wing_root_chord": 14.0,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 3.55,
+   "engine_span": [
+    0.31
+   ],
+   "dihedral_deg": 6,
+   "nose_len": 1.4,
+   "tail": "conventional",
+   "winglet": "curved",
+   "double_deck": false,
+   "nose_droop": 0.4,
+   "window_scale": 1.1,
+   "doors": [
+    0.093,
+    0.2554,
+    0.564,
+    0.811
+   ],
+   "nacelle_length": 4.7,
+   "nacelle_forward": 0.85,
+   "fin_chord": 8.2,
+   "fin_taper": 0.376,
+   "fin_te_sweep_deg": 23.4,
+   "fin_fillet": 0.25,
+   "stab_span": 20.0,
+   "fuselage_height": 6.05,
+   "wing_station": 0.44,
+   "cockpit_low": 0.1,
+   "cockpit_high": 0.44,
+   "cockpit_panes": [
+    0.4,
+    0.72,
+    1.0
+   ],
+   "cockpit_post": [
+    0.03,
+    0.06
+   ],
+   "cockpit_round": 0.6,
+   "cockpit_slope": [
+    0.08,
+    0.0
+   ],
+   "window_round": 0.9,
+   "window_w": 0.3,
+   "window_h": 0.43,
+   "window_pitch": 0.53,
+   "window_y": 0.22,
+   "nose_fullness": 0,
+   "door_round": 0.35,
+   "cockpit_back": 0.46,
+   "cockpit_frame": 0.12,
+   "nose_crown": 1.0,
+   "nose_crown_shape": 0.5,
+   "tail_len": 3.1,
+   "tail_up": 1.45,
+   "tail_linear": 0.8,
+   "fin_height": 9.3,
+   "fin_station": 0.939,
+   "cockpit_polys": [
+    [
+     [
+      1.714,
+      1.545
+     ],
+     [
+      2.083,
+      1.547
+     ],
+     [
+      2.453,
+      1.548
+     ],
+     [
+      2.587,
+      1.272
+     ],
+     [
+      2.72,
+      1.155
+     ],
+     [
+      2.585,
+      0.98
+     ],
+     [
+      2.45,
+      0.837
+     ],
+     [
+      2.082,
+      1.024
+     ]
+    ],
+    [
+     [
+      2.86,
+      1.076
+     ],
+     [
+      2.97,
+      1.017
+     ],
+     [
+      3.08,
+      0.967
+     ],
+     [
+      3.11,
+      0.927
+     ],
+     [
+      3.14,
+      0.89
+     ],
+     [
+      3.145,
+      0.748
+     ],
+     [
+      3.15,
+      0.623
+     ],
+     [
+      3.115,
+      0.612
+     ],
+     [
+      3.08,
+      0.601
+     ],
+     [
+      2.94,
+      0.637
+     ],
+     [
+      2.8,
+      0.677
+     ],
+     [
+      2.76,
+      0.721
+     ],
+     [
+      2.72,
+      0.768
+     ],
+     [
+      2.79,
+      0.908
+     ]
+    ],
+    [
+     [
+      3.24,
+      0.911
+     ],
+     [
+      3.41,
+      0.854
+     ],
+     [
+      3.58,
+      0.804
+     ],
+     [
+      3.64,
+      0.752
+     ],
+     [
+      3.7,
+      0.704
+     ],
+     [
+      3.71,
+      0.648
+     ],
+     [
+      3.72,
+      0.594
+     ],
+     [
+      3.69,
+      0.555
+     ],
+     [
+      3.66,
+      0.516
+     ],
+     [
+      3.605,
+      0.506
+     ],
+     [
+      3.55,
+      0.497
+     ],
+     [
+      3.395,
+      0.527
+     ],
+     [
+      3.24,
+      0.559
+     ],
+     [
+      3.24,
+      0.721
+     ]
+    ]
+   ],
+   "cockpit_mask_poly": [
+    [
+     1.61,
+     1.571
+    ],
+    [
+     2.115,
+     1.571
+    ],
+    [
+     2.62,
+     1.571
+    ],
+    [
+     3.11,
+     1.043
+    ],
+    [
+     3.6,
+     0.861
+    ],
+    [
+     3.71,
+     0.778
+    ],
+    [
+     3.82,
+     0.704
+    ],
+    [
+     3.835,
+     0.63
+    ],
+    [
+     3.85,
+     0.56
+    ],
+    [
+     3.8,
+     0.501
+    ],
+    [
+     3.75,
+     0.444
+    ],
+    [
+     3.625,
+     0.446
+    ],
+    [
+     3.5,
+     0.448
+    ],
+    [
+     3.2,
+     0.51
+    ],
+    [
+     2.9,
+     0.584
+    ],
+    [
+     2.66,
+     0.669
+    ],
+    [
+     2.42,
+     0.774
+    ],
+    [
+     2.015,
+     0.975
+    ]
+   ]
+  }
+ },
+ "Airbus A380-800": {
+  "manufacturer": "Airbus",
+  "model": "A380-800",
+  "first_flight": 2005,
+  "length_m": 72.7,
+  "wingspan_m": 79.75,
+  "height_m": 24.1,
+  "typical_seats": "525–575",
+  "range_km": 15200,
+  "engines": "4 × Rolls-Royce Trent 900 or Engine Alliance GP7200",
+  "cruise_mach": 0.85,
+  "aliases": [
+   "A380-800",
+   "A380",
+   "Airbus A380",
+   "388",
+   "A388"
+  ],
+  "params": {
+   "fuselage_length": 72.7,
+   "fuselage_diameter": 7.14,
+   "fuselage_height": 8.41,
+   "wingspan": 79.75,
+   "wing_sweep_deg": 33.5,
+   "wing_root_chord": 19.0,
+   "wing_station": 0.47,
+   "wing_taper": 0.2,
+   "engine_count": 4,
+   "engine_mount": "wing",
+   "engine_diameter": 3.5,
+   "engine_span": [
+    0.36,
+    0.64
+   ],
+   "nose_len": 2.0,
+   "tail_len": 3.67,
+   "fin_height": 13.5,
+   "tail": "conventional",
+   "winglet": "none",
+   "double_deck": true,
+   "wingtip_fence": true,
+   "doors": [
+    0.0869,
+    0.2269,
+    0.4494,
+    0.6154,
+    0.7377
+   ],
+   "cockpit_low": 0.03,
+   "cockpit_high": 0.26,
+   "doors_upper": [
+    0.288,
+    0.5543,
+    0.6765
+   ],
+   "door_upper_height": 1.5,
+   "cockpit_panes": [
+    0.3,
+    0.8,
+    1.2
+   ],
+   "cockpit_post": [
+    0.08,
+    0.1
+   ],
+   "cockpit_round": 0.6,
+   "nose_fullness": 0,
+   "window_round": 0.85,
+   "window_w": 0.26,
+   "window_h": 0.36,
+   "window_pitch": 0.53,
+   "window_y": -0.08,
+   "cockpit_back": 0.27,
+   "fin_chord": 10.5,
+   "fin_taper": 0.48,
+   "fin_sweep_deg": 43,
+   "fin_station": 0.905,
+   "stab_chord": 9.5,
+   "stab_span": 30.4,
+   "stab_dihedral_deg": 2,
+   "nose_droop": 0.38,
+   "door_y": 0.4,
+   "tail_up": 1.5,
+   "tail_linear": 0.5,
+   "cockpit_polys": [
+    [
+     [
+      2.6,
+      0.965
+     ],
+     [
+      2.393,
+      1.062
+     ],
+     [
+      2.185,
+      1.2
+     ],
+     [
+      1.978,
+      1.545
+     ],
+     [
+      1.811,
+      1.544
+     ],
+     [
+      1.644,
+      1.543
+     ],
+     [
+      1.477,
+      1.541
+     ],
+     [
+      1.831,
+      0.979
+     ],
+     [
+      2.186,
+      0.776
+     ],
+     [
+      2.54,
+      0.639
+     ],
+     [
+      2.56,
+      0.737
+     ],
+     [
+      2.58,
+      0.844
+     ]
+    ],
+    [
+     [
+      3.16,
+      0.78
+     ],
+     [
+      3.017,
+      0.819
+     ],
+     [
+      2.873,
+      0.863
+     ],
+     [
+      2.73,
+      0.913
+     ],
+     [
+      2.7,
+      0.804
+     ],
+     [
+      2.67,
+      0.706
+     ],
+     [
+      2.64,
+      0.614
+     ],
+     [
+      2.833,
+      0.57
+     ],
+     [
+      3.027,
+      0.531
+     ],
+     [
+      3.22,
+      0.497
+     ],
+     [
+      3.2,
+      0.585
+     ],
+     [
+      3.18,
+      0.678
+     ]
+    ],
+    [
+     [
+      3.61,
+      0.679
+     ],
+     [
+      3.493,
+      0.703
+     ],
+     [
+      3.377,
+      0.728
+     ],
+     [
+      3.26,
+      0.755
+     ],
+     [
+      3.3,
+      0.653
+     ],
+     [
+      3.34,
+      0.559
+     ],
+     [
+      3.38,
+      0.472
+     ],
+     [
+      3.573,
+      0.444
+     ],
+     [
+      3.767,
+      0.418
+     ],
+     [
+      3.96,
+      0.394
+     ],
+     [
+      3.843,
+      0.481
+     ],
+     [
+      3.727,
+      0.575
+     ]
+    ]
+   ]
+  }
+ },
+ "Embraer 170/175": {
+  "manufacturer": "Embraer",
+  "model": "E175",
+  "first_flight": 2003,
+  "length_m": 31.7,
+  "wingspan_m": 26.0,
+  "height_m": 9.7,
+  "typical_seats": "76–88",
+  "range_km": 4074,
+  "engines": "2 × GE CF34-8E",
+  "cruise_mach": 0.78,
+  "note": "Size and performance are for the E175; first flight is the E170.",
+  "aliases": [
+   "Embraer 175",
+   "Embraer 170",
+   "E175",
+   "E170",
+   "ERJ-175",
+   "ERJ-170",
+   "Embraer E175",
+   "Embraer E170",
+   "Embraer ERJ-175",
+   "E75",
+   "E7W",
+   "E75L",
+   "E70",
+   "E170/175"
+  ],
+  "params": {
+   "fuselage_length": 31.7,
+   "fuselage_diameter": 3.01,
+   "fuselage_height": 3.35,
+   "wingspan": 26.0,
+   "wing_sweep_deg": 23.5,
+   "wing_root_chord": 5.2,
+   "wing_taper": 0.25,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 1.75,
+   "engine_span": [
+    0.31
+   ],
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": false,
+   "window_pitch": 0.81,
+   "window_scale": 0.95,
+   "doors": [
+    0.158,
+    0.741
+   ],
+   "nose_len": 1.58,
+   "nose_droop": 0.35,
+   "tail_len": 3.0,
+   "fin_chord": 4.6,
+   "fin_taper": 0.33,
+   "stab_span": 10.0,
+   "nacelle_length": 2.8,
+   "nacelle_forward": 0.9,
+   "wing_station": 0.4,
+   "cockpit_low": 0.34,
+   "cockpit_high": 0.6,
+   "cockpit_back": 0.74,
+   "fin_height": 4.6,
+   "cockpit_panes": [
+    0.3,
+    1.05
+   ],
+   "cockpit_round": 0.25,
+   "window_y": 0.38,
+   "window_w": 0.3,
+   "window_h": 0.36,
+   "window_round": 1,
+   "door_width": 0.85,
+   "door_height": 1.9,
+   "door_round": 0.25,
+   "door_y": 0.5,
+   "exits": [
+    0.423
+   ],
+   "exit_w": 0.5,
+   "exit_h": 0.85,
+   "fin_sweep_deg": 43,
+   "nose_crown": 1.0,
+   "cockpit_post": 0.04,
+   "nose_crown_shape": 1,
+   "cockpit_polys": [
+    [
+     [
+      2.489,
+      1.549
+     ],
+     [
+      2.633,
+      1.257
+     ],
+     [
+      2.776,
+      1.138
+     ],
+     [
+      2.92,
+      1.053
+     ],
+     [
+      2.82,
+      0.904
+     ],
+     [
+      2.72,
+      0.777
+     ],
+     [
+      2.62,
+      0.662
+     ],
+     [
+      2.253,
+      0.782
+     ],
+     [
+      1.885,
+      0.976
+     ],
+     [
+      1.518,
+      1.545
+     ],
+     [
+      1.842,
+      1.547
+     ],
+     [
+      2.165,
+      1.548
+     ]
+    ],
+    [
+     [
+      2.99,
+      1.004
+     ],
+     [
+      3.177,
+      0.923
+     ],
+     [
+      3.363,
+      0.86
+     ],
+     [
+      3.55,
+      0.809
+     ],
+     [
+      3.583,
+      0.658
+     ],
+     [
+      3.617,
+      0.524
+     ],
+     [
+      3.65,
+      0.4
+     ],
+     [
+      3.35,
+      0.463
+     ],
+     [
+      3.05,
+      0.543
+     ],
+     [
+      2.75,
+      0.646
+     ],
+     [
+      2.83,
+      0.753
+     ],
+     [
+      2.91,
+      0.87
+     ]
+    ]
+   ]
+  }
+ },
+ "Embraer E190": {
+  "manufacturer": "Embraer",
+  "model": "E190",
+  "first_flight": 2004,
+  "length_m": 36.2,
+  "wingspan_m": 28.7,
+  "height_m": 10.6,
+  "typical_seats": "96–114",
+  "range_km": 4537,
+  "engines": "2 × GE CF34-10E",
+  "cruise_mach": 0.78,
+  "aliases": [
+   "E190",
+   "Embraer 190",
+   "ERJ-190",
+   "E90",
+   "E190AR",
+   "Embraer E190-E2",
+   "E190-E2",
+   "E290"
+  ],
+  "params": {
+   "fuselage_length": 36.2,
+   "fuselage_diameter": 3.01,
+   "fuselage_height": 3.35,
+   "wingspan": 28.7,
+   "wing_sweep_deg": 23.5,
+   "wing_root_chord": 5.6,
+   "wing_taper": 0.25,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 1.85,
+   "engine_span": [
+    0.31
+   ],
+   "tail": "conventional",
+   "winglet": "blended",
+   "double_deck": false,
+   "window_pitch": 0.81,
+   "window_scale": 0.95,
+   "doors": [
+    0.138,
+    0.773
+   ],
+   "nose_len": 1.58,
+   "nose_droop": 0.35,
+   "tail_len": 3.0,
+   "fin_chord": 5.0,
+   "fin_taper": 0.33,
+   "stab_span": 12.1,
+   "nacelle_length": 2.9,
+   "nacelle_forward": 0.9,
+   "wing_station": 0.41,
+   "cockpit_low": 0.34,
+   "cockpit_high": 0.6,
+   "cockpit_back": 0.74,
+   "cockpit_panes": [
+    0.3,
+    1.05
+   ],
+   "cockpit_round": 0.25,
+   "window_y": 0.38,
+   "window_w": 0.3,
+   "window_h": 0.36,
+   "window_round": 1,
+   "door_width": 0.85,
+   "door_height": 1.9,
+   "door_round": 0.25,
+   "door_y": 0.5,
+   "exits": [
+    0.432
+   ],
+   "exit_w": 0.5,
+   "exit_h": 0.85,
+   "fin_height": 4.75,
+   "fin_sweep_deg": 43,
+   "nose_crown": 1.0,
+   "cockpit_post": 0.04,
+   "nose_crown_shape": 1,
+   "cockpit_polys": [
+    [
+     [
+      2.489,
+      1.549
+     ],
+     [
+      2.633,
+      1.257
+     ],
+     [
+      2.776,
+      1.138
+     ],
+     [
+      2.92,
+      1.053
+     ],
+     [
+      2.82,
+      0.904
+     ],
+     [
+      2.72,
+      0.777
+     ],
+     [
+      2.62,
+      0.662
+     ],
+     [
+      2.253,
+      0.782
+     ],
+     [
+      1.885,
+      0.976
+     ],
+     [
+      1.518,
+      1.545
+     ],
+     [
+      1.842,
+      1.547
+     ],
+     [
+      2.165,
+      1.548
+     ]
+    ],
+    [
+     [
+      2.99,
+      1.004
+     ],
+     [
+      3.177,
+      0.923
+     ],
+     [
+      3.363,
+      0.86
+     ],
+     [
+      3.55,
+      0.809
+     ],
+     [
+      3.583,
+      0.658
+     ],
+     [
+      3.617,
+      0.524
+     ],
+     [
+      3.65,
+      0.4
+     ],
+     [
+      3.35,
+      0.463
+     ],
+     [
+      3.05,
+      0.543
+     ],
+     [
+      2.75,
+      0.646
+     ],
+     [
+      2.83,
+      0.753
+     ],
+     [
+      2.91,
+      0.87
+     ]
+    ]
+   ]
+  }
+ },
+ "Embraer ERJ-145": {
+  "manufacturer": "Embraer",
+  "model": "ERJ-145",
+  "first_flight": 1995,
+  "length_m": 29.9,
+  "wingspan_m": 20.0,
+  "height_m": 6.8,
+  "typical_seats": "50",
+  "range_km": 2870,
+  "engines": "2 × Rolls-Royce AE 3007",
+  "cruise_mach": 0.78,
+  "note": "Range is for the ERJ-145LR; the XR flies about 3,700 km.",
+  "aliases": [
+   "ERJ-145",
+   "ERJ145",
+   "E145",
+   "Embraer 145",
+   "ER4",
+   "E45",
+   "ERJ-145XR",
+   "ERJ-145LR",
+   "Embraer ERJ145"
+  ],
+  "params": {
+   "fuselage_length": 27.93,
+   "fuselage_diameter": 2.28,
+   "wingspan": 20.0,
+   "wing_sweep_deg": 22.7,
+   "wing_root_chord": 3.9,
+   "wing_station": 0.47,
+   "wing_taper": 0.33,
+   "wing_kink": false,
+   "dihedral_deg": 5,
+   "engine_count": 2,
+   "engine_mount": "tail",
+   "engine_diameter": 1.45,
+   "nose_len": 1.7,
+   "tail_len": 3.0,
+   "stab_span": 7.6,
+   "tail": "t-tail",
+   "winglet": "none",
+   "double_deck": false,
+   "window_pitch": 0.79,
+   "window_scale": 0.95,
+   "doors": [
+    0.176
+   ],
+   "nose_droop": 0.6,
+   "fin_chord": 3.1,
+   "fin_taper": 0.6,
+   "engine_station": 0.81,
+   "cockpit_high": 0.7,
+   "cockpit_back": 0.99,
+   "fin_height": 2.8,
+   "engine_height": 0.45,
+   "tail_overhang": 2.6,
+   "fin_sweep_deg": 37,
+   "fin_dorsal": 2.0,
+   "nacelle_length": 4.3,
+   "window_y": 0.26,
+   "window_w": 0.3,
+   "window_h": 0.33,
+   "window_round": 0.5,
+   "door_width": 0.76,
+   "door_height": 1.72,
+   "door_round": 0.25,
+   "door_y": 0.22,
+   "exits": [
+    0.53
+   ],
+   "exit_w": 0.44,
+   "exit_h": 0.6,
+   "cockpit_panes": [
+    0.5,
+    1.15
+   ],
+   "cockpit_round": 0.25,
+   "cockpit_low": 0.2,
+   "nose_crown": 1.0,
+   "cockpit_post": 0.04,
+   "nose_crown_shape": 0.75,
+   "nose_fullness": -0.5,
+   "cockpit_polys": [
+    [
+     [
+      3.102,
+      1.533
+     ],
+     [
+      3.201,
+      1.241
+     ],
+     [
+      3.301,
+      1.11
+     ],
+     [
+      3.4,
+      1.011
+     ],
+     [
+      3.243,
+      0.878
+     ],
+     [
+      3.087,
+      0.754
+     ],
+     [
+      2.93,
+      0.632
+     ],
+     [
+      2.719,
+      0.791
+     ],
+     [
+      2.507,
+      1.008
+     ],
+     [
+      2.296,
+      1.527
+     ],
+     [
+      2.565,
+      1.529
+     ],
+     [
+      2.833,
+      1.531
+     ]
+    ],
+    [
+     [
+      3.42,
+      0.96
+     ],
+     [
+      3.567,
+      0.855
+     ],
+     [
+      3.713,
+      0.767
+     ],
+     [
+      3.86,
+      0.691
+     ],
+     [
+      3.863,
+      0.515
+     ],
+     [
+      3.867,
+      0.355
+     ],
+     [
+      3.87,
+      0.205
+     ],
+     [
+      3.593,
+      0.322
+     ],
+     [
+      3.317,
+      0.46
+     ],
+     [
+      3.04,
+      0.63
+     ],
+     [
+      3.167,
+      0.736
+     ],
+     [
+      3.293,
+      0.845
+     ]
+    ]
+   ]
+  }
+ },
+ "Generic narrow-body": {
+  "manufacturer": null,
+  "model": "Unknown type",
+  "first_flight": null,
+  "length_m": null,
+  "wingspan_m": null,
+  "height_m": null,
+  "typical_seats": null,
+  "range_km": null,
+  "engines": null,
+  "cruise_mach": null,
+  "note": "Aircraft type not known; a generic narrow-body is shown.",
+  "aliases": [
+   "Unknown",
+   ""
+  ],
+  "params": {
+   "fuselage_length": 38.5,
+   "fuselage_diameter": 3.9,
+   "wingspan": 35.0,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 7.2,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.1,
+   "engine_span": [
+    0.31
+   ],
+   "tail": "conventional",
+   "winglet": "none",
+   "double_deck": false,
+   "height_m": 12.0,
+   "window_pitch": 0.508,
+   "window_scale": 0.82,
+   "wing_station": 0.385,
+   "doors": [
+    0.13,
+    0.78
+   ],
+   "nose_len": 1.17,
+   "nose_droop": 0.23,
+   "tail_len": 2.8,
+   "dihedral_deg": 5.5,
+   "wing_taper": 0.2,
+   "fin_chord": 5.4,
+   "fin_taper": 0.25,
+   "nacelle_length": 3.3,
+   "nacelle_forward": 0.95,
+   "fin_height": 5.9,
+   "window_w": 0.26,
+   "window_h": 0.34,
+   "window_round": 0.7,
+   "window_y": 0.2,
+   "door_y": 0.22,
+   "door_width": 0.85,
+   "door_height": 1.85,
+   "door_round": 0.2,
+   "cockpit_low": 0.12,
+   "cockpit_high": 0.47,
+   "cockpit_back": 0.7,
+   "cockpit_panes": [
+    0.72,
+    0.9,
+    1.07
+   ],
+   "cockpit_post": [
+    0.04,
+    0.12
+   ],
+   "cockpit_round": 0.3,
+   "exits": [
+    0.38,
+    0.405
+   ],
+   "exit_w": 0.5,
+   "exit_h": 0.9,
+   "nose_fullness": -0.25,
+   "nose_crown_shape": 0.72,
+   "nose_chin": 0.7,
+   "cockpit_polys": [
+    [
+     [
+      1.149,
+      1.534
+     ],
+     [
+      1.925,
+      1.542
+     ],
+     [
+      2.192,
+      1.097
+     ],
+     [
+      1.507,
+      0.913
+     ]
+    ],
+    [
+     [
+      2.267,
+      1.042
+     ],
+     [
+      2.6,
+      0.861
+     ],
+     [
+      2.6,
+      0.432
+     ],
+     [
+      1.836,
+      0.706
+     ]
+    ],
+    [
+     [
+      2.66,
+      0.836
+     ],
+     [
+      3.1,
+      0.691
+     ],
+     [
+      3.26,
+      0.584
+     ],
+     [
+      3.26,
+      0.322
+     ],
+     [
+      3.18,
+      0.32
+     ],
+     [
+      2.66,
+      0.412
+     ]
+    ]
+   ]
+  }
+ },
+ "Airbus A319": {
+  "manufacturer": "Airbus",
+  "model": "A319-100",
+  "first_flight": 1995,
+  "length_m": 33.84,
+  "wingspan_m": 34.1,
+  "height_m": 11.76,
+  "typical_seats": "124–156",
+  "range_km": 6850,
+  "engines": "2 × CFM56-5B or IAE V2500",
+  "cruise_mach": 0.78,
+  "note": "Shortened A320. Modelled with wingtip fences (most older A319s, including United's).",
+  "aliases": [
+   "A319",
+   "A319-100",
+   "Airbus A319-100",
+   "A319ceo",
+   "319",
+   "A319neo",
+   "Airbus A319neo",
+   "31N",
+   "A19N"
+  ],
+  "params": {
+   "fuselage_length": 33.84,
+   "fuselage_diameter": 3.95,
+   "fuselage_height": 4.14,
+   "wingspan": 34.1,
+   "wing_sweep_deg": 25,
+   "wing_root_chord": 6.8,
+   "engine_count": 2,
+   "engine_mount": "wing",
+   "engine_diameter": 2.1,
+   "engine_span": [
+    0.32
+   ],
+   "tail": "conventional",
+   "winglet": "fence",
+   "double_deck": false,
+   "window_pitch": 0.508,
+   "window_scale": 0.82,
+   "nose_len": 1.17,
+   "nose_droop": 0.23,
+   "tail_len": 2.8,
+   "dihedral_deg": 5.5,
+   "wing_taper": 0.2,
+   "fin_chord": 5.3,
+   "fin_taper": 0.36,
+   "stab_span": 12.45,
+   "nacelle_length": 3.4,
+   "nacelle_forward": 0.95,
+   "doors": [
+    0.149,
+    0.762
+   ],
+   "wing_station": 0.38,
+   "window_w": 0.27,
+   "window_h": 0.36,
+   "window_round": 0.8,
+   "window_y": 0.32,
+   "door_y": 0.22,
+   "door_width": 0.85,
+   "door_height": 1.85,
+   "door_round": 0.2,
+   "exits": [
+    0.379
+   ],
+   "exit_w": 0.5,
+   "exit_h": 0.9,
+   "cockpit_low": 0.12,
+   "cockpit_high": 0.47,
+   "cockpit_back": 0.7,
+   "cockpit_panes": [
+    0.72,
+    0.9,
+    1.07
+   ],
+   "cockpit_post": [
+    0.04,
+    0.12
+   ],
+   "cockpit_round": 0.3,
+   "fin_sweep_deg": 40,
+   "fin_station": 0.922,
+   "fin_te_sweep_deg": 14,
+   "nose_fullness": -0.25,
+   "nose_crown_shape": 0.72,
+   "nose_chin": 0.7,
+   "cockpit_polys": [
+    [
+     [
+      1.149,
+      1.534
+     ],
+     [
+      1.925,
+      1.542
+     ],
+     [
+      2.192,
+      1.097
+     ],
+     [
+      1.507,
+      0.913
+     ]
+    ],
+    [
+     [
+      2.267,
+      1.042
+     ],
+     [
+      2.6,
+      0.861
+     ],
+     [
+      2.6,
+      0.432
+     ],
+     [
+      1.836,
+      0.706
+     ]
+    ],
+    [
+     [
+      2.66,
+      0.836
+     ],
+     [
+      3.1,
+      0.691
+     ],
+     [
+      3.26,
+      0.584
+     ],
+     [
+      3.26,
+      0.322
+     ],
+     [
+      3.18,
+      0.32
+     ],
+     [
+      2.66,
+      0.412
+     ]
+    ]
+   ]
+  }
+ }
+}

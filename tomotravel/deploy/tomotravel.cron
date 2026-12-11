@@ -1,0 +1,2 @@
+# installed as /etc/cron.d/tomotravel
+17 3 * * * tomotravel /opt/tomotravel/backup.sh >> /var/backups/tomotravel/backup.log 2>&1
