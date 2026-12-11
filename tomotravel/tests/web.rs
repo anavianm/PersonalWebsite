@@ -530,6 +530,26 @@ async fn xss_escaped() {
 }
 
 #[tokio::test]
+async fn data_forms_suggest_airlines_and_aircraft() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    t.db.add_leg(uid(&t, "alice"), &leg("Japan Airlines")).unwrap();
+    let id = t.db.legs(uid(&t, "alice")).unwrap()[0].id;
+    for (p, forms) in [("/data".to_string(), 1), (format!("/data?edit={id}"), 2)] {
+        let r = send(&t, get(&p, Some(&a))).await;
+        assert_eq!(r.status, StatusCode::OK);
+        // one datalist each, shared by the add and edit forms
+        assert_eq!(r.body.matches("<datalist id=\"dl-airline\">").count(), 1, "{p}");
+        assert_eq!(r.body.matches("<datalist id=\"dl-aircraft\">").count(), 1, "{p}");
+        assert_eq!(r.body.matches("list=\"dl-airline\"").count(), forms, "{p}");
+        assert_eq!(r.body.matches("list=\"dl-aircraft\"").count(), forms, "{p}");
+        assert!(r.body.contains("<option value=\"Japan Airlines\">"), "{p}");
+        assert!(r.body.contains("<option value=\"Boeing 777-300ER\">"), "{p}");
+        assert!(!r.body.contains("<option value=\"_about\">"), "{p}");
+    }
+}
+
+#[tokio::test]
 async fn robots_and_noindex_headers() {
     let t = setup();
     let r = send(&t, get("/robots.txt", None)).await;

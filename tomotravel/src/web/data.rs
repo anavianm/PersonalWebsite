@@ -62,10 +62,25 @@ impl LegForm {
     }
 }
 
+/// `<datalist>` options for the airline and aircraft inputs (tools/make_suggestions.py, from the public
+/// dev/flights liveries.json and aircraft.json).
+#[derive(Deserialize)]
+struct Suggestions {
+    airlines: Vec<String>,
+    aircraft: Vec<String>,
+}
+
+fn suggestions() -> &'static Suggestions {
+    static S: std::sync::OnceLock<Suggestions> = std::sync::OnceLock::new();
+    S.get_or_init(|| serde_json::from_str(include_str!("../../data/suggestions.json")).expect("data/suggestions.json"))
+}
+
 #[derive(Template)]
 #[template(path = "data.html")]
 struct DataPage {
     nav: bool,
+    airline_options: &'static [String],
+    aircraft_options: &'static [String],
     legs: Vec<LegForm>,
     add: LegForm,
     edit: Option<LegForm>,
@@ -78,6 +93,8 @@ impl DataPage {
     fn new(legs: &[Leg]) -> Self {
         DataPage {
             nav: true,
+            airline_options: &suggestions().airlines,
+            aircraft_options: &suggestions().aircraft,
             legs: legs.iter().map(LegForm::from_leg).collect(),
             add: LegForm { status: "flown".into(), ..Default::default() },
             edit: None,
@@ -213,5 +230,23 @@ pub async fn import(State(st): State<AppState>, o: Owner, mp: Result<Multipart, 
             Ok(see_other(&format!("/data?added={a}&skipped={s}")))
         }
         Err(errors) => fail(errors),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_suggestion_passes_validation() {
+        let s = suggestions();
+        assert!(!s.airlines.is_empty() && !s.aircraft.is_empty());
+        for (airline, aircraft) in s.airlines.iter().map(|a| (a.as_str(), "")).chain(s.aircraft.iter().map(|t| ("Some Air", t.as_str()))) {
+            let f = LegForm {
+                date: "2025-01-10".into(), flight: "XX1".into(), airline: airline.into(), from: "JFK".into(),
+                to: "HND".into(), aircraft: aircraft.into(), status: "flown".into(), ..Default::default()
+            };
+            assert!(f.to_leg(0).is_ok(), "{airline} / {aircraft}: {:?}", f.to_leg(0).err());
+        }
     }
 }

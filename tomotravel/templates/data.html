@@ -3,14 +3,16 @@
 {% macro fields(f) %}
 <label>Date <input name="date" value="{{ f.date }}" placeholder="2025-01-10" required></label>
 <label>Flight <input name="flight" value="{{ f.flight }}" placeholder="JL5" required></label>
-<label>Airline <input name="airline" value="{{ f.airline }}" placeholder="Japan Airlines" required></label>
+<label>Airline <input name="airline" value="{{ f.airline }}" placeholder="Japan Airlines" list="dl-airline" required></label>
 <label>From <input name="from" value="{{ f.from }}" placeholder="JFK" size="4" required></label>
 <label>To <input name="to" value="{{ f.to }}" placeholder="HND" size="4" required></label>
-<label>Aircraft <input name="aircraft" value="{{ f.aircraft }}" placeholder="Boeing 777-300ER"></label>
+<label>Aircraft <input name="aircraft" value="{{ f.aircraft }}" placeholder="Boeing 777-300ER" list="dl-aircraft"></label>
 <label>Status <select name="status"><option value="flown"{% if f.status == "flown" %} selected{% endif %}>flown</option><option value="upcoming"{% if f.status == "upcoming" %} selected{% endif %}>upcoming</option></select></label>
 <label>Trip <input name="trip" value="{{ f.trip }}" placeholder="Tokyo 2025"></label>
 {% endmacro %}
 {% block content %}
+<datalist id="dl-airline">{% for a in airline_options %}<option value="{{ a }}">{% endfor %}</datalist>
+<datalist id="dl-aircraft">{% for a in aircraft_options %}<option value="{{ a }}">{% endfor %}</datalist>
 {% if let Some(n) = notice %}<p class="ok">{{ n }}</p>{% endif %}
 {% if let Some(e) = error %}<p class="err">{{ e }}</p>{% endif %}
 {% if !import_errors.is_empty() %}<div class="err"><p>Import failed, nothing was saved. Fix these and try again:</p><ul>
