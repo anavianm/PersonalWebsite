@@ -118,6 +118,14 @@ Language: Max chose **Rust** over Python (low RAM, one static binary). Cost: por
 - Nightly SQLite backup (`.backup` to `/var/backups/tomotravel/`, keep 14). Weekly off-box copy to the PC (never a third
   party) — Claude's call.
 
+## Decisions after builder check (Max, 2026-12-10)
+- **No server-wide changes now.** Only the new vhost. Apache serves the page shell from disk (gzip); the app gets
+  `MemoryMax=128M`, a 2 MB upload cap and a small concurrency limit. Tune Apache workers later only if monitoring
+  shows trouble, and ask Max first.
+- **Friends get every improvement.** tomotravel tracks `dev/flights`: the shell is rebuilt from it on each deploy,
+  Max's `deploy.sh` also redeploys the tomotravel shell, and a parity test fails if `build_data()`'s output format
+  drifts from the Rust builder.
+
 ## Scope at launch (Max)
 - **Flights only.** Trains/buses (stations) come later. The page already hides the Flights/Trains/Both toggle when
   `rides` is empty (`app.js` `#f-mode`).
