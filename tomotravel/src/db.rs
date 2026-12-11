@@ -254,6 +254,22 @@ impl Db {
         Ok(uid)
     }
 
+    /// Kind of a usable (unused, unexpired) invite; None otherwise. Read-only.
+    pub fn invite_kind(&self, tok: &str) -> Result<Option<InviteKind>> {
+        let r: Option<Option<i64>> = self
+            .lock()
+            .query_row(
+                "SELECT reset_user_id FROM invites WHERE token_hash=?1 AND used=0 AND expires>?2",
+                params![token::hash(tok), self.now()],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(r.map(|reset| match reset {
+            Some(user_id) => InviteKind::Reset { user_id },
+            None => InviteKind::Invite,
+        }))
+    }
+
     pub fn user_by_name(&self, name: &str) -> Result<Option<User>> {
         self.lock()
             .query_row("SELECT id,username,pw_hash,disabled FROM users WHERE username=?1", [name], |r| {

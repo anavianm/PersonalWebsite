@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My data · tomotravel{% endblock %}
+{% macro fields(f) %}
+<label>Date <input name="date" value="{{ f.date }}" placeholder="2025-01-10" required></label>
+<label>Flight <input name="flight" value="{{ f.flight }}" placeholder="JL5" required></label>
+<label>Airline <input name="airline" value="{{ f.airline }}" placeholder="Japan Airlines" required></label>
+<label>From <input name="from" value="{{ f.from }}" placeholder="JFK" size="4" required></label>
+<label>To <input name="to" value="{{ f.to }}" placeholder="HND" size="4" required></label>
+<label>Aircraft <input name="aircraft" value="{{ f.aircraft }}" placeholder="Boeing 777-300ER"></label>
+<label>Status <select name="status"><option value="flown"{% if f.status == "flown" %} selected{% endif %}>flown</option><option value="upcoming"{% if f.status == "upcoming" %} selected{% endif %}>upcoming</option></select></label>
+<label>Trip <input name="trip" value="{{ f.trip }}" placeholder="Tokyo 2025"></label>
+{% endmacro %}
+{% block content %}
+{% if let Some(n) = notice %}<p class="ok">{{ n }}</p>{% endif %}
+{% if let Some(e) = error %}<p class="err">{{ e }}</p>{% endif %}
+{% if !import_errors.is_empty() %}<div class="err"><p>Import failed, nothing was saved. Fix these and try again:</p><ul>
+{% for e in import_errors %}<li>{% if e.row == 0 %}File{% else %}Row {{ e.row }}{% endif %}: {{ e.msg }}</li>{% endfor %}
+</ul></div>{% endif %}
+
+{% if let Some(f) = edit %}
+<section class="card">
+<h2>Edit flight</h2>
+<form method="post" action="/legs/{{ f.id }}" class="leg">{% call fields(f) %}<button type="submit">Save</button> <a href="/data">Cancel</a></form>
+</section>
+{% endif %}
+
+<section class="card">
+{% if legs.is_empty() %}<h1>Add your first flight</h1>{% else %}<h1>My flights ({{ legs.len() }})</h1>
+<div class="scroll"><table>
+<thead><tr><th>Date</th><th>Flight</th><th>Airline</th><th>From</th><th>To</th><th>Aircraft</th><th>Status</th><th>Trip</th><th></th></tr></thead>
+<tbody>
+{% for l in legs %}<tr><td>{{ l.date }}</td><td>{{ l.flight }}</td><td>{{ l.airline }}</td><td>{{ l.from }}</td><td>{{ l.to }}</td><td>{{ l.aircraft }}</td><td>{{ l.status }}</td><td>{{ l.trip }}</td>
+<td class="acts"><a href="/data?edit={{ l.id }}">Edit</a><form method="post" action="/legs/{{ l.id }}/delete"><button type="submit" class="link danger">Delete</button></form></td></tr>
+{% endfor %}</tbody></table></div>
+<h2>Add a flight</h2>{% endif %}
+<form method="post" action="/legs" class="leg">{% call fields(add) %}<button type="submit">Add</button></form>
+<p class="muted">Airports are 3-letter IATA codes. Dates are YYYY-MM-DD.</p>
+</section>
+
+<section class="card">
+<h2>Import / export CSV</h2>
+<form method="post" action="/data/import" enctype="multipart/form-data" class="import">
+<input type="file" name="file" accept=".csv,text/csv" required>
+<label><input type="radio" name="mode" value="add" checked> Add (skip flights already there)</label>
+<label><input type="radio" name="mode" value="replace"> Replace all my flights</label>
+<button type="submit">Import</button>
+</form>
+<p><a href="/data/template.csv">Download template</a> · <a href="/data/export.csv">Export my flights</a></p>
+</section>
+{% endblock %}

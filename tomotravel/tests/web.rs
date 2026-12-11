@@ -1,0 +1,538 @@
+//! Drives the router in-process (no network) with an in-memory DB and a tiny fake shell.
+use axum::body::Body;
+use axum::http::{header, HeaderMap, Request, StatusCode};
+use axum::Router;
+use http_body_util::BodyExt;
+use tomotravel::db::{Db, InviteKind};
+use tomotravel::model::{Leg, Status};
+use tomotravel::web::{app, AppState};
+use tower::ServiceExt;
+
+const BASE: &str = "https://tt.example";
+const SHELL: &str = "<html><body><!--TT_HEADER--><p>SHELL</p></body></html>";
+const PW: &str = "correct-horse-1";
+const NOTFOUND: &str = include_str!("../templates/notfound.html");
+
+struct T {
+    db: Db,
+    router: Router,
+    _dir: tempfile::TempDir,
+}
+
+fn setup() -> T {
+    let dir = tempfile::tempdir().unwrap();
+    let shell = dir.path().join("shell.html");
+    std::fs::write(&shell, SHELL).unwrap();
+    let db = Db::open(":memory:").unwrap();
+    let router = app(AppState { db: db.clone(), shell_path: shell, base_url: BASE.into() });
+    T { db, router, _dir: dir }
+}
+
+struct Resp {
+    status: StatusCode,
+    headers: HeaderMap,
+    body: String,
+}
+
+impl Resp {
+    fn location(&self) -> &str {
+        self.headers.get(header::LOCATION).map(|v| v.to_str().unwrap()).unwrap_or("")
+    }
+    fn session_cookie(&self) -> Option<String> {
+        self.headers.get_all(header::SET_COOKIE).iter().map(|v| v.to_str().unwrap().to_string()).find(|c| {
+            c.starts_with("tt_session=") && !c.starts_with("tt_session=;")
+        })
+    }
+}
+
+async fn send(t: &T, req: Request<Body>) -> Resp {
+    let r = t.router.clone().oneshot(req).await.unwrap();
+    let status = r.status();
+    let headers = r.headers().clone();
+    let bytes = r.into_body().collect().await.unwrap().to_bytes();
+    Resp { status, headers, body: String::from_utf8_lossy(&bytes).into_owned() }
+}
+
+fn get(path: &str, cookie: Option<&str>) -> Request<Body> {
+    let mut b = Request::get(path);
+    if let Some(c) = cookie {
+        b = b.header(header::COOKIE, c);
+    }
+    b.body(Body::empty()).unwrap()
+}
+
+fn post(path: &str, cookie: Option<&str>, origin: Option<&str>, body: &str) -> Request<Body> {
+    let mut b = Request::post(path).header(header::CONTENT_TYPE, "application/x-www-form-urlencoded");
+    if let Some(c) = cookie {
+        b = b.header(header::COOKIE, c);
+    }
+    if let Some(o) = origin {
+        b = b.header(header::ORIGIN, o);
+    }
+    b.body(Body::from(body.to_string())).unwrap()
+}
+
+fn form(path: &str, cookie: Option<&str>, body: &str) -> Request<Body> {
+    post(path, cookie, Some(BASE), body)
+}
+
+fn enc(s: &str) -> String {
+    s.bytes()
+        .map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") })
+        .collect()
+}
+
+/// Redeems a fresh invite through the web flow; returns the `tt_session=...` cookie pair.
+async fn signup(t: &T, name: &str) -> String {
+    let tok = t.db.create_invite(name, InviteKind::Invite).unwrap();
+    let r = send(t, form(&format!("/invite/{tok}"), None, &format!("username={name}&password={PW}&password2={PW}"))).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER, "{}", r.body);
+    let c = r.session_cookie().expect("session cookie");
+    c.split(';').next().unwrap().to_string()
+}
+
+fn uid(t: &T, name: &str) -> i64 {
+    t.db.user_by_name(name).unwrap().unwrap().id
+}
+
+fn leg(airline: &str) -> Leg {
+    Leg {
+        id: 0,
+        date: "2025-01-10".into(),
+        flight: "JL5".into(),
+        airline: airline.into(),
+        from: "JFK".into(),
+        to: "HND".into(),
+        aircraft: "".into(),
+        status: Status::Flown,
+        trip: None,
+    }
+}
+
+fn leg_form(airline: &str) -> String {
+    format!("date=2025-02-01&flight=NH9&airline={}&from=LAX&to=NRT&aircraft=&status=flown&trip=", enc(airline))
+}
+
+async fn make_share(t: &T, cookie: &str) -> String {
+    let r = send(t, form("/share", Some(cookie), "")).await;
+    assert_eq!(r.status, StatusCode::OK);
+    let pre = format!("{BASE}/s/");
+    let i = r.body.find(&pre).expect("share url shown") + pre.len();
+    let tok: String = r.body[i..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect();
+    assert_eq!(tok.len(), 43);
+    assert!(r.body[i + 43..].starts_with('/'));
+    tok
+}
+
+fn login_req(user: &str, pw: &str, xff: &str) -> Request<Body> {
+    Request::post("/login")
+        .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+        .header(header::ORIGIN, BASE)
+        .header("x-forwarded-for", xff)
+        .body(Body::from(format!("username={user}&password={pw}")))
+        .unwrap()
+}
+
+fn multipart(csv: &str, mode: &str) -> (String, String) {
+    let b = "XBOUNDARYx";
+    let body = format!(
+        "--{b}\r\nContent-Disposition: form-data; name=\"mode\"\r\n\r\n{mode}\r\n\
+         --{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"f.csv\"\r\nContent-Type: text/csv\r\n\r\n{csv}\r\n--{b}--\r\n"
+    );
+    (format!("multipart/form-data; boundary={b}"), body)
+}
+
+// ---------------------------------------------------------------- brief tests
+
+#[tokio::test]
+async fn no_session_root_is_login() {
+    let t = setup();
+    let r = send(&t, get("/", None)).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert!(r.body.contains("action=\"/login\""), "{}", r.body);
+    assert!(!r.body.contains("SHELL"));
+    // a stale cookie is just "not logged in"
+    let r = send(&t, get("/", Some("tt_session=bogus"))).await;
+    assert!(r.body.contains("action=\"/login\""));
+}
+
+#[tokio::test]
+async fn unknown_path_404() {
+    let t = setup();
+    for p in ["/nope", "/data/", "/login", "/legs", "/s/", "/static/nope.css", "/invite/"] {
+        let r = send(&t, get(p, None)).await;
+        assert_eq!(r.status, StatusCode::NOT_FOUND, "{p}");
+        assert_eq!(r.body, NOTFOUND, "{p}");
+    }
+    // wrong method on an existing route: 404, not 405
+    let r = send(&t, form("/robots.txt", None, "")).await;
+    assert_eq!(r.status, StatusCode::NOT_FOUND);
+    assert_eq!(r.body, NOTFOUND);
+}
+
+#[tokio::test]
+async fn data_json_without_session_404() {
+    let t = setup();
+    for c in [None, Some("tt_session=bogus")] {
+        for p in ["/data.json", "/data", "/share", "/data/export.csv", "/data/template.csv"] {
+            let r = send(&t, get(p, c)).await;
+            assert_eq!(r.status, StatusCode::NOT_FOUND, "{p}");
+            assert_eq!(r.body, NOTFOUND);
+        }
+    }
+}
+
+#[tokio::test]
+async fn bad_share_token_404_same_body_as_unknown() {
+    let t = setup();
+    let unknown = send(&t, get("/nope", None)).await;
+    for p in ["/s/bogus/", "/s/bogus/data.json", "/s/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/"] {
+        let r = send(&t, get(p, None)).await;
+        assert_eq!(r.status, StatusCode::NOT_FOUND);
+        assert_eq!(r.body, unknown.body);
+    }
+}
+
+#[tokio::test]
+async fn share_view_has_no_header_and_owner_data() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let b = signup(&t, "bob").await;
+    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap();
+    t.db.add_leg(uid(&t, "bob"), &leg("BobAir")).unwrap();
+    let _ = make_share(&t, &b).await;
+    let tok = make_share(&t, &a).await;
+
+    let r = send(&t, get(&format!("/s/{tok}/"), None)).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert!(r.body.contains("<p>SHELL</p>"));
+    assert!(!r.body.contains("TT_HEADER"));
+    assert!(!r.body.contains("Log out") && !r.body.contains("tt-header"), "{}", r.body);
+
+    let r = send(&t, get(&format!("/s/{tok}/data.json"), None)).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert!(r.body.contains("AliceAir") && !r.body.contains("BobAir"), "{}", r.body);
+    assert_eq!(r.headers[header::CACHE_CONTROL], "no-store");
+
+    // the share link does not make you the owner
+    let r = send(&t, get("/data.json", None)).await;
+    assert_eq!(r.status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn share_cannot_post() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap();
+    let tok = make_share(&t, &a).await;
+    for p in ["/legs".to_string(), format!("/s/{tok}/"), format!("/s/{tok}/data.json"), "/share/delete".into(), "/data/import".into()] {
+        let r = send(&t, form(&p, None, &leg_form("Evil"))).await;
+        assert_eq!(r.status, StatusCode::NOT_FOUND, "{p}");
+        assert_eq!(r.body, NOTFOUND);
+    }
+    // a share token used as a session cookie is not a session
+    let r = send(&t, form("/legs", Some(&format!("tt_session={tok}")), &leg_form("Evil"))).await;
+    assert_eq!(r.status, StatusCode::NOT_FOUND);
+    assert_eq!(t.db.legs(uid(&t, "alice")).unwrap().len(), 1);
+    assert_eq!(send(&t, get(&format!("/s/{tok}/"), None)).await.status, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn share_path_traversal_404() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let tok = make_share(&t, &a).await;
+    for p in [
+        format!("/s/{tok}/../data"),
+        format!("/s/{tok}/../data.json"),
+        format!("/s/{tok}/..%2Fdata.json"),
+        format!("/s/{tok}/%2E%2E/data"),
+        format!("/s/{tok}/data"),
+        format!("/s/{tok}/x/data.json"),
+        format!("/s/{tok}"),
+    ] {
+        let r = send(&t, get(&p, Some(&a))).await;
+        assert_eq!(r.status, StatusCode::NOT_FOUND, "{p}");
+        assert_eq!(r.body, NOTFOUND);
+    }
+}
+
+#[tokio::test]
+async fn revoked_share_404() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let old = make_share(&t, &a).await;
+    let new = make_share(&t, &a).await; // regenerate: old link dies
+    assert_eq!(send(&t, get(&format!("/s/{old}/"), None)).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(send(&t, get(&format!("/s/{new}/"), None)).await.status, StatusCode::OK);
+
+    let r = send(&t, get("/share", Some(&a))).await;
+    assert!(r.body.contains("active") && !r.body.contains(&new), "token must not be shown again");
+
+    let r = send(&t, form("/share/delete", Some(&a), "")).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    for p in [format!("/s/{new}/"), format!("/s/{new}/data.json")] {
+        let r = send(&t, get(&p, None)).await;
+        assert_eq!(r.status, StatusCode::NOT_FOUND);
+        assert_eq!(r.body, NOTFOUND);
+    }
+    // disabled owner: share dies too
+    let tok = make_share(&t, &a).await;
+    t.db.set_disabled("alice", true).unwrap();
+    assert_eq!(send(&t, get(&format!("/s/{tok}/"), None)).await.status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn new_user_root_redirects_to_data() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let r = send(&t, get("/", Some(&a))).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    assert_eq!(r.location(), "/data");
+    let r = send(&t, get("/data", Some(&a))).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert!(r.body.contains("Add your first flight"));
+
+    // once there is a leg, / is the shell with the header bar
+    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap();
+    let r = send(&t, get("/", Some(&a))).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert!(r.body.contains("<p>SHELL</p>") && r.body.contains("Log out") && !r.body.contains("TT_HEADER"));
+    assert!(r.body.find("Log out").unwrap() < r.body.find("<p>SHELL</p>").unwrap());
+}
+
+#[tokio::test]
+async fn invite_flow_logs_in() {
+    let t = setup();
+    let tok = t.db.create_invite("alice", InviteKind::Invite).unwrap();
+    let r = send(&t, get(&format!("/invite/{tok}"), None)).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert!(r.body.contains("name=\"username\""));
+
+    // validation errors: 400, token still usable
+    let r = send(&t, form(&format!("/invite/{tok}"), None, "username=alice&password=short&password2=short")).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+    let r = send(&t, form(&format!("/invite/{tok}"), None, &format!("username=alice&password={PW}&password2=other-pass-9"))).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+    let r = send(&t, form(&format!("/invite/{tok}"), None, &format!("username=A%20B&password={PW}&password2={PW}"))).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+
+    let r = send(&t, form(&format!("/invite/{tok}"), None, &format!("username=alice&password={PW}&password2={PW}"))).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    assert_eq!(r.location(), "/");
+    let c = r.session_cookie().unwrap();
+    for part in ["HttpOnly", "Secure", "SameSite=Lax", "Path=/", "Max-Age=2592000"] {
+        assert!(c.contains(part), "{c}");
+    }
+    let cookie = c.split(';').next().unwrap().to_string();
+    assert_eq!(send(&t, get("/data", Some(&cookie))).await.status, StatusCode::OK);
+
+    // single use
+    assert_eq!(send(&t, get(&format!("/invite/{tok}"), None)).await.status, StatusCode::NOT_FOUND);
+    let r = send(&t, form(&format!("/invite/{tok}"), None, &format!("username=mallory&password={PW}&password2={PW}"))).await;
+    assert_eq!(r.status, StatusCode::NOT_FOUND);
+    assert_eq!(send(&t, get("/invite/bogus", None)).await.status, StatusCode::NOT_FOUND);
+
+    // login with the password works, logout clears the cookie and kills the session
+    let r = send(&t, login_req("alice", PW, "9.9.9.9")).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    let r = send(&t, form("/logout", Some(&cookie), "")).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    let cleared = r.headers.get(header::SET_COOKIE).unwrap().to_str().unwrap();
+    assert!(cleared.starts_with("tt_session=;") && cleared.contains("Max-Age=0"), "{cleared}");
+    assert_eq!(send(&t, get("/data", Some(&cookie))).await.status, StatusCode::NOT_FOUND);
+
+    // reset link: password only, old sessions die
+    let r2 = send(&t, login_req("alice", PW, "9.9.9.9")).await;
+    let s2 = r2.session_cookie().unwrap().split(';').next().unwrap().to_string();
+    let rt = t.db.create_invite("alice", InviteKind::Reset { user_id: uid(&t, "alice") }).unwrap();
+    let r = send(&t, get(&format!("/invite/{rt}"), None)).await;
+    assert!(!r.body.contains("name=\"username\""));
+    let r = send(&t, form(&format!("/invite/{rt}"), None, "password=brand-new-pass&password2=brand-new-pass")).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    assert_eq!(send(&t, get("/data", Some(&s2))).await.status, StatusCode::NOT_FOUND);
+    assert!(send(&t, login_req("alice", PW, "9.9.9.9")).await.session_cookie().is_none());
+    assert!(send(&t, login_req("alice", "brand-new-pass", "9.9.9.9")).await.session_cookie().is_some());
+}
+
+#[tokio::test]
+async fn login_throttled_after_5_failures() {
+    let t = setup();
+    signup(&t, "alice").await;
+    for _ in 0..5 {
+        let r = send(&t, login_req("alice", "wrong-password", "1.1.1.1, 10.0.0.1")).await;
+        assert_ne!(r.status, StatusCode::SEE_OTHER);
+        assert!(r.session_cookie().is_none());
+    }
+    // 6th, right password, different IP: still refused (per-username key)
+    let r = send(&t, login_req("alice", PW, "2.2.2.2")).await;
+    assert!(r.session_cookie().is_none());
+    assert_ne!(r.status, StatusCode::SEE_OTHER);
+}
+
+#[tokio::test]
+async fn login_throttled_per_ip_last_hop() {
+    let t = setup();
+    signup(&t, "alice").await;
+    // spoofed first hop varies; Apache's last hop is what counts
+    for i in 0..5 {
+        let r = send(&t, login_req(&format!("nobody{i}"), "x-wrong-pass", &format!("{i}.0.0.1, 3.3.3.3"))).await;
+        assert!(r.session_cookie().is_none());
+    }
+    assert!(send(&t, login_req("alice", PW, "4.4.4.4, 3.3.3.3")).await.session_cookie().is_none());
+    assert!(send(&t, login_req("alice", PW, "3.3.3.3, 5.5.5.5")).await.session_cookie().is_some());
+}
+
+#[tokio::test]
+async fn cross_origin_post_404() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    for origin in [Some("https://evil.example"), None, Some("null"), Some("https://tt.example.evil.example"), Some("http://tt.example")] {
+        let r = send(&t, post("/legs", Some(&a), origin, &leg_form("X"))).await;
+        assert_eq!(r.status, StatusCode::NOT_FOUND, "{origin:?}");
+        assert_eq!(r.body, NOTFOUND);
+        let r = send(&t, post("/logout", Some(&a), origin, "")).await;
+        assert_eq!(r.status, StatusCode::NOT_FOUND);
+    }
+    assert!(t.db.legs(uid(&t, "alice")).unwrap().is_empty());
+    assert_eq!(send(&t, get("/data", Some(&a))).await.status, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn import_errors_write_nothing() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let csv = "date,flight,airline,from,to,aircraft,status,trip\n2025-01-10,JL5,JAL,JFK,HND,,flown,\n2025-13-01,JL6,JAL,HND,JFK,,flown,\n";
+    let (ct, body) = multipart(csv, "add");
+    let req = Request::post("/data/import")
+        .header(header::CONTENT_TYPE, ct)
+        .header(header::ORIGIN, BASE)
+        .header(header::COOKIE, &a)
+        .body(Body::from(body))
+        .unwrap();
+    let r = send(&t, req).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+    assert!(r.body.contains("Row 2") && r.body.contains("invalid date"), "{}", r.body);
+    assert!(t.db.legs(uid(&t, "alice")).unwrap().is_empty());
+
+    let good = "date,flight,airline,from,to,aircraft,status,trip\n2025-01-10,JL5,JAL,JFK,HND,,flown,\n";
+    for (mode, added, skipped) in [("add", 1, 0), ("add", 0, 1), ("replace", 1, 0)] {
+        let (ct, body) = multipart(good, mode);
+        let req = Request::post("/data/import")
+            .header(header::CONTENT_TYPE, ct)
+            .header(header::ORIGIN, BASE)
+            .header(header::COOKIE, &a)
+            .body(Body::from(body))
+            .unwrap();
+        let r = send(&t, req).await;
+        assert_eq!(r.status, StatusCode::SEE_OTHER, "{}", r.body);
+        let r = send(&t, get(r.location(), Some(&a))).await;
+        assert!(r.body.contains(&format!("added {added}, skipped {skipped}")), "{}", r.body);
+    }
+    assert_eq!(t.db.legs(uid(&t, "alice")).unwrap().len(), 1);
+    let r = send(&t, get("/data/export.csv", Some(&a))).await;
+    assert!(r.body.starts_with("date,flight,airline,from,to,aircraft,status,trip\n2025-01-10,JL5,JAL,JFK,HND"));
+    let r = send(&t, get("/data/template.csv", Some(&a))).await;
+    assert_eq!(r.body, tomotravel::csvio::TEMPLATE);
+}
+
+#[tokio::test]
+async fn xss_escaped() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let r = send(&t, form("/legs", Some(&a), &leg_form("<script>x</script>"))).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    let id = t.db.legs(uid(&t, "alice")).unwrap()[0].id;
+    for p in ["/data".to_string(), format!("/data?edit={id}")] {
+        let r = send(&t, get(&p, Some(&a))).await;
+        // askama escapes as numeric entities; accept either spelling
+        let escaped = r.body.contains("&lt;script&gt;x&lt;/script&gt;") || r.body.contains("&#60;script&#62;x&#60;/script&#62;");
+        assert!(escaped, "{}", r.body);
+        assert!(!r.body.contains("<script>x</script>"));
+    }
+    // a failing form re-renders the submitted value: escaped too
+    let bad = leg_form("<script>x</script>").replace("from=LAX", "from=ZZZ");
+    let r = send(&t, form("/legs", Some(&a), &bad)).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+    assert!(!r.body.contains("<script>x</script>"));
+}
+
+#[tokio::test]
+async fn robots_and_noindex_headers() {
+    let t = setup();
+    let r = send(&t, get("/robots.txt", None)).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert_eq!(r.body, "User-agent: *\nDisallow: /");
+    let a = signup(&t, "alice").await;
+    for (p, c) in [("/robots.txt", None), ("/", None), ("/nope", None), ("/static/forms.css", None), ("/data", Some(a.as_str()))] {
+        let r = send(&t, get(p, c)).await;
+        assert_eq!(r.headers["x-robots-tag"], "noindex, nofollow", "{p}");
+        assert_eq!(r.headers["referrer-policy"], "no-referrer", "{p}");
+        assert_eq!(r.headers["x-content-type-options"], "nosniff", "{p}");
+        assert_eq!(r.headers["x-frame-options"], "DENY", "{p}");
+    }
+    let r = send(&t, post("/login", None, Some("https://evil.example"), "")).await;
+    assert_eq!(r.headers["x-robots-tag"], "noindex, nofollow");
+}
+
+// ---------------------------------------------------------------- extra
+
+#[tokio::test]
+async fn legs_crud_scoped_to_owner() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let b = signup(&t, "bob").await;
+    assert_eq!(send(&t, form("/legs", Some(&a), &leg_form("AliceAir"))).await.status, StatusCode::SEE_OTHER);
+    let id = t.db.legs(uid(&t, "alice")).unwrap()[0].id;
+
+    // bob cannot see, edit or delete alice's leg
+    assert!(!send(&t, get("/data", Some(&b))).await.body.contains("AliceAir"));
+    assert!(!send(&t, get(&format!("/data?edit={id}"), Some(&b))).await.body.contains("AliceAir"));
+    assert!(!send(&t, get("/data.json", Some(&b))).await.body.contains("AliceAir"));
+    assert!(!send(&t, get("/data/export.csv", Some(&b))).await.body.contains("AliceAir"));
+    let r = send(&t, form(&format!("/legs/{id}"), Some(&b), &leg_form("BobAir"))).await;
+    assert_eq!(r.status, StatusCode::NOT_FOUND);
+    let r = send(&t, form(&format!("/legs/{id}/delete"), Some(&b), "")).await;
+    assert_eq!(r.status, StatusCode::NOT_FOUND);
+    assert_eq!(t.db.legs(uid(&t, "alice")).unwrap()[0].airline, "AliceAir");
+    assert_eq!(send(&t, form("/legs/abc/delete", Some(&a), "")).await.status, StatusCode::NOT_FOUND);
+
+    // alice edits (validation error -> 400 with message), then deletes
+    let r = send(&t, form(&format!("/legs/{id}"), Some(&a), &leg_form("AliceAir").replace("to=NRT", "to=LAX"))).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+    assert!(r.body.contains("from and to must differ"), "{}", r.body);
+    let r = send(&t, form(&format!("/legs/{id}"), Some(&a), &leg_form("Alice Two"))).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    assert_eq!(r.location(), "/data");
+    assert_eq!(t.db.legs(uid(&t, "alice")).unwrap()[0].airline, "Alice Two");
+    let r = send(&t, get("/data.json", Some(&a))).await;
+    assert!(r.body.contains("Alice Two"));
+    assert_eq!(r.headers[header::CACHE_CONTROL], "no-store");
+    assert!(r.headers[header::CONTENT_TYPE].to_str().unwrap().starts_with("application/json"));
+    let r = send(&t, form(&format!("/legs/{id}/delete"), Some(&a), "")).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    assert!(t.db.legs(uid(&t, "alice")).unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn disabled_user_session_dead() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    t.db.set_disabled("alice", true).unwrap();
+    assert_eq!(send(&t, get("/data", Some(&a))).await.status, StatusCode::NOT_FOUND);
+    assert!(send(&t, login_req("alice", PW, "7.7.7.7")).await.session_cookie().is_none());
+}
+
+#[tokio::test]
+async fn shell_without_marker_gets_header_after_body() {
+    let t = setup();
+    std::fs::write(t._dir.path().join("shell.html"), "<html><BODY class=\"x\"><p>NEW</p></BODY></html>").unwrap();
+    let a = signup(&t, "alice").await;
+    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap();
+    let r = send(&t, get("/", Some(&a))).await;
+    let i = r.body.find("<BODY class=\"x\">").unwrap() + "<BODY class=\"x\">".len();
+    assert!(r.body[i..].contains("Log out") && r.body[i..].find("Log out").unwrap() < r.body[i..].find("<p>NEW</p>").unwrap());
+    let tok = make_share(&t, &a).await;
+    let r = send(&t, get(&format!("/s/{tok}/"), None)).await;
+    assert!(r.body.contains("<p>NEW</p>") && !r.body.contains("Log out"));
+}

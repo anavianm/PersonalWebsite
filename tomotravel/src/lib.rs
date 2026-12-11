@@ -5,3 +5,4 @@ pub mod model;
 pub mod db;
 pub mod token;
 pub mod cli;
+pub mod web;

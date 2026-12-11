@@ -21,13 +21,28 @@ rand = "0.8"
 base64 = "0.22"
 time = { version = "0.3", features = ["formatting"] }
 clap = { version = "4", features = ["derive"] }
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net"] }
+tower = { version = "0.5", features = ["limit"] }
+tower-http = { version = "0.6", features = ["compression-gzip"] }
+askama = "0.14"
+argon2 = "0.5"
 
 [dev-dependencies]
 assert_cmd = "2"
 tempfile = "3"
 predicates = "3"
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+tokio = { version = "1", features = ["macros", "rt"] }
 
 [profile.release]
 opt-level = "s"
 lto = true
 strip = true
+
+# argon2 is unusably slow unoptimised; tests hash real passwords.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3

@@ -30,6 +30,13 @@ pub enum Cmd {
         #[arg(long)]
         yes: bool,
     },
+    /// Run the web app (blocks)
+    Serve {
+        #[arg(long, default_value = "127.0.0.1:8730")]
+        listen: String,
+        #[arg(long, default_value = "/opt/tomotravel/shell.html")]
+        shell: std::path::PathBuf,
+    },
 }
 
 fn no_user(name: &str) -> String {
@@ -40,6 +47,9 @@ fn no_user(name: &str) -> String {
 pub fn run(cli: Cli) -> Result<String, String> {
     if let Cmd::Delete { yes: false, .. } = cli.cmd {
         return Err("refusing to delete without --yes".into());
+    }
+    if let Cmd::Serve { .. } = cli.cmd {
+        return Err("serve is run by main, not run()".into());
     }
     let db = Db::open(&cli.db).map_err(|e| format!("cannot open db {}: {e}", cli.db))?;
     let e = |e: rusqlite::Error| e.to_string();
@@ -69,6 +79,7 @@ pub fn run(cli: Cli) -> Result<String, String> {
         Cmd::Delete { username, .. } => {
             if db.delete_user(&username).map_err(e)? { Ok(String::new()) } else { Err(no_user(&username)) }
         }
+        Cmd::Serve { .. } => unreachable!("handled above"),
     }
 }
 

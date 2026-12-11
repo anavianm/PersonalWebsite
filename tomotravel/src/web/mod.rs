@@ -1,0 +1,219 @@
+//! HTTP layer: router, middleware, shared extractors and error handling.
+//!
+//! Rules: every not-found / unauthorised / revoked case is the same 404 (`templates/notfound.html`);
+//! internal errors are a generic 500. Every POST must carry `Origin` == base URL.
+//! Every route that returns user data takes its user id from the session (`Owner`) or the share token.
+mod auth;
+mod data;
+mod page;
+mod share;
+
+use crate::db::Db;
+use askama::Template;
+use axum::extract::{ConnectInfo, DefaultBodyLimit, FromRequest, FromRequestParts, Path, Request, State};
+use axum::http::{header, request::Parts, HeaderValue, Method, StatusCode};
+use axum::middleware::{self, Next};
+use axum::response::{Html, IntoResponse, Redirect, Response};
+use axum::routing::{get, post};
+use axum::{Form, Router};
+use serde::de::DeserializeOwned;
+use std::net::SocketAddr;
+use std::path::PathBuf;
+use tower::limit::GlobalConcurrencyLimitLayer;
+use tower_http::compression::CompressionLayer;
+
+#[derive(Clone)]
+pub struct AppState {
+    pub db: Db,
+    pub shell_path: PathBuf,
+    pub base_url: String,
+}
+
+const NOT_FOUND: &str = include_str!("../../templates/notfound.html");
+const INTERNAL: &str = "<!doctype html><title>Error</title><p>Something went wrong. Please try again later.</p>\n";
+const FORMS_CSS: &str = include_str!("../../static/forms.css");
+const COOKIE: &str = "tt_session";
+const BODY_LIMIT: usize = 2 * 1024 * 1024;
+
+pub fn app(mut state: AppState) -> Router {
+    state.base_url = state.base_url.trim_end_matches('/').to_string();
+    Router::new()
+        .route("/", get(page::root))
+        .route("/data.json", get(page::data_json))
+        .route("/s/{t}/", get(page::share_shell))
+        .route("/s/{t}/data.json", get(page::share_data))
+        .route("/invite/{t}", get(auth::invite_page).post(auth::invite_submit))
+        .route("/login", post(auth::login))
+        .route("/logout", post(auth::logout))
+        .route("/data", get(data::page))
+        .route("/legs", post(data::add))
+        .route("/legs/{id}", post(data::update))
+        .route("/legs/{id}/delete", post(data::delete))
+        .route("/data/template.csv", get(data::template_csv))
+        .route("/data/export.csv", get(data::export_csv))
+        .route("/data/import", post(data::import))
+        .route("/share", get(share::page).post(share::create))
+        .route("/share/delete", post(share::delete))
+        .route("/robots.txt", get(|| async { ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], "User-agent: *\nDisallow: /") }))
+        .route("/static/forms.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], FORMS_CSS) }))
+        .fallback(|| async { AppError::NotFound })
+        .layer(DefaultBodyLimit::max(BODY_LIMIT))
+        .layer(middleware::from_fn_with_state(state.clone(), guard))
+        .layer(CompressionLayer::new())
+        // Global: Router::layer clones the layer per route, a plain ConcurrencyLimitLayer would limit each route separately.
+        .layer(GlobalConcurrencyLimitLayer::new(8))
+        .with_state(state)
+}
+
+/// Origin check on POST, 405 -> 404, security headers on every response.
+async fn guard(State(st): State<AppState>, req: Request, next: Next) -> Response {
+    let cross = req.method() == Method::POST
+        && req.headers().get(header::ORIGIN).map(|o| o.as_bytes()) != Some(st.base_url.as_bytes());
+    let mut resp = if cross { AppError::NotFound.into_response() } else { next.run(req).await };
+    if resp.status() == StatusCode::METHOD_NOT_ALLOWED {
+        resp = AppError::NotFound.into_response();
+    }
+    let h = resp.headers_mut();
+    h.insert("x-robots-tag", HeaderValue::from_static("noindex, nofollow"));
+    h.insert(header::REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
+    h.insert(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
+    h.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    resp
+}
+
+/// Blocks on a tokio runtime until the listener fails.
+pub fn serve(db_path: &str, base_url: &str, listen: &str, shell: PathBuf) -> Result<(), String> {
+    let db = Db::open(db_path).map_err(|e| format!("cannot open db {db_path}: {e}"))?;
+    let addr: SocketAddr = listen.parse().map_err(|e| format!("bad --listen {listen}: {e}"))?;
+    // Two blocking threads cap concurrent argon2 hashes (~19 MiB each) well under MemoryMax=128M.
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .max_blocking_threads(2)
+        .enable_all()
+        .build()
+        .map_err(|e| e.to_string())?;
+    let state = AppState { db, shell_path: shell, base_url: base_url.to_string() };
+    rt.block_on(async move {
+        let l = tokio::net::TcpListener::bind(addr).await.map_err(|e| format!("cannot listen on {addr}: {e}"))?;
+        axum::serve(l, app(state).into_make_service_with_connect_info::<SocketAddr>()).await.map_err(|e| e.to_string())
+    })
+}
+
+// ---- errors ----
+
+pub(crate) enum AppError {
+    NotFound,
+    Internal(String),
+}
+
+impl From<rusqlite::Error> for AppError {
+    fn from(e: rusqlite::Error) -> Self {
+        AppError::Internal(e.to_string())
+    }
+}
+
+impl IntoResponse for AppError {
+    fn into_response(self) -> Response {
+        match self {
+            AppError::NotFound => (StatusCode::NOT_FOUND, Html(NOT_FOUND)).into_response(),
+            AppError::Internal(m) => {
+                eprintln!("tomotravel: internal error: {m}");
+                (StatusCode::INTERNAL_SERVER_ERROR, Html(INTERNAL)).into_response()
+            }
+        }
+    }
+}
+
+pub(crate) type Res = Result<Response, AppError>;
+
+pub(crate) fn render(status: StatusCode, t: &impl Template) -> Res {
+    let s = t.render().map_err(|e| AppError::Internal(e.to_string()))?;
+    Ok((status, [(header::CACHE_CONTROL, "no-store")], Html(s)).into_response())
+}
+
+pub(crate) fn see_other(to: &str) -> Response {
+    Redirect::to(to).into_response()
+}
+
+// ---- extractors ----
+
+/// The logged-in user. Rejects with 404.
+pub(crate) struct Owner {
+    pub id: i64,
+    pub token: String,
+}
+
+/// `Owner` if there is a valid session.
+pub(crate) struct MaybeOwner(pub Option<Owner>);
+
+fn session_cookie(parts: &Parts) -> Option<String> {
+    parts
+        .headers
+        .get_all(header::COOKIE)
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .flat_map(|v| v.split(';'))
+        .find_map(|c| c.trim().strip_prefix("tt_session=").map(str::to_string))
+        .filter(|t| !t.is_empty())
+}
+
+impl FromRequestParts<AppState> for MaybeOwner {
+    type Rejection = AppError;
+    async fn from_request_parts(parts: &mut Parts, st: &AppState) -> Result<Self, AppError> {
+        let Some(token) = session_cookie(parts) else { return Ok(MaybeOwner(None)) };
+        Ok(MaybeOwner(st.db.session_user(&token)?.map(|id| Owner { id, token })))
+    }
+}
+
+impl FromRequestParts<AppState> for Owner {
+    type Rejection = AppError;
+    async fn from_request_parts(parts: &mut Parts, st: &AppState) -> Result<Self, AppError> {
+        MaybeOwner::from_request_parts(parts, st).await?.0.ok_or(AppError::NotFound)
+    }
+}
+
+/// Path parameter; any parse failure is a 404.
+pub(crate) struct Seg<T>(pub T);
+
+impl<T: DeserializeOwned + Send, S: Send + Sync> FromRequestParts<S> for Seg<T> {
+    type Rejection = AppError;
+    async fn from_request_parts(parts: &mut Parts, st: &S) -> Result<Self, AppError> {
+        Path::<T>::from_request_parts(parts, st).await.map(|Path(v)| Seg(v)).map_err(|_| AppError::NotFound)
+    }
+}
+
+/// urlencoded form; a malformed body is a 404 (handlers use all-default fields, so only a wrong content type fails).
+pub(crate) struct F<T>(pub T);
+
+impl<T: DeserializeOwned, S: Send + Sync> FromRequest<S> for F<T> {
+    type Rejection = AppError;
+    async fn from_request(req: Request, st: &S) -> Result<Self, AppError> {
+        Form::<T>::from_request(req, st).await.map(|Form(v)| F(v)).map_err(|_| AppError::NotFound)
+    }
+}
+
+/// Client address for throttling: last `X-Forwarded-For` hop (added by Apache), else the socket peer.
+pub(crate) struct ClientIp(pub String);
+
+impl<S: Send + Sync> FromRequestParts<S> for ClientIp {
+    type Rejection = std::convert::Infallible;
+    async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, Self::Rejection> {
+        let xff = parts
+            .headers
+            .get("x-forwarded-for")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.rsplit(',').next())
+            .map(|v| v.trim().to_string())
+            .filter(|v| !v.is_empty());
+        let peer = || parts.extensions.get::<ConnectInfo<SocketAddr>>().map(|c| c.0.ip().to_string());
+        Ok(ClientIp(xff.or_else(peer).unwrap_or_else(|| "unknown".into())))
+    }
+}
+
+pub(crate) fn session_cookie_header(token: &str) -> String {
+    format!("{COOKIE}={token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000")
+}
+
+pub(crate) fn clear_cookie_header() -> String {
+    format!("{COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0")
+}

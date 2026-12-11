@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>{% block title %}tomotravel{% endblock %}</title>
+<link rel="stylesheet" href="/static/forms.css">
+</head>
+<body>
+<header class="top">
+<a class="brand" href="/">tomotravel</a>
+{% if nav %}<nav><a href="/">Map</a><a href="/data">My data</a><a href="/share">Share</a><form method="post" action="/logout"><button type="submit" class="link">Log out</button></form></nav>{% endif %}
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>
