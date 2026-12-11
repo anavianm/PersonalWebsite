@@ -249,12 +249,31 @@ async fn share_path_traversal_404() {
         format!("/s/{tok}/%2E%2E/data"),
         format!("/s/{tok}/data"),
         format!("/s/{tok}/x/data.json"),
-        format!("/s/{tok}"),
     ] {
         let r = send(&t, get(&p, Some(&a))).await;
         assert_eq!(r.status, StatusCode::NOT_FOUND, "{p}");
         assert_eq!(r.body, NOTFOUND);
     }
+}
+
+#[tokio::test]
+async fn share_without_slash_redirects_for_any_token() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let tok = make_share(&t, &a).await;
+    // valid, bogus and odd tokens all get the same 308 (no validity oracle); the path is kept as sent
+    for (p, want) in [
+        (format!("/s/{tok}"), format!("/s/{tok}/")),
+        ("/s/bogus".to_string(), "/s/bogus/".to_string()),
+        ("/s/a%0d%0aX:1".to_string(), "/s/a%0d%0aX:1/".to_string()),
+        ("/s/x?q=1".to_string(), "/s/x/".to_string()),
+    ] {
+        let r = send(&t, get(&p, None)).await;
+        assert_eq!(r.status, StatusCode::PERMANENT_REDIRECT, "{p}");
+        assert_eq!(r.location(), want, "{p}");
+        assert!(r.session_cookie().is_none());
+    }
+    assert_eq!(send(&t, get(&format!("/s/{tok}/"), None)).await.status, StatusCode::OK);
 }
 
 #[tokio::test]
@@ -492,8 +511,14 @@ async fn import_errors_write_nothing() {
 async fn xss_escaped() {
     let t = setup();
     let a = signup(&t, "alice").await;
+    // the form rejects < > " in free text (defence in depth for the dashboard JS)
     let r = send(&t, form("/legs", Some(&a), &leg_form("<script>x</script>"))).await;
-    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+    assert!(r.body.contains("airline must not contain"), "{}", r.body);
+    assert!(!r.body.contains("<script>x</script>"));
+    assert!(t.db.legs(uid(&t, "alice")).unwrap().is_empty());
+    // a value stored before the check (straight into the DB) is still escaped in the pages
+    t.db.add_leg(uid(&t, "alice"), &leg("<script>x</script>")).unwrap();
     let id = t.db.legs(uid(&t, "alice")).unwrap()[0].id;
     for p in ["/data".to_string(), format!("/data?edit={id}")] {
         let r = send(&t, get(&p, Some(&a))).await;
@@ -502,11 +527,6 @@ async fn xss_escaped() {
         assert!(escaped, "{}", r.body);
         assert!(!r.body.contains("<script>x</script>"));
     }
-    // a failing form re-renders the submitted value: escaped too
-    let bad = leg_form("<script>x</script>").replace("from=LAX", "from=ZZZ");
-    let r = send(&t, form("/legs", Some(&a), &bad)).await;
-    assert_eq!(r.status, StatusCode::BAD_REQUEST);
-    assert!(!r.body.contains("<script>x</script>"));
 }
 
 #[tokio::test]

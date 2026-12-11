@@ -67,6 +67,12 @@ pub fn validate_leg(l: &mut Leg) -> Result<(), String> {
             return Err(format!("{name} too long (max 80 characters)"));
         }
     }
+    // defence in depth: the dashboard JS builds HTML strings from these, so no markup characters
+    for (name, v) in [("flight", &l.flight), ("airline", &l.airline), ("aircraft", &l.aircraft), ("trip", &trip.to_string())] {
+        if v.contains(['<', '>', '"']) {
+            return Err(format!("{name} must not contain <, > or \""));
+        }
+    }
     l.date = normalise_date(&l.date)
         .ok_or_else(|| format!("invalid date '{}' (expected YYYY-MM-DD)", l.date))?;
     for (name, v) in [("flight", &l.flight), ("airline", &l.airline)] {
@@ -268,9 +274,33 @@ mod tests {
     }
 
     #[test]
+    fn html_chars_rejected_in_free_text() {
+        for (i, col) in ["flight", "airline", "aircraft", "trip"].iter().enumerate() {
+            for bad in ["<img src=x>", "a>b", "say \"hi\""] {
+                let mut f = ["XX1", "Some Air", "Boeing 777", "Trip"];
+                f[i] = bad;
+                let mut leg = Leg {
+                    id: 0, date: "2025-01-10".into(), flight: f[0].into(), airline: f[1].into(), from: "JFK".into(),
+                    to: "HND".into(), aircraft: f[2].into(), status: Status::Flown, trip: Some(f[3].into()),
+                };
+                let e = validate_leg(&mut leg).unwrap_err();
+                assert!(e.starts_with(col) && e.contains('<') && e.contains('>') && e.contains('"'), "{col} {bad}: {e}");
+            }
+        }
+        // the CSV import goes through the same check
+        let e = parse_csv(&format!("{H}2025-01-10,XX1,<b>Air</b>,JFK,HND,,flown,\n")).unwrap_err();
+        assert!(e[0].msg.starts_with("airline"), "{e:?}");
+        // apostrophes and ampersands stay allowed (real airline names use them)
+        let mut ok = parse_csv(TEMPLATE).unwrap().remove(0);
+        ok.airline = "Aer Lingus & Friends' Air".into();
+        assert!(validate_leg(&mut ok).is_ok());
+    }
+
+    #[test]
     fn quotes_and_commas_roundtrip() {
         let mut v = parse_csv(TEMPLATE).unwrap();
-        v[0].airline = "Air \"X\", Ltd".into();
+        v[0].airline = "Air 'X', Ltd".into();
+        v[0].trip = Some("Paris, Lyon & back".into());
         assert_eq!(parse_csv(&to_csv(&v)).unwrap(), v);
     }
 }

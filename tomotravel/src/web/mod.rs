@@ -40,6 +40,7 @@ pub fn app(mut state: AppState) -> Router {
     Router::new()
         .route("/", get(page::root))
         .route("/data.json", get(page::data_json))
+        .route("/s/{t}", get(share_slash))
         .route("/s/{t}/", get(page::share_shell))
         .route("/s/{t}/data.json", get(page::share_data))
         .route("/invite/{t}", get(auth::invite_page).post(auth::invite_submit))
@@ -63,6 +64,12 @@ pub fn app(mut state: AppState) -> Router {
         // Global: Router::layer clones the layer per route, a plain ConcurrencyLimitLayer would limit each route separately.
         .layer(GlobalConcurrencyLimitLayer::new(8))
         .with_state(state)
+}
+
+/// `/s/{t}` -> 308 `/s/{t}/` for any `t`, valid or not (no token oracle). Built from the raw request path,
+/// which is always a valid header value (the decoded `t` may not be).
+async fn share_slash(uri: axum::http::Uri) -> Response {
+    (StatusCode::PERMANENT_REDIRECT, [(header::LOCATION, format!("{}/", uri.path()))]).into_response()
 }
 
 /// Origin check on POST, 405 -> 404, security headers on every response.
