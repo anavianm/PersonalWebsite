@@ -370,6 +370,58 @@ async fn login_throttled_after_5_failures() {
     assert_ne!(r.status, StatusCode::SEE_OTHER);
 }
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn login_throttle_holds_under_concurrency() {
+    let t = std::sync::Arc::new(setup());
+    signup(&t, "alice").await;
+    let tasks: Vec<_> = (0..8)
+        .map(|i| {
+            let t = t.clone();
+            tokio::spawn(async move { send(&t, login_req("alice", "wrong-password", &format!("6.6.6.{i}"))).await.session_cookie() })
+        })
+        .collect();
+    for h in tasks {
+        assert!(h.await.unwrap().is_none());
+    }
+    // blocked attempts are not counted: exactly 5 verifications happened
+    assert_eq!(t.db.failures_since("u:alice", 15).unwrap(), 5);
+    assert!(send(&t, login_req("alice", PW, "6.6.6.99")).await.session_cookie().is_none());
+}
+
+#[tokio::test]
+async fn login_throttle_ip_non_ascii_xff() {
+    let t = setup();
+    signup(&t, "alice").await;
+    let req = |user: &str, pw: &str| {
+        let xff = axum::http::HeaderValue::from_bytes(b"\xff\xfe junk, 8.8.8.8").unwrap();
+        Request::post("/login")
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .header(header::ORIGIN, BASE)
+            .header("x-forwarded-for", xff)
+            .body(Body::from(format!("username={user}&password={pw}")))
+            .unwrap()
+    };
+    for i in 0..5 {
+        assert!(send(&t, req(&format!("nobody{i}"), "x-wrong-pass")).await.session_cookie().is_none());
+    }
+    assert_eq!(t.db.failures_since("ip:8.8.8.8", 15).unwrap(), 5);
+    assert!(send(&t, req("alice", PW)).await.session_cookie().is_none());
+    // another IP is unaffected
+    assert!(send(&t, login_req("alice", PW, "9.9.9.1")).await.session_cookie().is_some());
+}
+
+#[tokio::test]
+async fn login_password_limit_counts_chars() {
+    let t = setup();
+    // 1000 chars, 3000 bytes: accepted by invite (<= 1024 chars), so login must accept it too
+    let pw: String = "\u{3042}".repeat(1000);
+    let tok = t.db.create_invite("x", InviteKind::Invite).unwrap();
+    let body = format!("username=kana&password={0}&password2={0}", enc(&pw));
+    assert_eq!(send(&t, form(&format!("/invite/{tok}"), None, &body)).await.status, StatusCode::SEE_OTHER);
+    let r = send(&t, login_req("kana", &enc(&pw), "9.9.9.2")).await;
+    assert!(r.session_cookie().is_some());
+}
+
 #[tokio::test]
 async fn login_throttled_per_ip_last_hop() {
     let t = setup();
@@ -467,10 +519,12 @@ async fn robots_and_noindex_headers() {
     for (p, c) in [("/robots.txt", None), ("/", None), ("/nope", None), ("/static/forms.css", None), ("/data", Some(a.as_str()))] {
         let r = send(&t, get(p, c)).await;
         assert_eq!(r.headers["x-robots-tag"], "noindex, nofollow", "{p}");
-        assert_eq!(r.headers["referrer-policy"], "no-referrer", "{p}");
+        assert_eq!(r.headers["referrer-policy"], "same-origin", "{p}");
         assert_eq!(r.headers["x-content-type-options"], "nosniff", "{p}");
         assert_eq!(r.headers["x-frame-options"], "DENY", "{p}");
     }
+    // no-referrer would make browsers send `Origin: null` on same-origin form POSTs
+    assert!(send(&t, get("/", None)).await.body.contains(r#"<meta name="referrer" content="same-origin">"#));
     let r = send(&t, post("/login", None, Some("https://evil.example"), "")).await;
     assert_eq!(r.headers["x-robots-tag"], "noindex, nofollow");
 }

@@ -75,7 +75,9 @@ async fn guard(State(st): State<AppState>, req: Request, next: Next) -> Response
     }
     let h = resp.headers_mut();
     h.insert("x-robots-tag", HeaderValue::from_static("noindex, nofollow"));
-    h.insert(header::REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
+    // same-origin, not no-referrer: with no-referrer browsers send `Origin: null` on our own form POSTs.
+    // Share tokens still never leave the origin in a Referer.
+    h.insert(header::REFERRER_POLICY, HeaderValue::from_static("same-origin"));
     h.insert(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
     h.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
     resp
@@ -198,12 +200,12 @@ pub(crate) struct ClientIp(pub String);
 impl<S: Send + Sync> FromRequestParts<S> for ClientIp {
     type Rejection = std::convert::Infallible;
     async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, Self::Rejection> {
+        // Raw bytes: a non-ASCII byte anywhere must not make us fall back to the peer (always Apache).
         let xff = parts
             .headers
             .get("x-forwarded-for")
-            .and_then(|v| v.to_str().ok())
-            .and_then(|v| v.rsplit(',').next())
-            .map(|v| v.trim().to_string())
+            .and_then(|v| v.as_bytes().rsplit(|b| *b == b',').next())
+            .map(|v| String::from_utf8_lossy(v).trim().to_string())
             .filter(|v| !v.is_empty());
         let peer = || parts.extensions.get::<ConnectInfo<SocketAddr>>().map(|c| c.0.ip().to_string());
         Ok(ClientIp(xff.or_else(peer).unwrap_or_else(|| "unknown".into())))

@@ -91,6 +91,10 @@ pub async fn login(State(st): State<AppState>, ClientIp(ip): ClientIp, F(f): F<L
     let ikey = format!("ip:{ip}");
     let failed = || login_page(StatusCode::OK, Some(LOGIN_FAILED), username.clone());
 
+    // One login at a time across check -> verify -> record, or concurrent requests all pass the check
+    // and an attacker gets more than MAX_FAILS guesses per window. Logins are rare; argon2 is serial anyway.
+    static LOGIN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _serial = LOGIN.lock().await;
     // Blocked even with the right password; blocked attempts are not counted (no lock-out extension).
     if st.db.failures_since(&ukey, WINDOW_MIN)? >= MAX_FAILS || st.db.failures_since(&ikey, WINDOW_MIN)? >= MAX_FAILS {
         return failed();
@@ -100,7 +104,7 @@ pub async fn login(State(st): State<AppState>, ClientIp(ip): ClientIp, F(f): F<L
         Some(u) => u.pw_hash.clone(),
         None => dummy_hash().await?,
     };
-    let ok = f.password.len() <= PW_MAX && verify_password(f.password, hash).await;
+    let ok = f.password.chars().count() <= PW_MAX && verify_password(f.password, hash).await;
     match user {
         Some(u) if ok => {
             st.db.clear_failures(&ukey)?;
