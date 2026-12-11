@@ -1,0 +1,13 @@
+date,flight,airline,from,to,aircraft,status,trip
+2023-03-10,JL5,Japan Airlines,JFK,HND,Boeing 777-300ER,flown,Tokyo 2023
+2023-03-24,JL6,Japan Airlines,HND,JFK,Boeing 777-300ER,flown,Tokyo 2023
+2023-06-02,B6 1,JetBlue,BOS,JFK,Airbus A320,flown,
+2023-06-09,AA 100,American Airlines,JFK,LHR,Boeing 777-200,flown,London 2023
+2023-06-16,AA 101,American Airlines,LHR,JFK,,flown,London 2023
+2024-01-05,CI 12,中华航空,NRT,SFO,Boeing 747-400,flown,
+2024-02-14,UA 1,United,SFO,NRT,Boeing 777-200,flown,
+2024-04-01,BA 112,British Airways,BOS,LHR,Airbus A350-1000,flown,
+2024-04-08,BA 213,British Airways,LHR,BOS,,flown,
+2027-05-01,JL 7,Japan Airlines,BOS,HND,Boeing 787-9,upcoming,Tokyo 2027
+2027-05-15,JL 8,Japan Airlines,HND,BOS,Boeing 787-9,upcoming,Tokyo 2027
+2023-03-10,AA 1,American Airlines,JFK,BOS,Airbus A321,flown,

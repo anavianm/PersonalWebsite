@@ -1,2 +1,1 @@
-mod airports;
 fn main() {}

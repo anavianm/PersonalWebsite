@@ -1,5 +1,4 @@
 //! Airport table from OurAirports (data/airports.tsv, no header).
-#![allow(dead_code)]
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
