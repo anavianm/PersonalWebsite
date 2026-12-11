@@ -40,4 +40,17 @@ with tempfile.TemporaryDirectory() as td:
     assert not (tree.parent.parent / "flights").exists() and not (tree / "flights").exists()
     assert not (tree.parent / "flights").exists(), "--public wrote flights/"
     assert "window.LIVERIES=" in html and "ANA" in html  # public liveries still there
+
+# parity guard: the Rust build_data port must match build.py's build_data() on the committed fixture.
+# Regenerate expected.json from Python and diff against the committed copy.
+TT = SRC.parent.parent / "tomotravel"
+if TT.is_dir():
+    exp = TT / "tests" / "fixtures" / "expected.json"
+    before = exp.read_text()
+    try:
+        r = subprocess.run([sys.executable, str(TT / "tools" / "expected_from_python.py")], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        assert exp.read_text() == before, "tomotravel parity: build_data() output changed; regenerated tests/fixtures/expected.json differs (update the Rust port, then commit the new fixture)"
+    finally:
+        exp.write_text(before)
 print("test_public_shell: OK")

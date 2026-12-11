@@ -83,3 +83,24 @@ fn delete_requires_yes() {
     assert_eq!(stdout_of(cmd(&db).arg("list")), "");
     cmd(&db).args(["delete", "alice", "--yes"]).assert().code(1).stderr(predicate::str::contains("no such user: alice"));
 }
+
+#[test]
+fn backup_writes_a_consistent_copy() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    seed(&db, "alice");
+    let dest = dir.path().join("bk").join("copy.db");
+    std::fs::create_dir(dest.parent().unwrap()).unwrap();
+    cmd(&db).args(["backup", dest.to_str().unwrap()]).assert().success();
+    assert!(!dest.with_extension("db.tmp").exists());
+    let copy = Db::open(dest.to_str().unwrap()).unwrap();
+    assert!(copy.user_by_name("alice").unwrap().is_some());
+}
+
+#[test]
+fn backup_to_missing_dir_fails() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    seed(&db, "alice");
+    cmd(&db).args(["backup", dir.path().join("nope/x.db").to_str().unwrap()]).assert().failure();
+}

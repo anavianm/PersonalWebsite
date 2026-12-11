@@ -30,6 +30,8 @@ pub enum Cmd {
         #[arg(long)]
         yes: bool,
     },
+    /// Write a consistent online copy of the database to DEST (SQLite backup API; safe while serving)
+    Backup { dest: std::path::PathBuf },
     /// Run the web app (blocks)
     Serve {
         #[arg(long, default_value = "127.0.0.1:8730")]
@@ -50,6 +52,9 @@ pub fn run(cli: Cli) -> Result<String, String> {
     }
     if let Cmd::Serve { .. } = cli.cmd {
         return Err("serve is run by main, not run()".into());
+    }
+    if let Cmd::Backup { dest } = &cli.cmd {
+        return backup(&cli.db, dest).map(|_| String::new());
     }
     let db = Db::open(&cli.db).map_err(|e| format!("cannot open db {}: {e}", cli.db))?;
     let e = |e: rusqlite::Error| e.to_string();
@@ -79,10 +84,32 @@ pub fn run(cli: Cli) -> Result<String, String> {
         Cmd::Delete { username, .. } => {
             if db.delete_user(&username).map_err(e)? { Ok(String::new()) } else { Err(no_user(&username)) }
         }
-        Cmd::Serve { .. } => unreachable!("handled above"),
+        Cmd::Backup { .. } | Cmd::Serve { .. } => unreachable!("handled above"),
     }
 }
 
 fn toggle(db: &Db, name: &str, disabled: bool) -> Result<String, String> {
     if db.set_disabled(name, disabled).map_err(|e| e.to_string())? { Ok(String::new()) } else { Err(no_user(name)) }
+}
+
+/// Online backup to `dest` via a temp file in the same directory, renamed into place when complete.
+fn backup(src: &str, dest: &std::path::Path) -> Result<(), String> {
+    use rusqlite::{backup::Backup, Connection, OpenFlags};
+    let mut tmp = dest.as_os_str().to_owned();
+    tmp.push(".tmp");
+    let tmp = std::path::PathBuf::from(tmp);
+    let res = (|| -> Result<(), String> {
+        let from = Connection::open_with_flags(src, OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(|e| format!("cannot open db {src}: {e}"))?;
+        from.busy_timeout(std::time::Duration::from_secs(5)).map_err(|e| e.to_string())?;
+        let mut to = Connection::open(&tmp).map_err(|e| format!("cannot create {}: {e}", tmp.display()))?;
+        let b = Backup::new(&from, &mut to).map_err(|e| e.to_string())?;
+        b.run_to_completion(256, std::time::Duration::from_millis(5), None).map_err(|e| e.to_string())?;
+        drop(b);
+        to.close().map_err(|(_, e)| e.to_string())?;
+        std::fs::rename(&tmp, dest).map_err(|e| format!("cannot write {}: {e}", dest.display()))
+    })();
+    if res.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    res
 }
