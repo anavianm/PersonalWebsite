@@ -41,7 +41,7 @@ with only their data.
 ## Constraints
 
 - Lightsail `web-2404`: nano_3_0, 512 MB RAM (~150 MB free), Ubuntu 24.04, Apache 2.4.58 already serving
-  `travel` and `maxa.space`. Max approved upgrading to the $7 plan (1 GB); do it before launch.
+  `travel` and `maxa.space`. Max decided (2026-12-10) to **stay on nano**: no plan change (an upgrade is snapshot + new instance, not in-place).
 - Home box (Atom, 3 GB) must not compile; heavy builds go to the PC's WSL (`pcsh`).
 - Repo anavianm/PersonalWebsite is **public**: app code may be committed, data never.
 - Deploy path today goes home box -> PC -> Lightsail (only the PC has the Lightsail key).
@@ -115,9 +115,8 @@ Language: Max chose **Rust** over Python (low RAM, one static binary). Cost: por
   "regenerate" kills the old one, "turn off" removes it. Read-only: no header bar, no edit routes.
 
 ### Ops
-- Nightly SQLite backup (`.backup` to `/var/backups/tomotravel/`, keep 14). Copy off-box weekly is left to the
-  builder to propose.
-- Upgrade Lightsail to the $7 plan (1 GB) before launch (Max approved).
+- Nightly SQLite backup (`.backup` to `/var/backups/tomotravel/`, keep 14). Weekly off-box copy to the PC (never a third
+  party) — Claude's call.
 
 ## Scope at launch (Max)
 - **Flights only.** Trains/buses (stations) come later. The page already hides the Flights/Trains/Both toggle when
@@ -131,6 +130,11 @@ Language: Max chose **Rust** over Python (low RAM, one static binary). Cost: por
 
 - A new account with 0 legs: the server shows **My data** with an "add your first flight" prompt instead of the
   globe; builder checks how `app.js` handles an empty `legs` array and guards it if needed.
+
+- Entry form leaves out `est` and `livery` (Max-only fields); city names come from OurAirports, not Max's custom names.
+- Admin CLI is non-interactive: prints only the link on stdout, `delete` needs `--yes`, so a Claude session can run it via
+  `ssh pc 'ssh lightsail ...'`. Invite/reset links are secrets: never write them to files or logs.
+- Parity test feeds the same OurAirports coordinates to both `build.py`'s math and the Rust builder.
 
 ## Left to the builder
 - Crate versions, module layout, SQL schema details.
