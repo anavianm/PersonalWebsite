@@ -19,7 +19,13 @@ rusqlite = { version = "0.32", features = ["bundled"] }
 sha2 = "0.10"
 rand = "0.8"
 base64 = "0.22"
-time = "0.3"
+time = { version = "0.3", features = ["formatting"] }
+clap = { version = "4", features = ["derive"] }
+
+[dev-dependencies]
+assert_cmd = "2"
+tempfile = "3"
+predicates = "3"
 
 [profile.release]
 opt-level = "s"

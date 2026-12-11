@@ -1,0 +1,85 @@
+use assert_cmd::Command;
+use predicates::prelude::*;
+use tomotravel::db::Db;
+
+fn cmd(db: &std::path::Path) -> Command {
+    let mut c = Command::cargo_bin("tomotravel").unwrap();
+    c.arg("--db").arg(db);
+    c
+}
+
+fn seed(db: &std::path::Path, name: &str) {
+    let d = Db::open(db.to_str().unwrap()).unwrap();
+    let t = d.create_invite("x", tomotravel::db::InviteKind::Invite).unwrap();
+    d.redeem_invite(&t, name, "hash").unwrap();
+}
+
+fn stdout_of(c: &mut Command) -> String {
+    String::from_utf8(c.assert().success().get_output().stdout.clone()).unwrap()
+}
+
+#[test]
+fn invite_prints_single_link_line() {
+    let dir = tempfile::tempdir().unwrap();
+    let out = stdout_of(cmd(&dir.path().join("t.db")).args(["invite", "bob"]));
+    let re = regex_lite(&out, "https://tomotravel.maxwellanavian.com/invite/");
+    assert!(re, "{out:?}");
+    assert!(out.ends_with('\n') && out.matches('\n').count() == 1);
+    let tok = out.trim_end().rsplit('/').next().unwrap();
+    assert_eq!(tok.len(), 43);
+    assert!(tok.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'));
+}
+
+fn regex_lite(out: &str, prefix: &str) -> bool {
+    out.starts_with(prefix)
+}
+
+#[test]
+fn base_url_trailing_slash_stripped_and_global_after_subcommand() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    let out = stdout_of(Command::cargo_bin("tomotravel").unwrap().args(["invite", "bob", "--base-url", "http://x.test/", "--db"]).arg(&db));
+    assert!(out.starts_with("http://x.test/invite/"), "{out:?}");
+}
+
+#[test]
+fn reset_known_and_unknown() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    seed(&db, "alice");
+    let out = stdout_of(cmd(&db).args(["reset", "alice"]));
+    assert!(out.starts_with("https://tomotravel.maxwellanavian.com/invite/") && out.matches('\n').count() == 1);
+    cmd(&db).args(["reset", "nobody"]).assert().code(1).stdout("").stderr("no such user: nobody\n");
+}
+
+#[test]
+fn list_disable_enable() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    seed(&db, "alice");
+    let out = stdout_of(cmd(&db).arg("list"));
+    let f: Vec<&str> = out.trim_end().split('\t').collect();
+    assert_eq!(f.len(), 4, "{out:?}");
+    assert_eq!((f[0], f[1], f[3]), ("alice", "0", "active"));
+    assert_eq!(f[2].len(), 10);
+    assert_eq!(f[2].as_bytes()[4], b'-');
+    cmd(&db).args(["disable", "alice"]).assert().success();
+    assert!(stdout_of(cmd(&db).arg("list")).ends_with("\tdisabled\n"));
+    cmd(&db).args(["enable", "alice"]).assert().success();
+    assert!(stdout_of(cmd(&db).arg("list")).ends_with("\tactive\n"));
+    for c in ["disable", "enable"] {
+        cmd(&db).args([c, "nobody"]).assert().code(1).stderr("no such user: nobody\n");
+    }
+}
+
+#[test]
+fn delete_requires_yes() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    seed(&db, "alice");
+    cmd(&db).args(["delete", "alice"]).assert().failure().stdout("");
+    assert!(stdout_of(cmd(&db).arg("list")).starts_with("alice\t"));
+    cmd(&db).args(["delete", "alice", "--yes"]).assert().success();
+    assert_eq!(stdout_of(cmd(&db).arg("list")), "");
+    cmd(&db).args(["delete", "alice", "--yes"]).assert().code(1).stderr(predicate::str::contains("no such user: alice"));
+}
