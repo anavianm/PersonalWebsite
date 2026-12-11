@@ -17,7 +17,7 @@
   var PX = 4;              // pixels per metre (0.25 m/px, same ground scale as the plane sprites)
   var OL = '#1c1e2c';      // outline, same as the planes
   var WIRE = '#3a3f4a';    // contact wire, same dark grey as the pantographs
-  var cache = {}, pix = {};
+  var cache = Object.create(null), pix = Object.create(null);
 
   function m(v) { return Math.round(v * PX); }
   function lerp(pts, d) { // pts [[d, v], ...] sorted by d; piecewise linear
@@ -166,7 +166,7 @@
   }
 
   /* ---------- vehicles ---------- */
-  var V = {};
+  var V = Object.create(null); // looked up with vehicle names from data.json: no prototype ("constructor" is not a vehicle)
 
   /* Shinkansen: 27 m lead car with the long nose + a full 25 m intermediate car. The second car carries a
      pantograph so the sprite reads as electric (on the real sets the pantographs sit on cars further back). */
