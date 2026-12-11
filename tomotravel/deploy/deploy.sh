@@ -5,8 +5,9 @@
 #     --shell-only  : rebuild + ship shell.html only (the app reads it per request: no restart)
 #     --dry-run     : print the commands instead of running them
 #   --src       : checkout whose tomotravel/ is built into the binary (default: main checkout)
-#   --shell-src : checkout whose dev/flights builds the shell (default: main checkout, the production page source;
-#                 keep it there even when --src points at a branch worktree pre-merge)
+#   --shell-src : checkout whose dev/flights builds the shell (default: main checkout, the production page source).
+#                 Until the tomotravel branch is merged the main checkout has no `build.py --public`: pass
+#                 --shell-src /home/dev/work/PersonalWebsite-tomotravel (deploy.sh aborts otherwise).
 set -euo pipefail
 
 SRC=/home/dev/work/PersonalWebsite
@@ -43,8 +44,26 @@ ship() { # ship <staged-file-name> ...: PC staging dir -> Lightsail /tmp/tomotra
 }
 
 # ---- shell ----
+# A build.py without --public treats the flag as unknown and does a NORMAL build, overwriting the checkout's
+# flights/index.html and data.json. Never run it unless the --public handling is there (checked even in dry-run).
+if ! grep -qF 'sys.argv[1:2] == ["--public"]' "$SHELL_SRC/dev/flights/build.py"; then
+  echo "ABORT: $SHELL_SRC/dev/flights/build.py has no --public build (branch not merged there?)." >&2
+  echo "       Use --shell-src /home/dev/work/PersonalWebsite-tomotravel until the tomotravel branch is merged." >&2
+  exit 1
+fi
 echo "== build shell"
 run bash -c "cd '$SHELL_SRC' && python3 dev/flights/build.py --public '$TMP/shell.html'"
+# gate: only a real public shell is shipped
+if [ $DRY = 1 ]; then
+  echo "+ (gate: shell.html exists, has window.SPRITE_CACHE={}; and exactly one <!--TT_HEADER-->)"
+  echo "+ python3 $SHELL_SRC/dev/flights/tests/test_public_shell.py"
+else
+  [ -s "$TMP/shell.html" ] || { echo "ABORT: shell.html was not built" >&2; exit 1; }
+  grep -qF 'window.SPRITE_CACHE={};' "$TMP/shell.html" || { echo "ABORT: shell.html has baked sprites (not a --public build)" >&2; exit 1; }
+  n=$(grep -oF '<!--TT_HEADER-->' "$TMP/shell.html" | wc -l)
+  [ "$n" = 1 ] || { echo "ABORT: shell.html has $n <!--TT_HEADER--> markers, want 1" >&2; exit 1; }
+  python3 "$SHELL_SRC/dev/flights/tests/test_public_shell.py" || { echo "ABORT: test_public_shell.py failed" >&2; exit 1; }
+fi
 run scp -q "$TMP/shell.html" "pc:$WINF/shell.html"
 ship shell.html
 ls_run 'sudo install -m 644 /tmp/tomotravel/shell.html /opt/tomotravel/shell.html'
@@ -52,7 +71,7 @@ ls_run 'sudo install -m 644 /tmp/tomotravel/shell.html /opt/tomotravel/shell.htm
 if [ $SHELL_ONLY = 0 ]; then
   # ---- binary (built on the PC, never here) ----
   echo "== build binary on PC"
-  run tar -C "$SRC" --exclude=tomotravel/target --exclude='*.db' -czf "$TMP/tt.tgz" tomotravel
+  run tar -C "$SRC" --exclude=tomotravel/target --exclude='*.db' --exclude='*.db-wal' --exclude='*.db-shm' -czf "$TMP/tt.tgz" tomotravel
   run scp -q "$TMP/tt.tgz" "pc:$WINF/tt.tgz"
   run pcsh "rm -rf /root/tt-deploy && mkdir -p /root/tt-deploy && tar -xzmf $WSLD/tt.tgz -C /root/tt-deploy"
   run pcsh '. ~/.cargo/env && cd /root/tt-deploy/tomotravel && cargo build --release --locked --target x86_64-unknown-linux-musl'
@@ -70,7 +89,7 @@ if [ $DRY = 1 ]; then
   echo "== smoke checks (not run in dry-run)"
   for p in / /data.json /s/notatoken/; do echo "+ curl -s -o /dev/null -w %{http_code} $U$p"; done
   echo "+ curl -sI $U/ | grep -i '^x-robots-tag: noindex'"
-  echo "+ curl -s -o /dev/null -w %{http_code} https://travel.maxwellanavian.com/   (expect 401)"
+  echo "+ curl -s -o /dev/null -w %{http_code} https://travel.maxwellanavian.com/   (expect 401; WARNING only, never a rollback)"
   [ $SHELL_ONLY = 1 ] || echo "+ (on failure: restore tomotravel.prev and restart, exit 1)"
   [ $SHELL_ONLY = 1 ] || echo "+ ssh pc 'ssh lightsail \"systemctl is-active tomotravel; free -m\"'"
   exit 0
@@ -86,11 +105,14 @@ check "/" "$(code $U/)" 200
 check "/data.json" "$(code $U/data.json)" 404
 check "/s/notatoken/" "$(code $U/s/notatoken/)" 404
 if curl -sI --max-time 15 $U/ | tr -d '\r' | grep -qi '^x-robots-tag: noindex'; then echo "ok   x-robots-tag: noindex"; else echo "FAIL x-robots-tag missing"; fail=1; fi
-check "travel.maxwellanavian.com (no auth)" "$(code https://travel.maxwellanavian.com/)" 401
+# Max's own page is not ours to roll back for: a wrong answer there is a warning, never a failure
+tc=$(code https://travel.maxwellanavian.com/ || true)  # curl exits non-zero on no answer; set -e must not stop here
+if [ "$tc" = 401 ]; then echo "ok   travel.maxwellanavian.com (no auth): 401"
+else echo "WARNING travel.maxwellanavian.com (no auth): got $tc, want 401 (not tomotravel; no rollback)" >&2; fi
 if [ $SHELL_ONLY = 0 ]; then
   st=$(ssh pc 'ssh lightsail "systemctl is-active tomotravel"' || true)
   check "systemctl is-active tomotravel" "$st" active
-  ssh pc 'ssh lightsail "free -m"'
+  ssh pc 'ssh lightsail "free -m"' || true
 fi
 if [ $fail = 0 ]; then echo "tomotravel deployed OK"; exit 0; fi
 if [ $SHELL_ONLY = 1 ]; then

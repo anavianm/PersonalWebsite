@@ -2,7 +2,7 @@
 
 Nothing here has been run against the server yet. Run on the home box unless noted. `LS()` below means `ssh pc 'ssh lightsail "<cmd>"'` (the PC holds the Lightsail key; wake it first if `pcsh true` fails).
 
-Files: `tomotravel.service` (systemd), `tomotravel.conf` (Apache HTTP vhost), `backup.sh` + `tomotravel.cron` (nightly DB backup), `setup.sh` (one-time server setup, idempotent), `deploy.sh` (build + ship + smoke checks).
+Files: `tomotravel.service` (systemd), `tomotravel.conf` (Apache HTTP vhost), `backup.sh` + `tomotravel.cron` (nightly DB backup), `pull-backup.sh` (weekly copy to the PC, home-box cron), `setup.sh` (one-time server setup, idempotent), `deploy.sh` (build + ship + smoke checks).
 
 ## 0. Prerequisites on the PC (once)
 `pcsh '. ~/.cargo/env && rustup target add x86_64-unknown-linux-musl && dpkg -s musl-tools >/dev/null || apt-get install -y musl-tools'` (rusqlite builds bundled SQLite with a C compiler for the musl target).
@@ -34,7 +34,11 @@ The service cannot start until the binary exists:
 ```
 /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh
 ```
-Before this branch is merged into the main checkout, build the binary from the worktree but keep the shell from the main checkout (production page source): `deploy.sh --src /home/dev/work/PersonalWebsite-tomotravel` (`--shell-src` defaults to `/home/dev/work/PersonalWebsite`). Full mode keeps `tomotravel.prev` and rolls back to it, exiting non-zero, if the smoke checks fail.
+Before this branch is merged into the main checkout, build BOTH from the worktree (the main checkout's `build.py` has no `--public` yet; deploy.sh aborts rather than run a normal build there, which would overwrite Max's `flights/index.html` and `data.json`):
+```
+/home/dev/work/PersonalWebsite-tomotravel/tomotravel/deploy/deploy.sh --src /home/dev/work/PersonalWebsite-tomotravel --shell-src /home/dev/work/PersonalWebsite-tomotravel
+```
+Once merged, the defaults (main checkout for both) are right. Every shell is gated before shipping: it must contain `window.SPRITE_CACHE={};` and exactly one `<!--TT_HEADER-->`, and `dev/flights/tests/test_public_shell.py` must pass (plain python, a few seconds on the home box). Full mode keeps `tomotravel.prev` and rolls back to it, exiting non-zero, if the smoke checks fail.
 The full-mode smoke checks will FAIL on this first run (no TLS yet): expected. The service starts via the restart in deploy.sh; re-run `deploy.sh --shell-only` after step 5 to see all checks pass.
 If the service did not start: `ssh pc 'ssh lightsail "sudo systemctl start tomotravel; systemctl status tomotravel --no-pager"'`.
 Use `deploy.sh --dry-run` to preview every command.
@@ -52,7 +56,7 @@ ssh pc 'ssh lightsail "sudo grep -c Strict-Transport /etc/apache2/sites-availabl
 ## 6. Verify (also run by deploy.sh)
 - `curl -sI https://tomotravel.maxwellanavian.com/` -> 200, `x-robots-tag: noindex, nofollow`
 - `/data.json` -> 404; `/s/notatoken/` -> 404
-- `https://travel.maxwellanavian.com/` without auth -> still 401
+- `https://travel.maxwellanavian.com/` without auth -> still 401 (deploy.sh only WARNS here: it is Max's site, never a tomotravel rollback)
 - `systemctl is-active tomotravel` -> active
 - `free -m` again; compare with step 1.
 - Backup: `ssh pc 'ssh lightsail "sudo -u tomotravel /opt/tomotravel/backup.sh; ls -l /var/backups/tomotravel"'` (needs the service to have created the DB first: the app creates it on start).
@@ -64,9 +68,17 @@ ssh pc 'ssh lightsail "sudo grep -c Strict-Transport /etc/apache2/sites-availabl
 ## 8. Track Max's flights deploy (private edit, not in git)
 Append to the end of `~/work/flight-dashboard/deploy.sh` (after its checks; this edit is NOT done by the task):
 ```
-[ -x /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh ] && /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh --shell-only
+[ -x /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh ] && { /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh --shell-only || echo "WARNING: tomotravel shell deploy failed"; }
 ```
+The `|| echo` keeps a tomotravel shell build/scp failure (or the `--public` abort) from failing Max's flights deploy.
 `--shell-only` rebuilds `build.py --public`, ships `shell.html`, restarts nothing (the app reads the file per request). Verify: run Max's deploy once; `ls -l /opt/tomotravel/shell.html` mtime on the server updates; both sites pass their checks. In `--shell-only` mode a failing tomotravel check prints a WARNING but exits 0, so the flights deploy is not reported as failed.
+
+## 9. Weekly off-box backup to the PC (home-box crontab; not installed by the task)
+`pull-backup.sh` copies the newest `/var/backups/tomotravel/*.db` from Lightsail to the PC at `C:\Users\asimo\Backups\tomotravel\` (via the PC, which holds the Lightsail key) and keeps the newest 8 there. If the PC is off it exits 1 with a message; it never wakes it. Home-box crontab line (`crontab -e` as `dev`), Sundays 20:23:
+```
+23 20 * * 0 /home/dev/work/PersonalWebsite/tomotravel/deploy/pull-backup.sh >> /home/dev/tomotravel-pull-backup.log 2>&1
+```
+Check now and then that `pull-backup.log` ends with `ok:`; run it by hand any time the PC is on.
 
 ## Day-to-day
 - Shell only: `deploy.sh --shell-only`. Full: `deploy.sh`. Another checkout: `--src PATH`.
