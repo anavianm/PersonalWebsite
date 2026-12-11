@@ -119,7 +119,7 @@ Language: Max chose **Rust** over Python (low RAM, one static binary). Cost: por
   party) — Claude's call.
 
 ## Decisions after builder check (Max, 2026-12-10)
-- **No server-wide changes now.** Only the new vhost. Apache serves the page shell from disk (gzip); the app gets
+- **No server-wide changes now.** Only the new vhost. The app reads the page shell from disk per request (header injected, gzip via `tower-http` compression); it gets
   `MemoryMax=128M`, a 2 MB upload cap and a small concurrency limit. Tune Apache workers later only if monitoring
   shows trouble, and ask Max first.
 - **Friends get every improvement.** tomotravel tracks `dev/flights`: the shell is rebuilt from it on each deploy,

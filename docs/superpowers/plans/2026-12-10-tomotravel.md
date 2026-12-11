@@ -24,7 +24,7 @@
 - Miles: great-circle, R = 3958.8, rounded half-to-even like Python `round()` (see Task 2).
 - Status values: `flown`, `upcoming` only.
 - Flights only at launch; no stations.
-- Stay on Lightsail nano (512 MB). No server-wide changes besides the new vhost: no Apache MPM tuning, no swap changes. App: `MemoryMax=128M`, request body limit 2 MB, `tower::limit::ConcurrencyLimitLayer::new(8)`.
+- Stay on Lightsail nano (512 MB). No server-wide changes besides the new vhost: no Apache MPM tuning, no swap changes. App: `MemoryMax=128M`, request body limit 2 MB, `tower_http::compression::CompressionLayer` (gzip), `tower::limit::ConcurrencyLimitLayer::new(8)`.
 - Friends track Max's page: shell always rebuilt from current `dev/flights`.
 
 ## Review Focus
@@ -173,6 +173,6 @@ Header bar: replace `<!--TT_HEADER-->` (Task 7 adds it to the shell) with links 
 - [ ] **Step 4:** `deploy.sh`: build shell (`build.py --public`), push source to PC, `cargo build --release --target x86_64-unknown-linux-musl`, scp binary + shell to Lightsail, `systemctl restart tomotravel`, then smoke checks below. Exit non-zero on any failed check.
 - [ ] **Step 5: Verify:** `curl -sI https://tomotravel.maxwellanavian.com/` -> 200 with `x-robots-tag: noindex`; `/data.json` -> 404; `/s/notatoken/` -> 404; `travel.maxwellanavian.com` still 401/200 as before; `systemctl is-active tomotravel` = active; `free -m` noted.
 - [ ] **Step 6:** End-to-end on the PC with Playwright: `tomotravel invite test` -> open link -> create `e2e_test` -> import `tests/fixtures/legs.csv` -> `/` shows globe with 12 legs, no console errors -> create share link -> open in a fresh context: page loads, no header -> turn off -> 404. Then `tomotravel delete e2e_test --yes`.
-- [ ] **Step 7:** Tracking: add to the end of `~/work/flight-dashboard/deploy.sh` (private, not in git): `[ -x /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh ] && /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh --shell-only`. `--shell-only` rebuilds `build.py --public`, ships `shell.html`, restarts nothing (app reads the file per request; Apache serves it). Verify: run Max's deploy once; tomotravel shell mtime updates; both sites pass their checks.
+- [ ] **Step 7:** Tracking: add to the end of `~/work/flight-dashboard/deploy.sh` (private, not in git): `[ -x /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh ] && /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh --shell-only`. `--shell-only` rebuilds `build.py --public`, ships `shell.html`, restarts nothing (app reads the file per request). Verify: run Max's deploy once; tomotravel shell mtime updates; both sites pass their checks.
 - [ ] **Step 8:** Add a parity guard to `dev/flights/tests/test_public_shell.py`: run `tomotravel/tools/expected_from_python.py` and diff against `tomotravel/tests/fixtures/expected.json` so a `build_data()` format change fails Max's own test run.
 - [ ] **Step 9:** Commit `feat(tomotravel): deploy`. Ask Max before pushing.
