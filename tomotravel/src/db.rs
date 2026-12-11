@@ -35,6 +35,13 @@ pub enum RedeemError {
     Db(String),
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PreloadError {
+    /// No unused, unexpired Invite-kind invite with that label.
+    NoOpenInvite,
+    Ambiguous,
+}
+
 impl From<rusqlite::Error> for RedeemError {
     fn from(e: rusqlite::Error) -> Self {
         RedeemError::Db(e.to_string())
@@ -177,6 +184,15 @@ impl Db {
                 "BEGIN; ALTER TABLE data_cache ADD COLUMN version INTEGER NOT NULL DEFAULT 0; PRAGMA user_version=2; COMMIT;",
             )?;
         }
+        if v < 3 {
+            // Legs for an invite, stored as a JSON array of `Leg`; cascades away with the invite.
+            conn.execute_batch(
+                "BEGIN; CREATE TABLE invite_preload (
+                   invite_hash TEXT PRIMARY KEY REFERENCES invites(token_hash) ON DELETE CASCADE,
+                   legs_json TEXT NOT NULL
+                 ); PRAGMA user_version=3; COMMIT;",
+            )?;
+        }
         Ok(Db { conn: Arc::new(Mutex::new(conn)), clock: Arc::new(OffsetDateTime::now_utc) })
     }
 
@@ -243,6 +259,20 @@ impl Db {
                 }
             }
         };
+        if reset.is_none() {
+            let pre: Option<String> = tx
+                .query_row("SELECT legs_json FROM invite_preload WHERE invite_hash=?1", [token::hash(tok)], |r| r.get(0))
+                .optional()?;
+            if let Some(json) = pre {
+                let legs: Vec<Leg> = serde_json::from_str(&json)
+                    .map_err(|e| RedeemError::Db(format!("bad preload: {e}")))?;
+                for l in &legs {
+                    insert_leg(&tx, uid, l)?;
+                }
+                refresh_cache(&tx, uid)?;
+                tx.execute("DELETE FROM invite_preload WHERE invite_hash=?1", [token::hash(tok)])?;
+            }
+        }
         let n = tx.execute(
             "UPDATE invites SET used=1 WHERE token_hash=?1 AND used=0",
             [token::hash(tok)],
@@ -252,6 +282,26 @@ impl Db {
         }
         tx.commit()?;
         Ok(uid)
+    }
+
+    /// Attach `legs` to the single open Invite-kind invite labelled `label`, replacing any earlier preload.
+    pub fn preload_invite(&self, label: &str, legs: &[Leg]) -> Result<std::result::Result<usize, PreloadError>> {
+        let mut c = self.lock();
+        let tx = c.transaction()?;
+        let mut st = tx.prepare(
+            "SELECT token_hash FROM invites WHERE label=?1 AND reset_user_id IS NULL AND used=0 AND expires>?2 LIMIT 2",
+        )?;
+        let hashes: Vec<String> = st.query_map(params![label, self.now()], |r| r.get(0))?.collect::<Result<_>>()?;
+        drop(st);
+        let h = match hashes.as_slice() {
+            [] => return Ok(Err(PreloadError::NoOpenInvite)),
+            [h] => h,
+            _ => return Ok(Err(PreloadError::Ambiguous)),
+        };
+        let json = serde_json::to_string(legs).map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
+        tx.execute("INSERT OR REPLACE INTO invite_preload(invite_hash,legs_json) VALUES(?1,?2)", params![h, json])?;
+        tx.commit()?;
+        Ok(Ok(legs.len()))
     }
 
     /// Kind of a usable (unused, unexpired) invite; None otherwise. Read-only.
@@ -786,5 +836,140 @@ mod tests {
         assert_eq!(ls.len(), 1);
         assert_eq!(ls[0].flight, "NH111");
         assert_eq!(cache_row(&db, a).unwrap(), before);
+    }
+
+    fn preload_row_count(db: &Db) -> i64 {
+        count(db, "invite_preload")
+    }
+
+    #[test]
+    fn preload_imported_on_redeem() {
+        let (db, _) = mk();
+        let tok = db.create_invite("carol", InviteKind::Invite).unwrap();
+        let legs = vec![
+            leg("2026-01-01", "NH1", "HND", "LHR"),
+            leg("2026-02-01", "NH2", "HND", "SFO"),
+            leg("2026-03-01", "NH3", "HND", "JFK"),
+        ];
+        assert_eq!(db.preload_invite("carol", &legs).unwrap(), Ok(3));
+        assert_eq!(preload_row_count(&db), 1);
+        let uid = db.redeem_invite(&tok, "carol", "HASH").unwrap();
+        assert_eq!(db.legs(uid).unwrap().len(), 3);
+        assert!(cache_row(&db, uid).unwrap().contains("NH2"));
+        assert_eq!(preload_row_count(&db), 0);
+    }
+
+    #[test]
+    fn preload_replaces_previous() {
+        let (db, _) = mk();
+        let tok = db.create_invite("carol", InviteKind::Invite).unwrap();
+        db.preload_invite("carol", &[leg("2026-01-01", "OLD1", "HND", "LHR")]).unwrap().unwrap();
+        db.preload_invite("carol", &[leg("2026-02-01", "NEW1", "HND", "SFO"), leg("2026-02-02", "NEW2", "SFO", "HND")])
+            .unwrap()
+            .unwrap();
+        assert_eq!(preload_row_count(&db), 1);
+        let uid = db.redeem_invite(&tok, "carol", "HASH").unwrap();
+        let ls = db.legs(uid).unwrap();
+        assert_eq!(ls.len(), 2);
+        assert!(ls.iter().all(|l| l.flight.starts_with("NEW")));
+    }
+
+    #[test]
+    fn preload_no_open_invite() {
+        let (db, t) = mk();
+        let l = [leg("2026-01-01", "NH1", "HND", "LHR")];
+        assert_eq!(db.preload_invite("nobody", &l).unwrap(), Err(PreloadError::NoOpenInvite));
+        // used
+        let tok = db.create_invite("used", InviteKind::Invite).unwrap();
+        db.redeem_invite(&tok, "usedone", "HASH").unwrap();
+        assert_eq!(db.preload_invite("used", &l).unwrap(), Err(PreloadError::NoOpenInvite));
+        // reset
+        let a = user(&db, "alice");
+        db.create_invite("alice", InviteKind::Reset { user_id: a }).unwrap();
+        assert_eq!(db.preload_invite("alice", &l).unwrap(), Err(PreloadError::NoOpenInvite));
+        // expired
+        db.create_invite("old", InviteKind::Invite).unwrap();
+        t.fetch_add(15 * DAY, Ordering::SeqCst);
+        assert_eq!(db.preload_invite("old", &l).unwrap(), Err(PreloadError::NoOpenInvite));
+        assert_eq!(preload_row_count(&db), 0);
+    }
+
+    #[test]
+    fn preload_ambiguous_label() {
+        let (db, _) = mk();
+        db.create_invite("dup", InviteKind::Invite).unwrap();
+        db.create_invite("dup", InviteKind::Invite).unwrap();
+        let l = [leg("2026-01-01", "NH1", "HND", "LHR")];
+        assert_eq!(db.preload_invite("dup", &l).unwrap(), Err(PreloadError::Ambiguous));
+        assert_eq!(preload_row_count(&db), 0);
+    }
+
+    #[test]
+    fn preload_ignores_used_duplicate_label() {
+        let (db, _) = mk();
+        let t1 = db.create_invite("dup", InviteKind::Invite).unwrap();
+        db.redeem_invite(&t1, "firstone", "HASH").unwrap();
+        let t2 = db.create_invite("dup", InviteKind::Invite).unwrap();
+        assert_eq!(db.preload_invite("dup", &[leg("2026-01-01", "NH1", "HND", "LHR")]).unwrap(), Ok(1));
+        let uid = db.redeem_invite(&t2, "secondone", "HASH").unwrap();
+        assert_eq!(db.legs(uid).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn reset_redeem_ignores_preload() {
+        // reset invites cannot carry a preload; even a hand-planted row is not imported on reset
+        let (db, _) = mk();
+        let a = user(&db, "alice");
+        let tok = db.create_invite("alice", InviteKind::Reset { user_id: a }).unwrap();
+        assert_eq!(db.preload_invite("alice", &[leg("2026-01-01", "NH1", "HND", "LHR")]).unwrap(), Err(PreloadError::NoOpenInvite));
+        db.conn
+            .lock()
+            .unwrap()
+            .execute(
+                "INSERT INTO invite_preload(invite_hash,legs_json) SELECT token_hash,'[]' FROM invites WHERE reset_user_id IS NOT NULL",
+                [],
+            )
+            .unwrap();
+        db.redeem_invite(&tok, "", "NEWHASH").unwrap();
+        assert_eq!(db.legs(a).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn failed_preload_redeem_rolls_back() {
+        let (db, _) = mk();
+        let tok = db.create_invite("carol", InviteKind::Invite).unwrap();
+        db.preload_invite("carol", &[leg("2026-01-01", "BAD", "HND", "LHR")]).unwrap().unwrap();
+        db.conn
+            .lock()
+            .unwrap()
+            .execute_batch("CREATE TRIGGER boom BEFORE INSERT ON legs WHEN NEW.flight='BAD' BEGIN SELECT RAISE(ABORT,'boom'); END;")
+            .unwrap();
+        assert!(matches!(db.redeem_invite(&tok, "carol", "HASH"), Err(RedeemError::Db(_))));
+        assert_eq!(db.user_by_name("carol").unwrap(), None);
+        assert_eq!(db.invite_kind(&tok).unwrap(), Some(InviteKind::Invite));
+        assert_eq!(preload_row_count(&db), 1);
+    }
+
+    #[test]
+    fn preload_migration_upgrades_v2_db_in_place() {
+        let dir = std::env::temp_dir().join(format!("tt-mig-{}-{}", std::process::id(), line!()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("t.db");
+        let p = path.to_str().unwrap();
+        {
+            let db = Db::open(p).unwrap();
+            let tok = db.create_invite("keep", InviteKind::Invite).unwrap();
+            db.redeem_invite(&tok, "keeper", "HASH").unwrap();
+            let c = db.conn.lock().unwrap();
+            c.execute_batch("DROP TABLE invite_preload; PRAGMA user_version=2;").unwrap();
+        }
+        let db = Db::open(p).unwrap();
+        assert!(db.user_by_name("keeper").unwrap().is_some());
+        db.create_invite("next", InviteKind::Invite).unwrap();
+        assert_eq!(db.preload_invite("next", &[leg("2026-01-01", "NH1", "HND", "LHR")]).unwrap(), Ok(1));
+        let v: i64 = db.conn.lock().unwrap().query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
+        assert_eq!(v, 3);
+        drop(db);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

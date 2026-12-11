@@ -104,3 +104,74 @@ fn backup_to_missing_dir_fails() {
     seed(&db, "alice");
     cmd(&db).args(["backup", dir.path().join("nope/x.db").to_str().unwrap()]).assert().failure();
 }
+
+const GOOD_CSV: &str = "date,flight,airline,from,to,aircraft,status,trip\n\
+2025-01-10,JL5,JAL,JFK,HND,B77W,flown,Tokyo\n\
+2025-01-20,JL6,JAL,HND,JFK,B77W,flown,Tokyo\n";
+
+fn write_csv(dir: &std::path::Path, text: &str) -> std::path::PathBuf {
+    let p = dir.join("f.csv");
+    std::fs::write(&p, text).unwrap();
+    p
+}
+
+#[test]
+fn preload_prints_count() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    let csv = write_csv(dir.path(), GOOD_CSV);
+    let d = Db::open(db.to_str().unwrap()).unwrap();
+    let tok = d.create_invite("carol", tomotravel::db::InviteKind::Invite).unwrap();
+    cmd(&db).args(["preload", "carol", csv.to_str().unwrap()]).assert().success().stdout("preloaded 2 flights on invite carol\n");
+    // preloading again replaces
+    cmd(&db).args(["preload", "carol", csv.to_str().unwrap()]).assert().success();
+    let uid = d.redeem_invite(&tok, "carol", "h").unwrap();
+    assert_eq!(d.legs(uid).unwrap().len(), 2);
+    cmd(&db).args(["preload", "nobody", csv.to_str().unwrap()]).assert().code(1).stdout("").stderr("no open invite with label: nobody\n");
+    d.create_invite("dup", tomotravel::db::InviteKind::Invite).unwrap();
+    d.create_invite("dup", tomotravel::db::InviteKind::Invite).unwrap();
+    cmd(&db).args(["preload", "dup", csv.to_str().unwrap()]).assert().code(1).stderr("several open invites with label: dup\n");
+}
+
+#[test]
+fn preload_bad_csv_exits_1_stores_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    let bad = write_csv(dir.path(), "date,flight,airline,from,to,aircraft,status,trip\n2025-01-10,JL5,JAL,JFK,HND,B77W,flown,\nnot-a-date,JL6,JAL,HND,JFK,B77W,flown,\n");
+    let d = Db::open(db.to_str().unwrap()).unwrap();
+    let tok = d.create_invite("carol", tomotravel::db::InviteKind::Invite).unwrap();
+    cmd(&db).args(["preload", "carol", bad.to_str().unwrap()]).assert().code(1).stdout("").stderr(predicate::str::starts_with("row 2: "));
+    let uid = d.redeem_invite(&tok, "carol", "h").unwrap();
+    assert_eq!(d.legs(uid).unwrap().len(), 0);
+}
+
+#[test]
+fn import_into_user() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    seed(&db, "alice");
+    let csv = write_csv(dir.path(), GOOD_CSV);
+    cmd(&db).args(["import", "alice", csv.to_str().unwrap()]).assert().success().stdout("imported 2, skipped 0\n");
+    assert!(stdout_of(cmd(&db).arg("list")).starts_with("alice\t2\t"));
+    cmd(&db).args(["import", "alice", csv.to_str().unwrap()]).assert().success().stdout("imported 0, skipped 2\n");
+    cmd(&db).args(["import", "alice", csv.to_str().unwrap(), "--replace"]).assert().success().stdout("imported 2, skipped 0\n");
+    assert!(stdout_of(cmd(&db).arg("list")).starts_with("alice\t2\t"));
+}
+
+#[test]
+fn import_unknown_user_exits_1() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    let csv = write_csv(dir.path(), GOOD_CSV);
+    cmd(&db).args(["import", "nobody", csv.to_str().unwrap()]).assert().code(1).stdout("").stderr("no such user: nobody\n");
+}
+
+#[test]
+fn import_bad_csv_exits_1_stores_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    seed(&db, "alice");
+    let bad = write_csv(dir.path(), "date,flight\n");
+    cmd(&db).args(["import", "alice", bad.to_str().unwrap()]).assert().code(1).stderr(predicate::str::starts_with("file: "));
+    assert!(stdout_of(cmd(&db).arg("list")).starts_with("alice\t0\t"));
+}

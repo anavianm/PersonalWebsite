@@ -630,3 +630,16 @@ async fn shell_without_marker_gets_header_after_body() {
     let r = send(&t, get(&format!("/s/{tok}/"), None)).await;
     assert!(r.body.contains("<p>NEW</p>") && !r.body.contains("Log out"));
 }
+
+#[tokio::test]
+async fn invite_with_preload_lands_with_flights() {
+    let t = setup();
+    let tok = t.db.create_invite("carol", InviteKind::Invite).unwrap();
+    assert_eq!(t.db.preload_invite("carol", &[leg("PreloadAir")]).unwrap(), Ok(1));
+    let r = send(&t, form(&format!("/invite/{tok}"), None, &format!("username=carol&password={PW}&password2={PW}"))).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER, "{}", r.body);
+    let cookie = r.session_cookie().unwrap().split(';').next().unwrap().to_string();
+    let r = send(&t, get("/data.json", Some(&cookie))).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert!(r.body.contains("JL5"), "{}", r.body);
+}

@@ -1,5 +1,6 @@
 //! Admin CLI. Link-printing commands emit exactly one line (the secret link) on stdout.
-use crate::db::{Db, InviteKind};
+use crate::db::{Db, ImportMode, InviteKind, PreloadError};
+use crate::model::Leg;
 use clap::{Parser, Subcommand};
 use time::{format_description::well_known::Iso8601, OffsetDateTime};
 
@@ -18,6 +19,15 @@ pub struct Cli {
 pub enum Cmd {
     /// Create an invite link for a new friend
     Invite { label: String },
+    /// Attach a CSV of flights to an unused invite (by label); they land when the friend signs up. Replaces any earlier preload.
+    Preload { label: String, file: std::path::PathBuf },
+    /// Import a CSV of flights into an existing user (skips duplicates unless --replace)
+    Import {
+        username: String,
+        file: std::path::PathBuf,
+        #[arg(long)]
+        replace: bool,
+    },
     /// Create a password-reset link
     Reset { username: String },
     /// List users
@@ -64,6 +74,21 @@ pub fn run(cli: Cli) -> Result<String, String> {
             let t = db.create_invite(&label, InviteKind::Invite).map_err(e)?;
             Ok(format!("{base}/invite/{t}\n"))
         }
+        Cmd::Preload { label, file } => {
+            let legs = read_csv(&file)?;
+            match db.preload_invite(&label, &legs).map_err(e)? {
+                Ok(n) => Ok(format!("preloaded {n} flights on invite {label}\n")),
+                Err(PreloadError::NoOpenInvite) => Err(format!("no open invite with label: {label}")),
+                Err(PreloadError::Ambiguous) => Err(format!("several open invites with label: {label}")),
+            }
+        }
+        Cmd::Import { username, file, replace } => {
+            let u = db.user_by_name(&username).map_err(e)?.ok_or_else(|| no_user(&username))?;
+            let legs = read_csv(&file)?;
+            let mode = if replace { ImportMode::Replace } else { ImportMode::Add };
+            let (added, skipped) = db.import(u.id, &legs, mode).map_err(e)?;
+            Ok(format!("imported {added}, skipped {skipped}\n"))
+        }
         Cmd::Reset { username } => {
             let u = db.user_by_name(&username).map_err(e)?.ok_or_else(|| no_user(&username))?;
             let t = db.create_invite(&username, InviteKind::Reset { user_id: u.id }).map_err(e)?;
@@ -86,6 +111,17 @@ pub fn run(cli: Cli) -> Result<String, String> {
         }
         Cmd::Backup { .. } | Cmd::Serve { .. } => unreachable!("handled above"),
     }
+}
+
+/// Reads and validates a flights CSV; on errors returns one `row N: msg` line each (`file: msg` for file-level).
+fn read_csv(path: &std::path::Path) -> Result<Vec<Leg>, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+    crate::csvio::parse_csv(&text).map_err(|errs| {
+        errs.iter()
+            .map(|r| if r.row == 0 { format!("file: {}", r.msg) } else { format!("row {}: {}", r.row, r.msg) })
+            .collect::<Vec<_>>()
+            .join("\n")
+    })
 }
 
 fn toggle(db: &Db, name: &str, disabled: bool) -> Result<String, String> {
