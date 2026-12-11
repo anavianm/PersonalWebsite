@@ -663,3 +663,26 @@ body.pixel .ch-t b, body.pixel .ch-t small, body.pixel .chooser .ch-h { font-siz
 .vspec .note.src a { color: inherit; }
 .vspec-k { color: var(--text); }
 @media (max-width: 899px) { .tiles.tiles3 { grid-template-columns: 1fr 1fr; } .tiles.tiles3 .tile:last-child { grid-column: span 2; } }
+
+/* tomotravel (friends' site) adds a fixed account bar (#tt-header) at the bottom right: keep the map controls and the
+   panel clear of it */
+body:has(#tt-header) .map-ctrl { bottom: 64px; }
+body:has(#tt-header) .panel { bottom: 62px; }
+@media (max-width: 899px) {
+  #tt-header { bottom: calc(60px + env(safe-area-inset-bottom)) !important; right: 10px !important; }
+  body:has(#tt-header) .map-ctrl, body:has(#tt-header) .hud { bottom: calc(110px + env(safe-area-inset-bottom)); }
+  body:has(#tt-header) .panel { bottom: 0; }
+  body.panel-open #tt-header { display: none !important; }
+  body:has(#tt-header) .page { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
+}
+
+/* the 8-bit toggle: always drawn as a chunky arcade button so it stands out from the plain map controls */
+.map-ctrl #z-pixel, body.pixel .map-ctrl #z-pixel {
+  font: 7px/1 "Press Start 2P", ui-monospace, monospace; letter-spacing: 0; color: #fff; text-shadow: 1px 1px 0 #3a0a52;
+  background: linear-gradient(180deg, #ff4fa3 0 33%, #a35cff 33% 66%, #2fb7ff 66%); border: 2px solid #1b1030; border-radius: 0;
+  box-shadow: 3px 3px 0 #1b1030; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; white-space: nowrap; }
+.map-ctrl #z-pixel:hover { filter: brightness(1.12) saturate(1.1); }
+.map-ctrl #z-pixel:active, .map-ctrl #z-pixel[aria-pressed="true"], body.pixel .map-ctrl #z-pixel[aria-pressed="true"] {
+  transform: translate(3px, 3px); box-shadow: inset 2px 2px 0 rgba(0,0,0,.35); }
+.map-ctrl #z-pixel[aria-pressed="true"] { background: linear-gradient(180deg, #2fb7ff 0 33%, #a35cff 33% 66%, #ff4fa3 66%); }
+body.pixel .map-ctrl #z-pixel { font-size: 8px; }
