@@ -57,7 +57,11 @@ def build_data():
     airports = {c: {"lat": AIRPORTS[c][0], "lon": AIRPORTS[c][1], "city": AIRPORTS[c][2], "country": COUNTRY.get(c, "US")}
                 for c in sorted(used)}
     rides, stations, paths = build_ground()
-    return {"legs": legs, "trips": trips, "airports": airports, "rides": rides, "stations": stations, "paths": paths}
+    out = {"legs": legs, "trips": trips, "airports": airports, "rides": rides, "stations": stations, "paths": paths}
+    # finer coast and border lines round the rides (tools/fetch_detail.py; git-ignored: the boxes show where they are)
+    if rides and (HERE / "detail.json").exists():
+        out["detail"] = json.loads((HERE / "detail.json").read_text())["regions"]
+    return out
 
 
 def build_ground():
@@ -161,6 +165,10 @@ def build_page(baked=True, private_liveries=True):
         "/*__SPRITES__*/": "window.SPRITE_CACHE=" + json.dumps(sprite_cache() if baked else {}, separators=(",", ":")) + ";",
         # trains/buses sprites (window.TrainSprite); optional, and not part of the baked plane cache or its hash
         "/*__TRAINSPRITE__*/": (HERE / "trains" / "trainsprite.js").read_text() if (HERE / "trains" / "trainsprite.js").exists() else "",
+        # public specs per train / bus type (trains/vehicles.json), shown in the ride panel and Stats
+        "/*__VEHICLES__*/": ("window.VEHICLES=" + json.dumps(json.loads((HERE / "trains" / "vehicles.json").read_text()), ensure_ascii=False,
+                                                       separators=(",", ":")).replace("</", "<\\/") + ";"
+                             if (HERE / "trains" / "vehicles.json").exists() else ""),
         "/*__APP__*/": (HERE / "app.js").read_text(),
     }
     html = (HERE / "template.html").read_text()

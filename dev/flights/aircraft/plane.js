@@ -1020,7 +1020,8 @@
     }
     var hg = meta.hinge || [1e4, 1e4], fin = rec.fin || {};
     // fin bands: colours across the fin, measured as a fraction of the chord from the leading edge
-    // (0 = leading edge, 1 = trailing edge); slant tilts them (added per unit of fin height)
+    // (0 = leading edge, 1 = trailing edge); slant tilts them (added per unit of fin height), bend curves them
+    // (added times (height - 0.5) squared), as JAL's arc of the sun
     var fb = (fin.bands || []).slice(0, 8), fbc = [], fbr = [];
     for (i = 0; i < 8; i++) { var B = fb[i] || { color: '#000', from: 9, to: 9 }; fbc.push(C(B.color)); fbr.push(new THREE.Vector2(+B.from || 0, B.to == null ? 1 : +B.to)); }
     // fin dot pattern (JetBlue-style): spacing and dot size in metres, up to 4 colours picked per cell
@@ -1038,7 +1039,7 @@
       uFin: { value: C(fin.color, '#3a6ea5') }, uFin2: { value: C(fin.color2 || fin.color, '#3a6ea5') }, uFinBand: { value: num(fin.band, 0) },
       uFinBandC: { value: C(fin.band_color, '#ffffff') },
       uNac: { value: C(rec.nacelle, '#eef1f4') }, uH0: { value: hg[0] }, uH1: { value: hg[1] },
-      uFb: { value: fbc }, uFr: { value: fbr }, uFn: { value: fb.length }, uFs: { value: +fin.slant || 0 },
+      uFb: { value: fbc }, uFr: { value: fbr }, uFn: { value: fb.length }, uFs: { value: +fin.slant || 0 }, uFq: { value: +fin.bend || 0 },
       uFL: { value: new THREE.Vector4((meta.finLE || [0, 0])[0], (meta.finLE || [0, 0])[1], (meta.finC || [1, 1])[0], (meta.finC || [1, 1])[1]) }
     };
   }
@@ -1068,7 +1069,7 @@
         '  float ff = (vLp.y - uF0) / (uF1 - uF0);',
         '  diffuseColor.rgb = mix(uFin, uFin2, smoothstep(0.0, 1.0, ff));',
         '  if (uFinBand > 0.0 && ff > 1.0 - uFinBand) diffuseColor.rgb = uFinBandC;',
-        '  float fc = (mix(uFL.x, uFL.y, ff) - vLp.x) / mix(uFL.z, uFL.w, ff) + uFs * (ff - 0.5);',
+        '  float fc = (mix(uFL.x, uFL.y, ff) - vLp.x) / mix(uFL.z, uFL.w, ff) + uFs * (ff - 0.5) + uFq * (ff - 0.5) * (ff - 0.5);',
         '  for (int i = 0; i < 8; i++) { if (i < uFn && fc >= uFr[i].x && fc < uFr[i].y) diffuseColor.rgb = uFb[i]; }',
         // dot field on a staggered grid; size and colour vary per cell from a hash, kept inside the fin outline
         '  if (uDp.x > 0.0 && ff > 0.03 && fc > 0.02 && fc < 0.98) {',
@@ -1085,7 +1086,7 @@
       ].join('\n');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\n' +
         'uniform float uL, uRy, uF0, uF1, uH0, uH1, uPin, uFinBand;\nuniform int uEn, uSn;\nuniform vec2 uE[6];\n' +
-        'uniform vec3 uSc[4], uFb[8], uDc[4], uDp;\nuniform vec2 uSo[4], uSr[4], uFr[8];\nuniform int uFn;\nuniform float uFs;\nuniform vec4 uFL, uSk[4];\n\nuniform vec3 uBase, uBelly, uBelly2, uSw1, uSw2, uSwP, uFin, uFin2, uFinBandC, uNac;')
+        'uniform vec3 uSc[4], uFb[8], uDc[4], uDp;\nuniform vec2 uSo[4], uSr[4], uFr[8];\nuniform int uFn;\nuniform float uFs, uFq;\nuniform vec4 uFL, uSk[4];\n\nuniform vec3 uBase, uBelly, uBelly2, uSw1, uSw2, uSwP, uFin, uFin2, uFinBandC, uNac;')
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + (kind === 'body' ? body : color));
     };
     mat.customProgramCacheKey = function () { return 'livery-' + kind; };

@@ -199,7 +199,9 @@ with sync_playwright() as p:
             break
     check("globe hover: ride tip", xy is not None, f"{len(cands)} on screen")
     if xy:
-        pg.mouse.click(xy[0], xy[1])
+        pg.mouse.click(xy[0], xy[1]); pg.wait_for_timeout(300)
+        if pg.is_visible("#chooser"):  # a flight arc passes there too: pick the ride from the overlap chooser
+            pg.locator("#chooser .ch-row[data-mode=train], #chooser .ch-row[data-mode=bus]").first.click()
         pg.wait_for_function("!document.querySelector('#panel').hidden", timeout=5000)
         check("globe click: ride panel", pg.locator(".p-train").count() == 1 and any(s["name"] in pg.locator("#p-body").inner_text() for s in STATIONS.values()))
         pg.click("#p-close")
@@ -582,6 +584,244 @@ with sync_playwright() as p:
                 shot(pg, f"est/{tag.replace(' ', '-')}-hangar.png")
             check(f"{tag}: no page errors", not errs, errs[:3])
             pg.close()
+
+    # ================= batch 3 =================
+    B3 = "batch3/"
+    # ---- 1. full-width Hangar, Rail yard, Bus depot; planes to scale at one shared whole-number scale ----
+    def hangar_checks(pg, tag):
+        pg.evaluate("location.hash='hangar'"); pg.wait_for_selector("#view-hangar .bay")
+        sprites_loaded(pg, "#view-hangar img.sprite"); pg.wait_for_timeout(500)
+        r = pg.evaluate("""(() => { const ims = [...document.querySelectorAll('#view-hangar .bay img.sprite')].filter(i => i.naturalWidth);
+          const ks = [...new Set(ims.map(i => i.style.getPropertyValue('--sprite-scale')))];
+          const k = parseFloat(ks[0]), wide = ims.reduce((a, b) => b.naturalWidth > a.naturalWidth ? b : a);
+          const bay = wide.closest('.bay').getBoundingClientRect(), w = wide.getBoundingClientRect().width;
+          const ratio = ims.every(i => Math.abs(i.getBoundingClientRect().width - i.naturalWidth * k) <= 1.5);
+          return { ks, k, fits: w <= bay.width - 5, fill: w / bay.width, ratio, wrapW: document.querySelector('#view-hangar .wrap').getBoundingClientRect().width, cols: getComputedStyle(document.querySelector('.hgr-floor')).gridTemplateColumns.split(' ').length }; })()""")
+        return r
+    for q, dark, tag in (("", False, "normal"), ("?pixel=1", False, "8-bit"), ("", True, "dark")):
+        pg, errs = new_page(b, q, mode="both", dark=dark)
+        r = hangar_checks(pg, tag)
+        check(f"b3 hangar {tag}: one shared scale for every plane", len(r["ks"]) == 1, r["ks"])
+        check(f"b3 hangar {tag}: whole-number scale on desktop", r["k"] >= 1 and r["k"] == int(r["k"]), r["k"])
+        check(f"b3 hangar {tag}: planes to scale (each drawn at natural size x k)", r["ratio"])
+        check(f"b3 hangar {tag}: the widest plane fits its bay and fills most of it", r["fits"] and r["fill"] > 0.5, r)
+        check(f"b3 hangar {tag}: full width (small side margins)", r["wrapW"] >= 1280 - 40, r["wrapW"])
+        check(f"b3 hangar {tag}: no horizontal scroll", no_hscroll(pg, "#view-hangar"))
+        shot(pg, B3 + f"hangar-{tag}.png")
+        for h in ("railyard", "busdepot"):
+            pg.evaluate(f"location.hash='{h}'"); pg.wait_for_timeout(300)
+            if pg.locator(f"#view-{h} .wrap").count():
+                ww = pg.evaluate(f"document.querySelector('#view-{h} .wrap').getBoundingClientRect().width")
+                check(f"b3 {h} {tag}: normal page width (not full width)", ww <= 1000 + 1, ww)
+                check(f"b3 {h} {tag}: no horizontal scroll", no_hscroll(pg, f"#view-{h}"))
+                if pg.locator(f"#view-{h} img.sprite").count():
+                    sprites_loaded(pg, f"#view-{h} img.sprite"); pg.wait_for_timeout(300)
+                    ks = pg.evaluate(f"[...new Set([...document.querySelectorAll('#view-{h} img.sprite')].map(i => i.style.getPropertyValue('--sprite-scale')))]")
+                    check(f"b3 {h} {tag}: one shared whole-number scale", len(ks) == 1 and float(ks[0]) >= 1 and float(ks[0]) == int(float(ks[0])), ks)
+                shot(pg, B3 + f"{h}-{tag}.png")
+        check(f"b3 {tag}: no page errors", not errs, errs[:3])
+        pg.close()
+    # resize: a wider screen gets a bigger shared scale (re-fit on resize); phone: no horizontal scroll
+    pg, errs = new_page(b, "", 1280, 800, mode="both")
+    k0 = hangar_checks(pg, "resize")["k"]
+    pg.set_viewport_size({"width": 2700, "height": 900}); pg.wait_for_timeout(800)
+    r = hangar_checks(pg, "resize")
+    check("b3 hangar: re-fits on resize (bigger scale on a wider screen, still fits)", r["k"] > k0 and r["fits"] and len(r["ks"]) == 1, (k0, r))
+    pg.close()
+    pg, errs = new_page(b, "", 390, 844, mode="both")
+    r = hangar_checks(pg, "phone")
+    check("b3 hangar phone: shared scale, fits, no horizontal scroll", len(r["ks"]) == 1 and r["fits"] and no_hscroll(pg, "#view-hangar"), r)
+    shot(pg, B3 + "hangar-phone.png")
+    pg.evaluate("location.hash='railyard'"); pg.wait_for_timeout(500)
+    check("b3 rail yard phone: no horizontal scroll", no_hscroll(pg, "#view-railyard")); shot(pg, B3 + "railyard-phone.png")
+    pg.evaluate("location.hash='busdepot'"); pg.wait_for_timeout(300)
+    if pg.locator("#view-busdepot img.sprite").count():
+        sprites_loaded(pg, "#view-busdepot img.sprite"); pg.wait_for_timeout(300)
+    check("b3 bus depot phone: no horizontal scroll", no_hscroll(pg, "#view-busdepot")); shot(pg, B3 + "busdepot-phone.png")
+    check("b3 phone: no page errors", not errs, errs[:3])
+    pg.close()
+
+    # ---- 2. close-up map: much closer zoom, sharp detail patch, thin lines, flat-map zoom ----
+    shortest = min(PATHED or RIDES, key=lambda r: RMI(r))
+    for q, tag in (("", "normal"), ("?pixel=1", "8-bit")):
+        pg, errs = new_page(b, q, mode="trains")
+        pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .ride")
+        pg.locator(f'#view-trips .ride[aria-label*="{shortest["train"]}"]').first.click() if pg.locator(f'#view-trips .ride[aria-label*="{shortest["train"]}"]').count() else pg.locator("#view-trips .ride", has_text=shortest["train"]).first.click()
+        pg.wait_for_function("!document.querySelector('#panel').hidden")
+        pg.wait_for_function("!__flightsDebug.cam.anim", timeout=20000); pg.wait_for_timeout(1500)
+        c = pg.evaluate("__flightsDebug.cam"); d = pg.evaluate("__flightsDebug.detail")
+        key = pg.evaluate("k => k", "R:" + "-".join(sorted((shortest["from"], shortest["to"])) ) + "|" + shortest["operator"] + ("|bus" if shortest["service"] == "bus" else ""))
+        pts = pg.evaluate("k => __flightsDebug.routeScreen(k)", key)
+        span = max(p[0] for p in pts) - min(p[0] for p in pts) if pts else 0
+        span = max(span, (max(p[1] for p in pts) - min(p[1] for p in pts)) if pts else 0)
+        check(f"b3 map {tag}: a short ride flies in close", c["dist"] < 1.2 if RMI(shortest) < 60 else c["dist"] < 2.5, c)
+        check(f"b3 map {tag}: the ride fills a good part of the screen", span > 250, (span, RMI(shortest)))
+        check(f"b3 map {tag}: sharp detail patch over the view", d is not None and d["on"], d)
+        if d:
+            tex = d["rad"] * 2 / d["T"]; px = (c["dist"] - 1) * 2 * 0.3153 / 800 * (2 if q else 1)
+            check(f"b3 map {tag}: about a texel per screen pixel (not stretched)", tex <= px * 2.2, (tex, px))
+        check(f"b3 map {tag}: near plane under the camera", c["near"] < c["dist"] - 1, c)
+        check(f"b3 map {tag}: line width follows the zoom", c["arcR"] < 0.0011 * (c["dist"] - 1) * 3 + 1e-6, c)
+        settle(pg); shot(pg, B3 + f"map-short-ride-{tag}.png")
+        # all the way in: the zoom stops at its minimum, lines stay thin, patch redrawn
+        pg.click("#p-close")
+        for _ in range(25):
+            pg.mouse.move(400, 450); pg.mouse.wheel(0, -600); pg.wait_for_timeout(40)
+        pg.wait_for_timeout(1500)
+        c2 = pg.evaluate("__flightsDebug.cam"); d2 = pg.evaluate("__flightsDebug.detail")
+        check(f"b3 map {tag}: zooms much closer than before (min altitude)", c2["dist"] < 1.006, c2)
+        check(f"b3 map {tag}: patch follows the zoom", d2 and d2["on"] and d2["rad"] < 0.01, d2)
+        shot(pg, B3 + f"map-max-zoom-{tag}.png")
+        # flat map: zoom with the wheel and +, sharp redraw, pick still works
+        pg.click("#z-flat"); pg.wait_for_timeout(400)
+        check(f"b3 flat {tag}: zoom buttons shown", pg.is_visible("#z-in") and pg.is_visible("#z-out"))
+        pts = pg.evaluate("k => __flightsDebug.flatScreen(k)", key)
+        mx, my = pts[len(pts) // 2] if pts else (640, 400)
+        for _ in range(12):
+            pg.mouse.move(mx, my); pg.mouse.wheel(0, -500); pg.wait_for_timeout(60)
+            pts = pg.evaluate("k => __flightsDebug.flatScreen(k)", key); mx, my = pts[len(pts) // 2]
+        pg.wait_for_timeout(400)
+        fv = pg.evaluate("__flightsDebug.flatView")
+        check(f"b3 flat {tag}: wheel zooms in", fv["s"] > 50, fv)
+        pts = pg.evaluate("k => __flightsDebug.flatScreen(k)", key)
+        fspan = max(max(p[0] for p in pts) - min(p[0] for p in pts), max(p[1] for p in pts) - min(p[1] for p in pts))
+        check(f"b3 flat {tag}: the ride is large on the zoomed flat map", fspan > 150, fspan)
+        check(f"b3 flat {tag}: click on the ride still picks it", key in pg.evaluate("([x, y]) => __flightsDebug.pickAll(x, y)", [mx, my]))
+        shot(pg, B3 + f"flat-zoom-{tag}.png")
+        pg.click("#z-fit"); pg.wait_for_timeout(300)
+        check(f"b3 flat {tag}: Fit resets the zoom", pg.evaluate("__flightsDebug.flatView.s") == 1)
+        pg.click("#z-flat")
+        check(f"b3 map {tag}: no page errors", not errs, errs[:3])
+        pg.close()
+
+    # ---- 3. overlap chooser ----
+    # two routes meeting at one station: a click there collects both
+    by_st = {}
+    for rr in {("R:" + "-".join(sorted((r["from"], r["to"]))) + "|" + r["operator"] + ("|bus" if r["service"] == "bus" else "")): r for r in RIDES}.items():
+        for c_ in (rr[1]["from"], rr[1]["to"]):
+            by_st.setdefault(c_, set()).add(rr[0])
+    hub = max(by_st, key=lambda c_: len(by_st[c_]))
+    keys = sorted(by_st[hub])
+    if len(keys) >= 2:
+        for w_, h_, tag in ((1280, 800, "desktop"), (390, 844, "phone")):
+            pg, errs = new_page(b, "", w_, h_, mode="trains")
+            # aim the camera at the hub station
+            pg.evaluate("([lat, lon]) => __flightsDebug.fly(lat, lon, 1.08)", [STATIONS[hub]["lat"], STATIONS[hub]["lon"]])
+            pg.wait_for_function("!__flightsDebug.cam.anim", timeout=20000); pg.wait_for_timeout(800)
+            found = None
+            for k in keys:
+                for p_ in pg.evaluate("k => __flightsDebug.routeScreen(k)", k)[:1] + pg.evaluate("k => __flightsDebug.routeScreen(k)", k)[-1:]:
+                    if p_[2] and 0 < p_[0] < w_ and 60 < p_[1] < h_ - 80 and len(pg.evaluate("([x, y]) => __flightsDebug.pickAll(x, y)", [p_[0], p_[1]])) >= 2:
+                        found = p_; break
+                if found:
+                    break
+            check(f"b3 chooser {tag}: a point where {len(keys)} routes meet collects several", found is not None, keys)
+            if found:
+                ks = pg.evaluate("([x, y]) => __flightsDebug.pickAll(x, y)", [found[0], found[1]])
+                pg.mouse.click(found[0], found[1]); pg.wait_for_timeout(300)
+                check(f"b3 chooser {tag}: popover opens with one row per route", pg.is_visible("#chooser") and pg.locator("#chooser .ch-row").count() == len(ks), (ks, pg.locator("#chooser .ch-row").count()))
+                row = pg.locator("#chooser .ch-row").first
+                check(f"b3 chooser {tag}: rows have mode icon, swatch, codes, trips", row.locator(".ch-ic svg").count() == 1 and row.locator(".sw").count() == 1
+                      and "–" in row.locator("b").inner_text() and any(w in row.inner_text() for w in ("ride", "flight")))
+                sprites_loaded(pg, "#chooser img")
+                check(f"b3 chooser {tag}: mini sprite per row", pg.locator("#chooser .ch-pic img").count() == len(ks))
+                check(f"b3 chooser {tag}: focus on the first row", pg.evaluate("document.activeElement === document.querySelector('#chooser .ch-row')"))
+                pg.keyboard.press("ArrowDown")
+                check(f"b3 chooser {tag}: arrow keys move", pg.evaluate("document.activeElement === document.querySelectorAll('#chooser .ch-row')[1]"))
+                bx = pg.evaluate("(() => { const r = document.querySelector('#chooser').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })()")
+                check(f"b3 chooser {tag}: on screen", bx[0] >= 0 and bx[1] >= 0 and bx[2] <= w_ and bx[3] <= h_, bx)
+                if tag == "phone":
+                    check("b3 chooser phone: big rows", pg.evaluate("document.querySelector('#chooser .ch-row').getBoundingClientRect().height") >= 44)
+                shot(pg, B3 + f"chooser-{tag}.png")
+                pg.keyboard.press("Escape")
+                check(f"b3 chooser {tag}: Escape closes", pg.is_hidden("#chooser") and pg.evaluate("document.querySelector('#panel').hidden"))
+                pg.mouse.click(found[0], found[1]); pg.wait_for_timeout(300)
+                want = pg.get_attribute("#chooser .ch-row >> nth=1", "data-key")
+                pg.keyboard.press("ArrowDown"); pg.keyboard.press("Enter")
+                pg.wait_for_function("!document.querySelector('#panel').hidden")
+                check(f"b3 chooser {tag}: Enter on a row opens that route", pg.is_hidden("#chooser") and pg.evaluate("__flightsDebug.selKey") == want, (want, pg.evaluate("__flightsDebug.selKey")))
+                pg.click("#p-close")
+                # a single route opens straight away
+                one = next((p_ for k in keys for p_ in pg.evaluate("k => __flightsDebug.routeScreen(k)", k)[3:-3:7]
+                            if p_[2] and 0 < p_[0] < w_ and 60 < p_[1] < h_ - 80 and len(pg.evaluate("([x, y]) => __flightsDebug.pickAll(x, y)", [p_[0], p_[1]])) == 1), None)
+                if one:
+                    pg.mouse.click(one[0], one[1]); pg.wait_for_timeout(300)
+                    check(f"b3 chooser {tag}: one route opens directly, no chooser", pg.is_hidden("#chooser") and not pg.evaluate("document.querySelector('#panel').hidden"))
+                    pg.click("#p-close")
+                # flat map: same chooser
+                pg.click("#z-flat"); pg.wait_for_timeout(400)
+                fp = None
+                for k in keys:
+                    ps = pg.evaluate("k => __flightsDebug.flatScreen(k)", k)
+                    for p_ in ps[:1] + ps[-1:]:
+                        if len(pg.evaluate("([x, y]) => __flightsDebug.pickAll(x, y)", p_)) >= 2:
+                            fp = p_; break
+                    if fp:
+                        break
+                if fp:
+                    pg.mouse.click(fp[0], fp[1]); pg.wait_for_timeout(300)
+                    check(f"b3 chooser {tag} flat: popover on the flat map", pg.is_visible("#chooser") and pg.locator("#chooser .ch-row").count() >= 2)
+                    pg.locator("#chooser .ch-row").first.click()
+                    check(f"b3 chooser {tag} flat: picking a row opens the panel", pg.is_hidden("#chooser") and not pg.evaluate("document.querySelector('#panel').hidden"))
+                    shot(pg, B3 + f"chooser-flat-picked-{tag}.png")
+                    pg.click("#p-close")
+                else:
+                    check(f"b3 chooser {tag} flat: shared point found", False)
+                pg.click("#z-flat")
+            check(f"b3 chooser {tag}: no page errors", not errs, errs[:3])
+            pg.close()
+
+    # ---- 4. train info and stats ----
+    VEH = json.loads((HERE.parent / "trains" / "vehicles.json").read_text())
+    pg, errs = new_page(b, "", mode="both")
+    lst = pg.evaluate("window.TrainSprite && TrainSprite.list ? TrainSprite.list() : []")
+    if REAL_TS:
+        check("b3 vehicles.json: an entry for every TrainSprite vehicle", all(v in VEH for v in lst), [v for v in lst if v not in VEH])
+    bad = []
+    for v, s_ in VEH.items():
+        if v.startswith("_") or s_.get("generic"):
+            continue
+        need = ("model", "builder", "in_service", "max_kmh", "max_mph", "formation", "car_length", "seats", "power", "gauge") if s_["kind"] == "train" else ("model", "maker", "length", "seats", "axles")
+        if any(k not in s_ for k in need) or not s_.get("sources") or not all(u.startswith("https://") for u in s_["sources"]):
+            bad.append(v)
+        if s_["kind"] == "train" and abs(s_["max_kmh"] / 1.609 - s_["max_mph"]) > 2:
+            bad.append(v + " (km/h vs mph)")
+    check("b3 vehicles.json: every spec has its fields and https sources", not bad, bad)
+    # give the synthetic vehicles specs when the data's own vehicles have none (fixture)
+    if not any(r["vehicle"] in VEH and not VEH[r["vehicle"]].get("generic") for r in RIDES):
+        pg.evaluate("""() => { VEHICLES['Test HSR'] = { kind: 'train', model: 'Test HSR model', builder: 'Test Works', in_service: '2001', max_kmh: 320, max_mph: 199,
+          formation: 8, car_length: '25 m', seats: 500, power: '25 kV AC overhead', gauge: '1,435 mm', sources: ['https://example.org/hsr'] };
+          VEHICLES['Test Coach'] = { kind: 'bus', model: 'Test Coach model', maker: 'Test Bus Co', length: '12 m', seats: 50, axles: 2, sources: ['https://example.org/coach'] }; }""")
+    specd = pg.evaluate("rs => rs.filter(r => VEHICLES[r.vehicle] && !VEHICLES[r.vehicle].generic).map(r => r.vehicle)", RIDES)
+    check("b3 specs: some ridden vehicles have specs", bool(specd))
+    if specd:
+        v = specd[0]; r_ = next(r for r in RIDES if r["vehicle"] == v)
+        pg.evaluate("location.hash='trips'"); pg.wait_for_selector("#view-trips .ride")
+        pg.locator("#view-trips .ride", has_text=r_["train"]).first.click(); pg.wait_for_function("!document.querySelector('#panel').hidden")
+        sp = pg.evaluate("v => VEHICLES[v]", v); body = pg.inner_text("#p-body")
+        check("b3 panel: train specs shown (model, speed or length, source link)", sp["model"] in body and ("Max speed" in body or "Length" in body)
+              and pg.locator("#p-body .vspec a[href^='https://']").count() >= 1, body[-400:])
+        settle(pg); shot(pg, B3 + "panel-specs.png")
+        pg.evaluate("document.querySelector('#p-scroll') && (document.querySelector('#p-scroll').scrollTop = 9999)"); shot(pg, B3 + "panel-specs-scrolled.png")
+        pg.click("#p-close")
+    pg.evaluate("location.hash='hangar'"); pg.wait_for_timeout(200)
+    pg.evaluate("location.hash='stats'"); pg.wait_for_selector("#view-stats .ground-stats")
+    mins = sum(int(RMI(r) / (140 if r["service"] == "high_speed" else 55) * 60 + 10 + 0.5) for r in RIDES if r["service"] != "bus")
+    t = lambda c: pg.locator(f".ground-stats .{c} b").inner_text().replace(",", "")
+    check("b3 stats: hours on trains tile", t("t-hours") == f"{int(mins / 60 + 0.5)} h", (t("t-hours"), mins))
+    fastv = pg.evaluate("rs => { let b = null; for (const r of rs) { const s = VEHICLES[r.vehicle]; if (r.service !== 'bus' && s && !s.generic && s.max_kmh && (!b || s.max_kmh > b)) b = s.max_kmh; } return b; }", RIDES)
+    check("b3 stats: fastest train tile", (pg.locator(".ground-stats .t-fast").count() == 1 and t("t-fast") == f"{fastv} km/h") if fastv else pg.locator(".ground-stats .t-fast").count() == 0, fastv)
+    ltr = max((r for r in RIDES if r["service"] != "bus"), key=RMI, default=None)
+    if ltr:
+        check("b3 stats: longest train ride tile", t("t-longride") == f"{RMI(ltr)} mi" and ltr["train"] in pg.inner_text(".ground-stats .t-longride span"))
+    rows = pg.locator(".srow.tr").count()
+    check("b3 stats: every train type row has your totals (mi, hours, first ride)", pg.locator(".srow.tr .vtot").count() == rows
+          and all("h on board" in x and "first" in x for x in pg.locator(".srow.tr .vtot").all_inner_texts()))
+    check("b3 stats: rows with specs show key specs", pg.locator(".srow.tr .vspec-k").count() == len(set(specd)), (pg.locator(".srow.tr .vspec-k").count(), set(specd)))
+    pg.evaluate("document.querySelector('.ground-stats').scrollIntoView()"); shot(pg, B3 + "stats-tiles.png")
+    pg.evaluate("document.querySelector('.srow.tr').scrollIntoView()"); shot(pg, B3 + "stats-by-type.png")
+    check("b3 specs: no page errors", not errs, errs[:3])
+    pg.close()
 
     # ---- without TrainSprite: no sprites, no crash ----
     if not REAL_TS:
