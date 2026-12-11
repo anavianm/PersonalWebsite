@@ -27,13 +27,14 @@ ssh pc 'ssh lightsail "mkdir -p /tmp/tt-setup"'
 ssh pc 'scp -q C:\Users\asimo\Downloads\travel\tomotravel.service C:\Users\asimo\Downloads\travel\tomotravel.conf C:\Users\asimo\Downloads\travel\tomotravel.cron C:\Users\asimo\Downloads\travel\backup.sh C:\Users\asimo\Downloads\travel\setup.sh lightsail:/tmp/tt-setup/'
 ssh pc 'ssh lightsail "sudo bash /tmp/tt-setup/setup.sh /tmp/tt-setup"'
 ```
-`setup.sh` creates user `tomotravel` (nologin), `/var/lib/tomotravel` (0700), `/opt/tomotravel`, `/var/backups/tomotravel` (owned by tomotravel), installs the unit, `/etc/cron.d/tomotravel` and the vhost, runs `a2enmod proxy proxy_http headers`, `apache2ctl configtest`, `a2ensite`, reloads Apache. It does not start the service. Re-running is safe.
+`setup.sh` creates user `tomotravel` (nologin), `/var/lib/tomotravel` (0700), `/opt/tomotravel`, `/var/backups/tomotravel` (owned by tomotravel), installs the unit, `/etc/cron.d/tomotravel` and the vhost, runs `a2enmod proxy proxy_http headers`, `apache2ctl configtest`, `a2ensite`, reloads Apache. It does not start the service. Re-running is safe: the vhost is installed only if absent (an existing, differing `tomotravel.conf` is left alone with a printed diff, so certbot's edits survive), only modules/site this run enabled are rolled back, and Apache is reloaded only after a passing `apache2ctl configtest` that includes the new site; on failure nothing is reloaded.
 
 ## 4. First deploy (binary + shell), then start
 The service cannot start until the binary exists:
 ```
 /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh
 ```
+Before this branch is merged into the main checkout, build the binary from the worktree but keep the shell from the main checkout (production page source): `deploy.sh --src /home/dev/work/PersonalWebsite-tomotravel` (`--shell-src` defaults to `/home/dev/work/PersonalWebsite`). Full mode keeps `tomotravel.prev` and rolls back to it, exiting non-zero, if the smoke checks fail.
 The full-mode smoke checks will FAIL on this first run (no TLS yet): expected. The service starts via the restart in deploy.sh; re-run `deploy.sh --shell-only` after step 5 to see all checks pass.
 If the service did not start: `ssh pc 'ssh lightsail "sudo systemctl start tomotravel; systemctl status tomotravel --no-pager"'`.
 Use `deploy.sh --dry-run` to preview every command.
@@ -65,7 +66,7 @@ Append to the end of `~/work/flight-dashboard/deploy.sh` (after its checks; this
 ```
 [ -x /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh ] && /home/dev/work/PersonalWebsite/tomotravel/deploy/deploy.sh --shell-only
 ```
-`--shell-only` rebuilds `build.py --public`, ships `shell.html`, restarts nothing (the app reads the file per request). Verify: run Max's deploy once; `ls -l /opt/tomotravel/shell.html` mtime on the server updates; both sites pass their checks. Note: with `set -e` in that script, a failing tomotravel check fails the flights deploy after the flights site is already updated.
+`--shell-only` rebuilds `build.py --public`, ships `shell.html`, restarts nothing (the app reads the file per request). Verify: run Max's deploy once; `ls -l /opt/tomotravel/shell.html` mtime on the server updates; both sites pass their checks. In `--shell-only` mode a failing tomotravel check prints a WARNING but exits 0, so the flights deploy is not reported as failed.
 
 ## Day-to-day
 - Shell only: `deploy.sh --shell-only`. Full: `deploy.sh`. Another checkout: `--src PATH`.

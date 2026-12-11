@@ -1,21 +1,25 @@
 #!/bin/bash
 # Deploy tomotravel from the home box. Builds the binary on the PC, ships via the PC (which holds the Lightsail key).
-#   deploy.sh [--src CHECKOUT] [--shell-only] [--dry-run]
+#   deploy.sh [--src CHECKOUT] [--shell-src CHECKOUT] [--shell-only] [--dry-run]
 #     full (default): build shell + binary, ship both, restart, smoke checks
 #     --shell-only  : rebuild + ship shell.html only (the app reads it per request: no restart)
 #     --dry-run     : print the commands instead of running them
-# CHECKOUT defaults to Max's main checkout (production source of truth: the --public shell is built from it).
+#   --src       : checkout whose tomotravel/ is built into the binary (default: main checkout)
+#   --shell-src : checkout whose dev/flights builds the shell (default: main checkout, the production page source;
+#                 keep it there even when --src points at a branch worktree pre-merge)
 set -euo pipefail
 
 SRC=/home/dev/work/PersonalWebsite
+SHELL_SRC=/home/dev/work/PersonalWebsite
 SHELL_ONLY=0
 DRY=0
 while [ $# -gt 0 ]; do
   case $1 in
     --src) SRC=${2:?--src needs a path}; shift 2 ;;
+    --shell-src) SHELL_SRC=${2:?--shell-src needs a path}; shift 2 ;;
     --shell-only) SHELL_ONLY=1; shift ;;
     --dry-run) DRY=1; shift ;;
-    *) echo "usage: $0 [--src CHECKOUT] [--shell-only] [--dry-run]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--src CHECKOUT] [--shell-src CHECKOUT] [--shell-only] [--dry-run]" >&2; exit 2 ;;
   esac
 done
 
@@ -40,7 +44,7 @@ ship() { # ship <staged-file-name> ...: PC staging dir -> Lightsail /tmp/tomotra
 
 # ---- shell ----
 echo "== build shell"
-run bash -c "cd '$SRC' && python3 dev/flights/build.py --public '$TMP/shell.html'"
+run bash -c "cd '$SHELL_SRC' && python3 dev/flights/build.py --public '$TMP/shell.html'"
 run scp -q "$TMP/shell.html" "pc:$WINF/shell.html"
 ship shell.html
 ls_run 'sudo install -m 644 /tmp/tomotravel/shell.html /opt/tomotravel/shell.html'
@@ -51,10 +55,12 @@ if [ $SHELL_ONLY = 0 ]; then
   run tar -C "$SRC" --exclude=tomotravel/target --exclude='*.db' -czf "$TMP/tt.tgz" tomotravel
   run scp -q "$TMP/tt.tgz" "pc:$WINF/tt.tgz"
   run pcsh "rm -rf /root/tt-deploy && mkdir -p /root/tt-deploy && tar -xzmf $WSLD/tt.tgz -C /root/tt-deploy"
-  run pcsh '. ~/.cargo/env && cd /root/tt-deploy/tomotravel && cargo build --release --target x86_64-unknown-linux-musl'
+  run pcsh '. ~/.cargo/env && cd /root/tt-deploy/tomotravel && cargo build --release --locked --target x86_64-unknown-linux-musl'
   run pcsh "cp /root/tt-deploy/tomotravel/target/x86_64-unknown-linux-musl/release/tomotravel $WSLD/tomotravel"
   ship tomotravel
   # install under a new name then mv: replacing a running binary in place fails with 'text file busy'
+  # keep the previous binary for rollback (ignore failure on the very first deploy)
+  ls_run 'sudo cp -p /opt/tomotravel/tomotravel /opt/tomotravel/tomotravel.prev || true'
   ls_run 'sudo install -m 755 /tmp/tomotravel/tomotravel /opt/tomotravel/tomotravel.new && sudo mv /opt/tomotravel/tomotravel.new /opt/tomotravel/tomotravel && sudo systemctl restart tomotravel'
   run sleep 2
 fi
@@ -65,6 +71,7 @@ if [ $DRY = 1 ]; then
   for p in / /data.json /s/notatoken/; do echo "+ curl -s -o /dev/null -w %{http_code} $U$p"; done
   echo "+ curl -sI $U/ | grep -i '^x-robots-tag: noindex'"
   echo "+ curl -s -o /dev/null -w %{http_code} https://travel.maxwellanavian.com/   (expect 401)"
+  [ $SHELL_ONLY = 1 ] || echo "+ (on failure: restore tomotravel.prev and restart, exit 1)"
   [ $SHELL_ONLY = 1 ] || echo "+ ssh pc 'ssh lightsail \"systemctl is-active tomotravel; free -m\"'"
   exit 0
 fi
@@ -85,4 +92,13 @@ if [ $SHELL_ONLY = 0 ]; then
   check "systemctl is-active tomotravel" "$st" active
   ssh pc 'ssh lightsail "free -m"'
 fi
-[ $fail = 0 ] && echo "tomotravel deployed OK" || { echo "SMOKE CHECKS FAILED"; exit 1; }
+if [ $fail = 0 ]; then echo "tomotravel deployed OK"; exit 0; fi
+if [ $SHELL_ONLY = 1 ]; then
+  # called from Max's flights deploy, which already succeeded: warn loudly, do not fail it
+  echo "WARNING: tomotravel smoke checks FAILED (shell-only; not failing the caller). Investigate." >&2
+  exit 0
+fi
+echo "SMOKE CHECKS FAILED: rolling back to the previous binary" >&2
+ssh pc 'ssh lightsail "test -f /opt/tomotravel/tomotravel.prev && sudo cp -p /opt/tomotravel/tomotravel.prev /opt/tomotravel/tomotravel.new && sudo mv /opt/tomotravel/tomotravel.new /opt/tomotravel/tomotravel && sudo systemctl restart tomotravel"' \
+  && echo "rolled back" || echo "rollback not possible (no previous binary?)" >&2
+exit 1
