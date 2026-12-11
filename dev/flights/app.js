@@ -411,7 +411,7 @@
     labelsEl.innerHTML = ''; labels = [];
     var rank = apRank(globeLegs());
     Object.keys(D.airports).sort(function (a, b) { return (rank[b] || 0) - (rank[a] || 0); }).forEach(function (c) {
-      var e = el('div', 'lbl ap', '<span>' + c + '</span>'); e.title = D.airports[c].city;
+      var e = el('div', 'lbl ap', '<span>' + esc(c) + '</span>'); e.title = D.airports[c].city;
       e.style.zIndex = 1000 - labels.length; // busier airports on top, so a quieter one's dot never covers their code
       labelsEl.appendChild(e);
       labels.push({ e: e, t: e.firstChild, v: apVec(c, 1.001), ap: true, show: !!rank[c] });
@@ -587,7 +587,7 @@
   function routeTip(r) {
     if (r.ground) return rideTip(r);
     var fl = r.legs.map(function (l) { return l.flight; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-    return '<b>' + r.a + ' ↔ ' + r.b + '</b><span class="mut">' + esc(ap(r.a).city) + ' · ' + esc(ap(r.b).city) + '</span><br>' +
+    return '<b>' + esc(r.a) + ' ↔ ' + esc(r.b) + '</b><span class="mut">' + esc(ap(r.a).city) + ' · ' + esc(ap(r.b).city) + '</span><br>' +
       '<span class="sw" style="background:' + colorOf[r.airline] + '"></span> ' + esc(r.airline) + ': ' + esc(fl.join(', ')) +
       '<br>' + fmt(r.miles) + ' mi · ' + r.legs.length + (r.legs.length > 1 ? ' flights' : ' flight') + (r.upcoming ? ' · upcoming' : '') + (r.est ? ' · estimated' : '');
   }
@@ -666,21 +666,21 @@
   function renderPanel(ls) {
     var l = selLeg, A = ap(l.from), B = ap(l.to), col = colorOf[l.airline];
     $('#p-title').textContent = l.flight + ' · ' + l.from + ' → ' + l.to;
-    $('#p-sub').innerHTML = '<span class="sw" style="background:' + col + '"></span>' + esc(l.airline) + ' · ' + fdate(l.date) +
-      ' <span class="badge' + (l.status === 'upcoming' ? ' up' : '') + '">' + l.status + '</span>' + (l.est ? ' <span class="badge est" title="Estimated">Estimated</span>' : '');
+    $('#p-sub').innerHTML = '<span class="sw" style="background:' + col + '"></span>' + esc(l.airline) + ' · ' + esc(fdate(l.date)) +
+      ' <span class="badge' + (l.status === 'upcoming' ? ' up' : '') + '">' + esc(l.status) + '</span>' + (l.est ? ' <span class="badge est" title="Estimated">Estimated</span>' : '');
     var pl = $('#p-legs'); pl.innerHTML = '';
     if (ls.length > 1) ls.forEach(function (x) {
-      var b = el('button', null, esc(x.flight) + ' · ' + x.date.slice(0, 7) + (x.est ? ' est.' : ''));
+      var b = el('button', null, esc(x.flight) + ' · ' + esc(x.date.slice(0, 7)) + (x.est ? ' est.' : ''));
       b.setAttribute('aria-current', x === l ? 'true' : 'false');
       b.onclick = function () { selLeg = x; renderPanel(ls); startFlyer(); };
       pl.appendChild(b);
     });
     var s = window.Plane ? Plane.spec(l.aircraft) : null;
     var mins = Math.round(l.miles / 500 * 60 + 30);
-    var html = '<div class="route">' + esc(A.city) + ' → ' + esc(B.city) + '<small>' + l.from + ' → ' + l.to + '</small></div>' +
+    var html = '<div class="route">' + esc(A.city) + ' → ' + esc(B.city) + '<small>' + esc(l.from) + ' → ' + esc(l.to) + '</small></div>' +
       (l.est ? '<p class="note est-note">Reconstructed from memory and schedules; date and aircraft approximate</p>' : '') +
       '<h3>Leg</h3>' + kv([['Distance', fmt(l.miles) + ' mi · ' + fmt(l.miles * 1.609) + ' km'], ['Block time', 'est. ' + Math.floor(mins / 60) + 'h ' + String(mins % 60).padStart(2, '0') + 'm'],
-        ['Date', fdate(l.date)], ['Status', l.status]]) +
+        ['Date', esc(fdate(l.date))], ['Status', esc(l.status)]]) +
       '<h3>Aircraft</h3><div class="route">' + esc(l.aircraft) + (l.livery ? '<small>' + esc(l.livery) + ' livery</small>' + liveryCredit(l.livery) : '') + '</div>';
     if (s && s.name !== (window.Plane && Plane.GENERIC_NAME)) {
       html += kv([['Manufacturer', s.manufacturer && esc(s.manufacturer)], ['Model', s.model && esc(s.model)], ['First flight', s.first_flight],
@@ -739,11 +739,11 @@
   function renderRidePanel() {
     var x = selRide, A = st(x.from), B = st(x.to), col = opColors(x.operator).primary, rs = rideList;
     $('#p-title').textContent = x.train;
-    $('#p-sub').innerHTML = '<span class="sw sq" style="background:' + col + '"></span>' + esc(x.operator) + ' · ' + fdate(x.date) +
+    $('#p-sub').innerHTML = '<span class="sw sq" style="background:' + col + '"></span>' + esc(x.operator) + ' · ' + esc(fdate(x.date)) +
       ' <span class="badge' + (x.status === 'upcoming' ? ' up' : '') + '">' + esc(x.status) + '</span>';
     var pl = $('#p-legs'); pl.innerHTML = '';
     if (rs.length > 1) rs.forEach(function (y) {
-      var b = el('button', null, esc(y.train) + ' · ' + y.date.slice(0, 7));
+      var b = el('button', null, esc(y.train) + ' · ' + esc(y.date.slice(0, 7)));
       b.setAttribute('aria-current', y === x ? 'true' : 'false');
       b.onclick = function () { selRide = y; renderRidePanel(); };
       pl.appendChild(b);
@@ -752,7 +752,7 @@
     $('#p-body').innerHTML = '<div class="route">' + esc(A.name) + ' → ' + esc(B.name) + '<small>' + esc(x.from) + ' → ' + esc(x.to) + '</small></div>' +
       '<h3>Ride</h3>' + kv([['Distance', x.track_miles ? fmt(x.track_miles) + ' mi by ' + (isBus(x) ? 'road' : 'rail') + ' · ' + fmt(x.track_miles * 1.609) + ' km' : fmt(x.miles) + ' mi · ' + fmt(x.miles * 1.609) + ' km'],
         ['Straight line', x.track_miles ? fmt(x.miles) + ' mi' : null], ['Time', 'est. ' + Math.floor(mins / 60) + 'h ' + String(mins % 60).padStart(2, '0') + 'm'],
-        ['Service', esc(SERVICE[x.service] || x.service)], ['Operator', esc(x.operator)], ['Date', fdate(x.date)], ['Status', esc(x.status)]]) +
+        ['Service', esc(SERVICE[x.service] || x.service)], ['Operator', esc(x.operator)], ['Date', esc(fdate(x.date))], ['Status', esc(x.status)]]) +
       '<h3>' + rideKind(x) + '</h3><div class="route">' + esc(x.vehicle) + '</div>';
     // platform (or bus bay) with the sprite; no 3D model and no flyer
     disposeModel();
@@ -1241,12 +1241,12 @@
       var mi = t.legs.reduce(function (s, l) { return s + l.miles; }, 0), a = t.legs[0].date, b = t.legs[t.legs.length - 1].date;
       var c = el('section', 'trip');
       c.appendChild(el('h3', null, esc(t.name)));
-      c.appendChild(el('div', 'meta', fdate(a) + (a !== b ? ' – ' + fdate(b) : '') + ' · ' + t.legs.length + (t.legs.length > 1 ? ' legs' : ' leg') + ' · ' + fmt(mi) + ' mi'));
+      c.appendChild(el('div', 'meta', esc(fdate(a)) + (a !== b ? ' – ' + esc(fdate(b)) : '') + ' · ' + t.legs.length + (t.legs.length > 1 ? ' legs' : ' leg') + ' · ' + fmt(mi) + ' mi'));
       t.legs.forEach(function (l) {
         var row = el('button', 'leg' + (l.status === 'upcoming' ? ' up' : ''),
           '<span class="sw" style="background:' + colorOf[l.airline] + '" title="' + esc(l.airline) + '"></span>' +
-          '<span class="mut">' + fdate(l.date) + '</span><b>' + esc(l.flight) + (l.est ? '<small class="est" title="Estimated: reconstructed from memory and schedules">est.</small>' : '') + '</b>' +
-          '<span>' + l.from + ' → ' + l.to + ' <span class="mut">' + esc(ap(l.from).city) + ' → ' + esc(ap(l.to).city) + '</span></span>' +
+          '<span class="mut">' + esc(fdate(l.date)) + '</span><b>' + esc(l.flight) + (l.est ? '<small class="est" title="Estimated: reconstructed from memory and schedules">est.</small>' : '') + '</b>' +
+          '<span>' + esc(l.from) + ' → ' + esc(l.to) + ' <span class="mut">' + esc(ap(l.from).city) + ' → ' + esc(ap(l.to).city) + '</span></span>' +
           '<span class="r ac mut">' + esc(l.aircraft) + '</span>');
         if (pixel) row.insertBefore(spriteImg(l.aircraft, paintKey(l), 'sprite sprite-sm'), row.children[3]);
         row.setAttribute('aria-label', l.flight + ' ' + l.airline + ', ' + l.from + ' to ' + l.to + ', ' + fdate(l.date) + ', ' + l.aircraft + ', ' + l.status + (l.est ? ', estimated' : ''));
@@ -1266,12 +1266,12 @@
     Object.keys(years).sort().reverse().forEach(function (y) {
       var rs = years[y].slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
       var mi = rs.reduce(function (s, x) { return s + rideMi(x); }, 0), c = el('section', 'trip rides');
-      c.appendChild(el('h3', null, y));
+      c.appendChild(el('h3', null, esc(y)));
       c.appendChild(el('div', 'meta', rs.length + (rs.length > 1 ? ' rides' : ' ride') + ' · ' + fmt(mi) + ' mi'));
       rs.forEach(function (x) {
         var row = el('button', 'ride' + (x.status === 'upcoming' ? ' up' : ''),
           '<span class="sw sq" style="background:' + opColors(x.operator).primary + '" title="' + esc(x.operator) + '"></span>' +
-          '<span class="mut">' + fdate(x.date) + '</span><b>' + esc(x.train) + '</b>' +
+          '<span class="mut">' + esc(fdate(x.date)) + '</span><b>' + esc(x.train) + '</b>' +
           '<span class="tp"></span>' +
           '<span class="rt">' + esc(st(x.from).name) + ' → ' + esc(st(x.to).name) + '</span>' +
           '<span class="r mi mut">' + fmt(rideMi(x)) + ' mi</span>');
@@ -1320,10 +1320,10 @@
       segs.forEach(function (k, j) {
         var v = yrs[y][k], h = v / max * (H - T - B), top = base - h, col = k === 'Other' ? css('--other') : colorOf[k];
         var d = j === segs.length - 1 ? barPath(x, top, bw, h, 4) : 'M' + x + ',' + top + 'h' + bw + 'v' + h + 'h' + (-bw) + 'Z';
-        out += '<path class="mk" d="' + d + '" fill="' + col + '" data-tip="' + esc('<b>' + y + ' · ' + k + '</b>' + fmt(v) + ' ' + unit + ' of ' + fmt(tot[i])) + '"/>';
+        out += '<path class="mk" d="' + d + '" fill="' + col + '" data-tip="' + esc('<b>' + esc(y) + ' · ' + esc(k) + '</b>' + fmt(v) + ' ' + unit + ' of ' + fmt(tot[i])) + '"/>';
         base = top;
       });
-      out += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle">' + (all.length > 8 ? "'" + y.slice(2) : y) + '</text>';
+      out += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle">' + (all.length > 8 ? "'" + esc(y.slice(2)) : esc(y)) + '</text>';
     });
     return svg(W, H, out);
   }
@@ -1493,7 +1493,7 @@
     wrap.innerHTML = '<div class="stat-head"><div class="hero">' + fmt(tot.mi) + ' mi<small>' + (tot.mi / 24901).toFixed(1) + '× around the Earth</small></div>' + srt + '</div>' +
       '<div class="tiles"><div class="tile"><b>' + ls.length + '</b><span>flights</span></div><div class="tile"><b>' + Object.keys(aps).length + '</b><span>airports</span></div>' +
       '<div class="tile"><b>' + byAir.length + '</b><span>airlines</span></div><div class="tile"><b>' + types.length + '</b><span>aircraft types</span></div>' +
-      '<div class="tile"><b>' + fmt(longest.miles) + ' mi</b><span>longest: ' + longest.from + '–' + longest.to + '</span></div></div>';
+      '<div class="tile"><b>' + fmt(longest.miles) + ' mi</b><span>longest: ' + esc(longest.from) + '–' + esc(longest.to) + '</span></div></div>';
     wrap.querySelectorAll('.stat-sort button').forEach(function (b) { b.onclick = function () { statSort = b.dataset.v; renderStats(); }; });
 
     // the lineup: one plane per type in its most-flown livery, biggest first, all at the same scale
@@ -1519,7 +1519,7 @@
       row.insertAdjacentHTML('beforeend', '<div class="nm">' + esc(unk ? 'Unknown type' : g.key) + '</div><div class="tot">' + totalsText(g) + '</div>' +
         shareBar(g, tot) + '<div class="meta">' + groupLegs(g.legs, function (l) { return l.airline; }).map(function (q) {
           return '<span class="ch"><i style="background:' + colorOf[q.key] + '"></i>' + esc(q.key) + ' ×' + q.n + '</span>'; }).join('') + '</div>' +
-        '<div class="meta">' + spanOf(g.legs) + ' · longest ' + lg.from + '–' + lg.to + ' ' + fmt(lg.miles) + ' mi</div>');
+        '<div class="meta">' + esc(spanOf(g.legs)) + ' · longest ' + esc(lg.from) + '–' + esc(lg.to) + ' ' + fmt(lg.miles) + ' mi</div>');
       list.appendChild(row);
     });
     st.appendChild(list); wrap.appendChild(st);
@@ -1538,7 +1538,7 @@
         fl.appendChild(it);
       });
       row.appendChild(fl);
-      row.insertAdjacentHTML('beforeend', '<div class="meta">Top route ' + rt.key + ' ×' + rt.n + ' · ' + spanOf(g.legs) + '</div>');
+      row.insertAdjacentHTML('beforeend', '<div class="meta">Top route ' + esc(rt.key) + ' ×' + rt.n + ' · ' + esc(spanOf(g.legs)) + '</div>');
       alist.appendChild(row);
     });
     sa.appendChild(alist); wrap.appendChild(sa);
@@ -1591,7 +1591,7 @@
       row.insertAdjacentHTML('beforeend', '<div class="nm">' + esc(g.key) + '</div><div class="tot">' + totalsText(g, 'ride') + '</div>' +
         shareBar(g, tot, null, 'rides') + '<div class="meta">' + groupLegs(g.legs, function (x) { return x.operator; }).map(function (q) {
           return '<span class="ch"><i style="background:' + opColors(q.key).primary + '"></i>' + esc(q.key) + ' ×' + q.n + '</span>'; }).join('') + '</div>' +
-        '<div class="meta">' + esc(SERVICE[g.legs[0].service] || g.legs[0].service) + ' · ' + spanOf(g.legs) + ' · longest ' + esc(lg.from) + '–' + esc(lg.to) + ' ' + fmt(rideMi(lg)) + ' mi</div>');
+        '<div class="meta">' + esc(SERVICE[g.legs[0].service] || g.legs[0].service) + ' · ' + esc(spanOf(g.legs)) + ' · longest ' + esc(lg.from) + '–' + esc(lg.to) + ' ' + fmt(rideMi(lg)) + ' mi</div>');
       list.appendChild(row);
     });
     sv.appendChild(list); out.appendChild(sv);
@@ -1610,7 +1610,7 @@
         fl.appendChild(it);
       });
       row.appendChild(fl);
-      row.insertAdjacentHTML('beforeend', '<div class="meta">Top route ' + esc(rt.key) + ' ×' + rt.n + ' · ' + spanOf(g.legs) + '</div>');
+      row.insertAdjacentHTML('beforeend', '<div class="meta">Top route ' + esc(rt.key) + ' ×' + rt.n + ' · ' + esc(spanOf(g.legs)) + '</div>');
       olist.appendChild(row);
     });
     so.appendChild(olist); out.appendChild(so);
