@@ -128,10 +128,15 @@ pub async fn page(State(st): State<AppState>, o: Owner, q: Result<Query<DataQuer
 
 pub async fn add(State(st): State<AppState>, o: Owner, F(f): F<LegForm>) -> Res {
     match f.to_leg(0) {
-        Ok(l) => {
-            st.db.add_leg(o.id, &l)?;
-            Ok(see_other("/data"))
-        }
+        Ok(l) => match st.db.add_leg(o.id, &l)? {
+            Ok(_) => Ok(see_other("/data")),
+            Err(cap) => {
+                let mut p = DataPage::new(&st.db.legs(o.id)?);
+                p.add = f;
+                p.error = Some(format!("{cap}. Delete some flights to add more."));
+                render(StatusCode::BAD_REQUEST, &p)
+            }
+        },
         Err(msg) => {
             let mut p = DataPage::new(&st.db.legs(o.id)?);
             p.add = f;
@@ -225,10 +230,10 @@ pub async fn import(State(st): State<AppState>, o: Owner, mp: Result<Multipart, 
     let Some(bytes) = file.filter(|b| !b.is_empty()) else { return fail(file_err("choose a CSV file to import")) };
     let Ok(text) = std::str::from_utf8(&bytes) else { return fail(file_err("the file is not UTF-8 text (save it as CSV UTF-8)")) };
     match parse_csv(text) {
-        Ok(legs) => {
-            let (a, s) = st.db.import(o.id, &legs, mode)?;
-            Ok(see_other(&format!("/data?added={a}&skipped={s}")))
-        }
+        Ok(legs) => match st.db.import(o.id, &legs, mode)? {
+            Ok((a, s)) => Ok(see_other(&format!("/data?added={a}&skipped={s}"))),
+            Err(cap) => fail(file_err(&format!("{cap}; nothing was imported"))),
+        },
         Err(errors) => fail(errors),
     }
 }

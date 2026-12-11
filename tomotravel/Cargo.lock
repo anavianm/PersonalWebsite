@@ -1310,6 +1310,8 @@ dependencies = [
  "base64",
  "clap",
  "csv",
+ "flate2",
+ "http-body",
  "http-body-util",
  "predicates",
  "rand",

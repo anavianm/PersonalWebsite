@@ -10,6 +10,7 @@ mod share;
 
 use crate::db::Db;
 use askama::Template;
+use axum::error_handling::HandleErrorLayer;
 use axum::extract::{ConnectInfo, DefaultBodyLimit, FromRequest, FromRequestParts, Path, Request, State};
 use axum::http::{header, request::Parts, HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
@@ -19,21 +20,37 @@ use axum::{Form, Router};
 use serde::de::DeserializeOwned;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::time::Duration;
 use tower::limit::GlobalConcurrencyLimitLayer;
+use tower::{BoxError, ServiceBuilder};
 use tower_http::compression::CompressionLayer;
+use tower_http::timeout::TimeoutLayer;
 
 #[derive(Clone)]
 pub struct AppState {
     pub db: Db,
     pub shell_path: PathBuf,
     pub base_url: String,
+    /// The shell as last read (page.rs); `ShellCache::default()` to start empty.
+    pub shell_cache: ShellCache,
 }
+
+pub use page::ShellCache;
 
 const NOT_FOUND: &str = include_str!("../../templates/notfound.html");
 const INTERNAL: &str = "<!doctype html><title>Error</title><p>Something went wrong. Please try again later.</p>\n";
+const BUSY: &str = "<!doctype html><title>Busy</title><p>Busy. Please try again in a moment.</p>\n";
 const FORMS_CSS: &str = include_str!("../../static/forms.css");
-const COOKIE: &str = "tt_session";
-const BODY_LIMIT: usize = 2 * 1024 * 1024;
+/// `__Host-`: the browser only accepts it with Secure, Path=/ and no Domain, so no subdomain can set or shadow it.
+const COOKIE: &str = "__Host-tt_session";
+/// Request bodies: urlencoded forms are small; only the CSV import takes up to 2 MiB. The two password forms
+/// get 32 KiB: a password may be 1024 characters, up to 12 bytes each once percent-encoded, and invite sends it twice.
+const FORM_LIMIT: usize = 8 * 1024;
+const PASSWORD_FORM_LIMIT: usize = 32 * 1024;
+const IMPORT_LIMIT: usize = 2 * 1024 * 1024;
+/// Whole request, body included: a stalled upload gives its slot back after this.
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
+const MAX_IN_FLIGHT: usize = 8;
 
 pub fn app(mut state: AppState) -> Router {
     state.base_url = state.base_url.trim_end_matches('/').to_string();
@@ -43,8 +60,8 @@ pub fn app(mut state: AppState) -> Router {
         .route("/s/{t}", get(share_slash))
         .route("/s/{t}/", get(page::share_shell))
         .route("/s/{t}/data.json", get(page::share_data))
-        .route("/invite/{t}", get(auth::invite_page).post(auth::invite_submit))
-        .route("/login", post(auth::login))
+        .route("/invite/{t}", get(auth::invite_page).post(auth::invite_submit).layer(DefaultBodyLimit::max(PASSWORD_FORM_LIMIT)))
+        .route("/login", post(auth::login).layer(DefaultBodyLimit::max(PASSWORD_FORM_LIMIT)))
         .route("/logout", post(auth::logout))
         .route("/data", get(data::page))
         .route("/legs", post(data::add))
@@ -52,17 +69,26 @@ pub fn app(mut state: AppState) -> Router {
         .route("/legs/{id}/delete", post(data::delete))
         .route("/data/template.csv", get(data::template_csv))
         .route("/data/export.csv", get(data::export_csv))
-        .route("/data/import", post(data::import))
+        .route("/data/import", post(data::import).layer(DefaultBodyLimit::max(IMPORT_LIMIT)))
         .route("/share", get(share::page).post(share::create))
         .route("/share/delete", post(share::delete))
         .route("/robots.txt", get(|| async { ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], "User-agent: *\nDisallow: /") }))
         .route("/static/forms.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], FORMS_CSS) }))
         .fallback(|| async { AppError::NotFound })
-        .layer(DefaultBodyLimit::max(BODY_LIMIT))
-        .layer(middleware::from_fn_with_state(state.clone(), guard))
-        .layer(CompressionLayer::new())
+        // Outermost last. A body over the limit fails its extractor: forms -> 404 (F), import -> its error page.
+        .layer(DefaultBodyLimit::max(FORM_LIMIT))
+        .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, REQUEST_TIMEOUT))
+        // At most 8 requests in flight (body reading included); the 9th gets a 503 at once instead of queueing.
         // Global: Router::layer clones the layer per route, a plain ConcurrencyLimitLayer would limit each route separately.
-        .layer(GlobalConcurrencyLimitLayer::new(8))
+        .layer(
+            ServiceBuilder::new()
+                .layer(HandleErrorLayer::new(|_: BoxError| async { (StatusCode::SERVICE_UNAVAILABLE, Html(BUSY)) }))
+                .load_shed()
+                .layer(GlobalConcurrencyLimitLayer::new(MAX_IN_FLIGHT)),
+        )
+        .layer(CompressionLayer::new())
+        // outside the limit, so 503s and timeouts get the security headers too
+        .layer(middleware::from_fn_with_state(state.clone(), guard))
         .with_state(state)
 }
 
@@ -101,7 +127,7 @@ pub fn serve(db_path: &str, base_url: &str, listen: &str, shell: PathBuf) -> Res
         .enable_all()
         .build()
         .map_err(|e| e.to_string())?;
-    let state = AppState { db, shell_path: shell, base_url: base_url.to_string() };
+    let state = AppState { db, shell_path: shell, base_url: base_url.to_string(), shell_cache: ShellCache::default() };
     rt.block_on(async move {
         let l = tokio::net::TcpListener::bind(addr).await.map_err(|e| format!("cannot listen on {addr}: {e}"))?;
         axum::serve(l, app(state).into_make_service_with_connect_info::<SocketAddr>()).await.map_err(|e| e.to_string())
@@ -162,7 +188,7 @@ fn session_cookie(parts: &Parts) -> Option<String> {
         .iter()
         .filter_map(|v| v.to_str().ok())
         .flat_map(|v| v.split(';'))
-        .find_map(|c| c.trim().strip_prefix("tt_session=").map(str::to_string))
+        .find_map(|c| c.trim().strip_prefix(COOKIE).and_then(|v| v.strip_prefix('=')).map(str::to_string))
         .filter(|t| !t.is_empty())
 }
 

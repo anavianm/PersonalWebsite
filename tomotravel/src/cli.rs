@@ -1,5 +1,5 @@
 //! Admin CLI. Link-printing commands emit exactly one line (the secret link) on stdout.
-use crate::db::{Db, ImportMode, InviteKind, PreloadError};
+use crate::db::{Db, ImportMode, InviteKind, PreloadError, MAX_LEGS};
 use crate::model::Leg;
 use clap::{Parser, Subcommand};
 use time::{format_description::well_known::Iso8601, OffsetDateTime};
@@ -80,13 +80,14 @@ pub fn run(cli: Cli) -> Result<String, String> {
                 Ok(n) => Ok(format!("preloaded {n} flights on invite {label}\n")),
                 Err(PreloadError::NoOpenInvite) => Err(format!("no open invite with label: {label}")),
                 Err(PreloadError::Ambiguous) => Err(format!("several open invites with label: {label}")),
+                Err(PreloadError::TooManyLegs) => Err(format!("too many flights: the limit is {MAX_LEGS} per account")),
             }
         }
         Cmd::Import { username, file, replace } => {
             let u = db.user_by_name(&username).map_err(e)?.ok_or_else(|| no_user(&username))?;
             let legs = read_csv(&file)?;
             let mode = if replace { ImportMode::Replace } else { ImportMode::Add };
-            let (added, skipped) = db.import(u.id, &legs, mode).map_err(e)?;
+            let (added, skipped) = db.import(u.id, &legs, mode).map_err(e)?.map_err(|c| c.to_string())?;
             Ok(format!("imported {added}, skipped {skipped}\n"))
         }
         Cmd::Reset { username } => {

@@ -24,7 +24,7 @@ fn setup() -> T {
     let shell = dir.path().join("shell.html");
     std::fs::write(&shell, SHELL).unwrap();
     let db = Db::open(":memory:").unwrap();
-    let router = app(AppState { db: db.clone(), shell_path: shell, base_url: BASE.into() });
+    let router = app(AppState { db: db.clone(), shell_path: shell, base_url: BASE.into(), shell_cache: Default::default() });
     T { db, router, _dir: dir }
 }
 
@@ -40,7 +40,7 @@ impl Resp {
     }
     fn session_cookie(&self) -> Option<String> {
         self.headers.get_all(header::SET_COOKIE).iter().map(|v| v.to_str().unwrap().to_string()).find(|c| {
-            c.starts_with("tt_session=") && !c.starts_with("tt_session=;")
+            c.starts_with("__Host-tt_session=") && !c.starts_with("__Host-tt_session=;")
         })
     }
 }
@@ -82,7 +82,7 @@ fn enc(s: &str) -> String {
         .collect()
 }
 
-/// Redeems a fresh invite through the web flow; returns the `tt_session=...` cookie pair.
+/// Redeems a fresh invite through the web flow; returns the `__Host-tt_session=...` cookie pair.
 async fn signup(t: &T, name: &str) -> String {
     let tok = t.db.create_invite(name, InviteKind::Invite).unwrap();
     let r = send(t, form(&format!("/invite/{tok}"), None, &format!("username={name}&password={PW}&password2={PW}"))).await;
@@ -152,7 +152,7 @@ async fn no_session_root_is_login() {
     assert!(r.body.contains("action=\"/login\""), "{}", r.body);
     assert!(!r.body.contains("SHELL"));
     // a stale cookie is just "not logged in"
-    let r = send(&t, get("/", Some("tt_session=bogus"))).await;
+    let r = send(&t, get("/", Some("__Host-tt_session=bogus"))).await;
     assert!(r.body.contains("action=\"/login\""));
 }
 
@@ -173,7 +173,7 @@ async fn unknown_path_404() {
 #[tokio::test]
 async fn data_json_without_session_404() {
     let t = setup();
-    for c in [None, Some("tt_session=bogus")] {
+    for c in [None, Some("__Host-tt_session=bogus")] {
         for p in ["/data.json", "/data", "/share", "/data/export.csv", "/data/template.csv"] {
             let r = send(&t, get(p, c)).await;
             assert_eq!(r.status, StatusCode::NOT_FOUND, "{p}");
@@ -198,8 +198,8 @@ async fn share_view_has_no_header_and_owner_data() {
     let t = setup();
     let a = signup(&t, "alice").await;
     let b = signup(&t, "bob").await;
-    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap();
-    t.db.add_leg(uid(&t, "bob"), &leg("BobAir")).unwrap();
+    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap().unwrap();
+    t.db.add_leg(uid(&t, "bob"), &leg("BobAir")).unwrap().unwrap();
     let _ = make_share(&t, &b).await;
     let tok = make_share(&t, &a).await;
 
@@ -223,7 +223,7 @@ async fn share_view_has_no_header_and_owner_data() {
 async fn share_cannot_post() {
     let t = setup();
     let a = signup(&t, "alice").await;
-    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap();
+    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap().unwrap();
     let tok = make_share(&t, &a).await;
     for p in ["/legs".to_string(), format!("/s/{tok}/"), format!("/s/{tok}/data.json"), "/share/delete".into(), "/data/import".into()] {
         let r = send(&t, form(&p, None, &leg_form("Evil"))).await;
@@ -231,7 +231,7 @@ async fn share_cannot_post() {
         assert_eq!(r.body, NOTFOUND);
     }
     // a share token used as a session cookie is not a session
-    let r = send(&t, form("/legs", Some(&format!("tt_session={tok}")), &leg_form("Evil"))).await;
+    let r = send(&t, form("/legs", Some(&format!("__Host-tt_session={tok}")), &leg_form("Evil"))).await;
     assert_eq!(r.status, StatusCode::NOT_FOUND);
     assert_eq!(t.db.legs(uid(&t, "alice")).unwrap().len(), 1);
     assert_eq!(send(&t, get(&format!("/s/{tok}/"), None)).await.status, StatusCode::OK);
@@ -313,7 +313,7 @@ async fn new_user_root_redirects_to_data() {
     assert!(r.body.contains("Add your first flight"));
 
     // once there is a leg, / is the shell with the header bar
-    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap();
+    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap().unwrap();
     let r = send(&t, get("/", Some(&a))).await;
     assert_eq!(r.status, StatusCode::OK);
     assert!(r.body.contains("<p>SHELL</p>") && r.body.contains("Log out") && !r.body.contains("TT_HEADER"));
@@ -343,8 +343,12 @@ async fn invite_flow_logs_in() {
     for part in ["HttpOnly", "Secure", "SameSite=Lax", "Path=/", "Max-Age=2592000"] {
         assert!(c.contains(part), "{c}");
     }
+    assert!(!c.to_ascii_lowercase().contains("domain="), "__Host- cookies have no Domain: {c}");
     let cookie = c.split(';').next().unwrap().to_string();
     assert_eq!(send(&t, get("/data", Some(&cookie))).await.status, StatusCode::OK);
+    // the old cookie name is not a session any more
+    let old = cookie.replacen("__Host-tt_session=", "tt_session=", 1);
+    assert_eq!(send(&t, get("/data", Some(&old))).await.status, StatusCode::NOT_FOUND);
 
     // single use
     assert_eq!(send(&t, get(&format!("/invite/{tok}"), None)).await.status, StatusCode::NOT_FOUND);
@@ -358,7 +362,11 @@ async fn invite_flow_logs_in() {
     let r = send(&t, form("/logout", Some(&cookie), "")).await;
     assert_eq!(r.status, StatusCode::SEE_OTHER);
     let cleared = r.headers.get(header::SET_COOKIE).unwrap().to_str().unwrap();
-    assert!(cleared.starts_with("tt_session=;") && cleared.contains("Max-Age=0"), "{cleared}");
+    assert!(cleared.starts_with("__Host-tt_session=;") && cleared.contains("Max-Age=0"), "{cleared}");
+    for part in ["Secure", "Path=/"] {
+        assert!(cleared.contains(part), "{cleared}");
+    }
+    assert!(!cleared.to_ascii_lowercase().contains("domain="), "{cleared}");
     assert_eq!(send(&t, get("/data", Some(&cookie))).await.status, StatusCode::NOT_FOUND);
 
     // reset link: password only, old sessions die
@@ -518,7 +526,7 @@ async fn xss_escaped() {
     assert!(!r.body.contains("<script>x</script>"));
     assert!(t.db.legs(uid(&t, "alice")).unwrap().is_empty());
     // a value stored before the check (straight into the DB) is still escaped in the pages
-    t.db.add_leg(uid(&t, "alice"), &leg("<script>x</script>")).unwrap();
+    t.db.add_leg(uid(&t, "alice"), &leg("<script>x</script>")).unwrap().unwrap();
     let id = t.db.legs(uid(&t, "alice")).unwrap()[0].id;
     for p in ["/data".to_string(), format!("/data?edit={id}")] {
         let r = send(&t, get(&p, Some(&a))).await;
@@ -533,7 +541,7 @@ async fn xss_escaped() {
 async fn data_forms_suggest_airlines_and_aircraft() {
     let t = setup();
     let a = signup(&t, "alice").await;
-    t.db.add_leg(uid(&t, "alice"), &leg("Japan Airlines")).unwrap();
+    t.db.add_leg(uid(&t, "alice"), &leg("Japan Airlines")).unwrap().unwrap();
     let id = t.db.legs(uid(&t, "alice")).unwrap()[0].id;
     for (p, forms) in [("/data".to_string(), 1), (format!("/data?edit={id}"), 2)] {
         let r = send(&t, get(&p, Some(&a))).await;
@@ -622,7 +630,7 @@ async fn shell_without_marker_gets_header_after_body() {
     let t = setup();
     std::fs::write(t._dir.path().join("shell.html"), "<html><BODY class=\"x\"><p>NEW</p></BODY></html>").unwrap();
     let a = signup(&t, "alice").await;
-    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap();
+    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap().unwrap();
     let r = send(&t, get("/", Some(&a))).await;
     let i = r.body.find("<BODY class=\"x\">").unwrap() + "<BODY class=\"x\">".len();
     assert!(r.body[i..].contains("Log out") && r.body[i..].find("Log out").unwrap() < r.body[i..].find("<p>NEW</p>").unwrap());
@@ -642,4 +650,196 @@ async fn invite_with_preload_lands_with_flights() {
     let r = send(&t, get("/data.json", Some(&cookie))).await;
     assert_eq!(r.status, StatusCode::OK);
     assert!(r.body.contains("JL5"), "{}", r.body);
+}
+
+// ---------------------------------------------------------------- body limits, timeouts, load shedding (B1)
+
+/// A request body that never sends anything (a client that stalls mid-upload).
+struct Stalled;
+
+impl axum::body::HttpBody for Stalled {
+    type Data = axum::body::Bytes;
+    type Error = std::convert::Infallible;
+    fn poll_frame(
+        self: std::pin::Pin<&mut Self>,
+        _: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<Option<Result<http_body::Frame<Self::Data>, Self::Error>>> {
+        std::task::Poll::Pending
+    }
+}
+
+fn stalled_login() -> Request<Body> {
+    Request::post("/login")
+        .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+        .header(header::ORIGIN, BASE)
+        .header(header::CONTENT_LENGTH, "100")
+        .body(Body::new(Stalled))
+        .unwrap()
+}
+
+#[tokio::test]
+async fn oversized_form_body_404() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let pad = "a".repeat(9 * 1024);
+    let r = send(&t, form("/legs", Some(&a), &format!("{}&pad={pad}", leg_form("Big Air")))).await;
+    assert_eq!(r.status, StatusCode::NOT_FOUND);
+    assert_eq!(r.body, NOTFOUND);
+    assert!(t.db.legs(uid(&t, "alice")).unwrap().is_empty());
+    // the password forms take 32 KiB (long non-ASCII passwords), not more
+    let big = "a".repeat(33 * 1024);
+    let r = send(&t, form("/login", None, &format!("username=alice&password={PW}&pad={big}"))).await;
+    assert_eq!(r.status, StatusCode::NOT_FOUND);
+    assert_eq!(r.body, NOTFOUND);
+    let tok = t.db.create_invite("x", InviteKind::Invite).unwrap();
+    let r = send(&t, form(&format!("/invite/{tok}"), None, &format!("username=bob&password={PW}&password2={PW}&pad={big}"))).await;
+    assert_eq!(r.status, StatusCode::NOT_FOUND);
+    assert!(t.db.user_by_name("bob").unwrap().is_none());
+    // a normal-sized form still works
+    let r = send(&t, form("/legs", Some(&a), &leg_form("Small Air"))).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER, "{}", r.body);
+}
+
+#[tokio::test]
+async fn import_accepts_1_5_mb() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    // 4000 rows padded with spaces (trimmed by the CSV reader): ~1.5 MB
+    let mut csv = String::from("date,flight,airline,from,to,aircraft,status,trip\n");
+    let pad = " ".repeat(330);
+    for i in 0..4000 {
+        csv.push_str(&format!("2025-01-10,F{i},JAL,JFK,HND,{pad},flown,\n"));
+    }
+    assert!(csv.len() > 1_400_000 && csv.len() < 1_700_000, "{}", csv.len());
+    let (ct, body) = multipart(&csv, "add");
+    let req = Request::post("/data/import")
+        .header(header::CONTENT_TYPE, ct)
+        .header(header::ORIGIN, BASE)
+        .header(header::COOKIE, &a)
+        .body(Body::from(body))
+        .unwrap();
+    let r = send(&t, req).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER, "{}", &r.body[..r.body.len().min(500)]);
+    assert_eq!(t.db.legs(uid(&t, "alice")).unwrap().len(), 4000);
+}
+
+#[tokio::test(start_paused = true)]
+async fn stalled_body_times_out() {
+    let t = setup();
+    let r = tokio::time::timeout(std::time::Duration::from_secs(60), send(&t, stalled_login())).await;
+    let r = r.expect("a stalled body must not hold the request open for a minute");
+    assert!(r.status == StatusCode::REQUEST_TIMEOUT || r.status == StatusCode::NOT_FOUND, "{}", r.status);
+    assert_eq!(r.headers.get("x-robots-tag").unwrap(), "noindex, nofollow");
+}
+
+#[tokio::test]
+async fn overload_sheds_with_503() {
+    let t = setup();
+    // 8 requests stuck reading their bodies take every slot
+    let stuck: Vec<_> = (0..8).map(|_| tokio::spawn(t.router.clone().oneshot(stalled_login()))).collect();
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    let r = tokio::time::timeout(std::time::Duration::from_secs(5), send(&t, get("/robots.txt", None)))
+        .await
+        .expect("the 9th request must be refused at once, not queued");
+    assert_eq!(r.status, StatusCode::SERVICE_UNAVAILABLE);
+    assert!(r.body.len() < 200 && !r.body.contains("alice"), "{}", r.body);
+    assert_eq!(r.headers.get("x-robots-tag").unwrap(), "noindex, nofollow");
+    for h in stuck {
+        h.abort();
+    }
+    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    assert_eq!(send(&t, get("/robots.txt", None)).await.status, StatusCode::OK);
+}
+
+// ---------------------------------------------------------------- per-user leg cap (B3)
+
+fn many_legs(n: usize) -> Vec<Leg> {
+    (0..n).map(|i| Leg { flight: format!("C{i}"), ..leg("CapAir") }).collect()
+}
+
+#[tokio::test]
+async fn leg_cap_on_add_form() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let _ = t.db.import(uid(&t, "alice"), &many_legs(5000), tomotravel::db::ImportMode::Replace).unwrap().unwrap();
+    assert_eq!(t.db.legs(uid(&t, "alice")).unwrap().len(), 5000);
+    let r = send(&t, form("/legs", Some(&a), &leg_form("One Too Many"))).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+    assert!(r.body.contains("5000"), "{}", &r.body[..r.body.len().min(2000)]);
+    assert_eq!(t.db.legs(uid(&t, "alice")).unwrap().len(), 5000);
+}
+
+#[tokio::test]
+async fn leg_cap_on_import() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let _ = t.db.import(uid(&t, "alice"), &many_legs(4999), tomotravel::db::ImportMode::Replace).unwrap().unwrap();
+    let csv = "date,flight,airline,from,to,aircraft,status,trip\n2025-01-10,N1,JAL,JFK,HND,,flown,\n2025-01-11,N2,JAL,HND,JFK,,flown,\n";
+    let (ct, body) = multipart(csv, "add");
+    let req = Request::post("/data/import")
+        .header(header::CONTENT_TYPE, ct)
+        .header(header::ORIGIN, BASE)
+        .header(header::COOKIE, &a)
+        .body(Body::from(body))
+        .unwrap();
+    let r = send(&t, req).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+    assert!(r.body.contains("5000"), "{}", &r.body[..r.body.len().min(2000)]);
+    assert_eq!(t.db.legs(uid(&t, "alice")).unwrap().len(), 4999);
+}
+
+#[tokio::test]
+async fn leg_cap_on_preload() {
+    let t = setup();
+    let _tok = t.db.create_invite("dave", InviteKind::Invite).unwrap();
+    assert!(t.db.preload_invite("dave", &many_legs(5001)).unwrap().is_err(), "preload over the cap accepted");
+}
+
+// ---------------------------------------------------------------- shell cache (B6)
+
+#[tokio::test]
+async fn shell_served_gzipped_from_cache_and_reloaded_on_change() {
+    use std::io::Read;
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap().unwrap();
+    let tok = make_share(&t, &a).await;
+    let gz = |path: &str, cookie: Option<&str>| {
+        let mut b = Request::get(path).header(header::ACCEPT_ENCODING, "gzip");
+        if let Some(c) = cookie {
+            b = b.header(header::COOKIE, c);
+        }
+        b.body(Body::empty()).unwrap()
+    };
+    async fn raw(t: &T, req: Request<Body>) -> (HeaderMap, Vec<u8>) {
+        let r = t.router.clone().oneshot(req).await.unwrap();
+        let h = r.headers().clone();
+        (h, r.into_body().collect().await.unwrap().to_bytes().to_vec())
+    }
+    let gunzip = |b: &[u8]| {
+        let mut s = String::new();
+        flate2::read::GzDecoder::new(b).read_to_string(&mut s).unwrap();
+        s
+    };
+    for _ in 0..2 {
+        let (h, b) = raw(&t, gz("/", Some(&a))).await;
+        assert_eq!(h[header::CONTENT_ENCODING], "gzip");
+        assert_eq!(h[header::VARY], "accept-encoding");
+        let html = gunzip(&b);
+        assert!(html.contains("<p>SHELL</p>") && html.contains("Log out"), "{html}");
+        let (h, b) = raw(&t, gz(&format!("/s/{tok}/"), None)).await;
+        assert_eq!(h[header::CONTENT_ENCODING], "gzip");
+        let html = gunzip(&b);
+        assert!(html.contains("<p>SHELL</p>") && !html.contains("Log out") && !html.contains("TT_HEADER"), "{html}");
+    }
+    // no gzip: plain html, same content
+    let r = send(&t, get("/", Some(&a))).await;
+    assert!(r.headers.get(header::CONTENT_ENCODING).is_none());
+    assert!(r.body.contains("<p>SHELL</p>") && r.body.contains("Log out"));
+    // a redeployed shell is picked up without a restart
+    std::fs::write(t._dir.path().join("shell.html"), "<html><body><!--TT_HEADER--><p>REDEPLOYED SHELL</p></body></html>").unwrap();
+    let (_, b) = raw(&t, gz("/", Some(&a))).await;
+    assert!(gunzip(&b).contains("REDEPLOYED"));
+    let r = send(&t, get(&format!("/s/{tok}/"), None)).await;
+    assert!(r.body.contains("REDEPLOYED") && !r.body.contains("Log out"));
 }

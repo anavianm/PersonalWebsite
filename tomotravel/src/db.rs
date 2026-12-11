@@ -13,6 +13,18 @@ pub type Result<T> = std::result::Result<T, rusqlite::Error>;
 const INVITE_SECS: i64 = 14 * 86400;
 const SESSION_SECS: i64 = 30 * 86400;
 const THROTTLE_KEEP_SECS: i64 = 86400;
+/// Most legs one user can store (web form, CSV import, invite preload, admin import).
+pub const MAX_LEGS: usize = 5000;
+
+/// A write would take the user over `MAX_LEGS`; nothing was written.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TooManyLegs;
+
+impl std::fmt::Display for TooManyLegs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "too many flights: the limit is {MAX_LEGS} per account")
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InviteKind {
@@ -40,6 +52,8 @@ pub enum PreloadError {
     /// No unused, unexpired Invite-kind invite with that label.
     NoOpenInvite,
     Ambiguous,
+    /// More than `MAX_LEGS` legs.
+    TooManyLegs,
 }
 
 impl From<rusqlite::Error> for RedeemError {
@@ -163,6 +177,10 @@ fn refresh_cache(c: &Connection, uid: i64) -> Result<()> {
     Ok(())
 }
 
+fn leg_count(c: &Connection, uid: i64) -> Result<usize> {
+    c.query_row("SELECT COUNT(*) FROM legs WHERE user_id=?1", [uid], |r| r.get::<_, i64>(0)).map(|n| n as usize)
+}
+
 fn insert_leg(c: &Connection, uid: i64, l: &Leg) -> Result<i64> {
     c.execute(
         "INSERT INTO legs(user_id,date,flight,airline,from_code,to_code,aircraft,status,trip) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)",
@@ -266,6 +284,10 @@ impl Db {
             if let Some(json) = pre {
                 let legs: Vec<Leg> = serde_json::from_str(&json)
                     .map_err(|e| RedeemError::Db(format!("bad preload: {e}")))?;
+                if legs.len() > MAX_LEGS {
+                    // preload_invite refuses these; only a hand-edited db gets here. Nothing is written.
+                    return Err(RedeemError::Db(format!("preload has {} legs, over the cap of {MAX_LEGS}", legs.len())));
+                }
                 for l in &legs {
                     insert_leg(&tx, uid, l)?;
                 }
@@ -286,6 +308,9 @@ impl Db {
 
     /// Attach `legs` to the single open Invite-kind invite labelled `label`, replacing any earlier preload.
     pub fn preload_invite(&self, label: &str, legs: &[Leg]) -> Result<std::result::Result<usize, PreloadError>> {
+        if legs.len() > MAX_LEGS {
+            return Ok(Err(PreloadError::TooManyLegs));
+        }
         let mut c = self.lock();
         let tx = c.transaction()?;
         let mut st = tx.prepare(
@@ -349,12 +374,13 @@ impl Db {
 
     // ---- sessions ----
 
+    /// Also deletes every expired session (all users), so the table does not grow without bound.
     pub fn create_session(&self, user_id: i64) -> Result<String> {
         let (plain, h) = token::new();
-        self.lock().execute(
-            "INSERT INTO sessions(token_hash,user_id,expires) VALUES(?1,?2,?3)",
-            params![h, user_id, self.now() + SESSION_SECS],
-        )?;
+        let now = self.now();
+        let c = self.lock();
+        c.execute("DELETE FROM sessions WHERE expires<=?1", [now])?;
+        c.execute("INSERT INTO sessions(token_hash,user_id,expires) VALUES(?1,?2,?3)", params![h, user_id, now + SESSION_SECS])?;
         Ok(plain)
     }
 
@@ -380,13 +406,16 @@ impl Db {
         read_legs(&self.lock(), user_id)
     }
 
-    pub fn add_leg(&self, user_id: i64, l: &Leg) -> Result<i64> {
+    pub fn add_leg(&self, user_id: i64, l: &Leg) -> Result<std::result::Result<i64, TooManyLegs>> {
         let mut c = self.lock();
         let tx = c.transaction()?;
+        if leg_count(&tx, user_id)? >= MAX_LEGS {
+            return Ok(Err(TooManyLegs));
+        }
         let id = insert_leg(&tx, user_id, l)?;
         refresh_cache(&tx, user_id)?;
         tx.commit()?;
-        Ok(id)
+        Ok(Ok(id))
     }
 
     /// False if the leg does not exist or belongs to someone else.
@@ -417,12 +446,17 @@ impl Db {
     }
 
     /// Returns (added, skipped). Add skips rows equal on (date, flight, from, to), including repeats within the batch.
-    pub fn import(&self, user_id: i64, legs: &[Leg], mode: ImportMode) -> Result<(usize, usize)> {
+    /// `TooManyLegs` (nothing written) if the user would end up with more than `MAX_LEGS`.
+    pub fn import(&self, user_id: i64, legs: &[Leg], mode: ImportMode) -> Result<std::result::Result<(usize, usize), TooManyLegs>> {
         let mut c = self.lock();
         let tx: Transaction = c.transaction()?;
         if mode == ImportMode::Replace {
+            if legs.len() > MAX_LEGS {
+                return Ok(Err(TooManyLegs));
+            }
             tx.execute("DELETE FROM legs WHERE user_id=?1", [user_id])?;
         }
+        let have = leg_count(&tx, user_id)?;
         let (mut added, mut skipped) = (0, 0);
         for l in legs {
             if mode == ImportMode::Add {
@@ -436,12 +470,15 @@ impl Db {
                     continue;
                 }
             }
+            if have + added >= MAX_LEGS {
+                return Ok(Err(TooManyLegs)); // tx dropped: rolled back
+            }
             insert_leg(&tx, user_id, l)?;
             added += 1;
         }
         refresh_cache(&tx, user_id)?;
         tx.commit()?;
-        Ok((added, skipped))
+        Ok(Ok((added, skipped)))
     }
 
     /// Cached data.json; rebuilt (and re-stored) if missing or built by another BUILD_VERSION. Never empty.
@@ -598,6 +635,72 @@ mod tests {
         assert_eq!(db.redeem_invite(&r, "", "X"), Err(RedeemError::NotFound));
     }
 
+    fn legs_n(n: usize, tag: &str) -> Vec<Leg> {
+        (0..n).map(|i| leg("2026-01-01", &format!("{tag}{i}"), "HND", "LHR")).collect()
+    }
+
+    #[test]
+    fn leg_cap_add_leg() {
+        let (db, _) = mk();
+        let a = user(&db, "alice");
+        assert_eq!(db.import(a, &legs_n(MAX_LEGS - 1, "X"), ImportMode::Add).unwrap(), Ok((MAX_LEGS - 1, 0)));
+        assert!(db.add_leg(a, &leg("2026-02-01", "LAST", "HND", "LHR")).unwrap().is_ok());
+        assert_eq!(db.add_leg(a, &leg("2026-02-02", "OVER", "HND", "LHR")).unwrap(), Err(TooManyLegs));
+        assert_eq!(db.legs(a).unwrap().len(), MAX_LEGS);
+        let b = user(&db, "bob"); // per user
+        assert!(db.add_leg(b, &leg("2026-02-02", "B1", "HND", "LHR")).unwrap().is_ok());
+    }
+
+    #[test]
+    fn leg_cap_import_add_and_replace() {
+        let (db, _) = mk();
+        let a = user(&db, "alice");
+        db.import(a, &legs_n(MAX_LEGS - 1, "X"), ImportMode::Add).unwrap().unwrap();
+        let before = cache_row(&db, a).unwrap();
+        // two new: over the cap, nothing written
+        assert_eq!(db.import(a, &legs_n(2, "N"), ImportMode::Add).unwrap(), Err(TooManyLegs));
+        assert_eq!(db.legs(a).unwrap().len(), MAX_LEGS - 1);
+        assert_eq!(cache_row(&db, a).unwrap(), before);
+        // duplicates are skipped, not counted: one new + one dup fits exactly
+        let mut one = legs_n(1, "N");
+        one.push(leg("2026-01-01", "X0", "HND", "LHR"));
+        assert_eq!(db.import(a, &one, ImportMode::Add).unwrap(), Ok((1, 1)));
+        // replace: up to the cap is fine, over it changes nothing
+        assert_eq!(db.import(a, &legs_n(MAX_LEGS + 1, "R"), ImportMode::Replace).unwrap(), Err(TooManyLegs));
+        assert_eq!(db.legs(a).unwrap().len(), MAX_LEGS);
+        assert_eq!(db.import(a, &legs_n(MAX_LEGS, "R"), ImportMode::Replace).unwrap(), Ok((MAX_LEGS, 0)));
+    }
+
+    #[test]
+    fn leg_cap_preload_and_redeem() {
+        let (db, _) = mk();
+        let tok = db.create_invite("carol", InviteKind::Invite).unwrap();
+        assert_eq!(db.preload_invite("carol", &legs_n(MAX_LEGS + 1, "P")).unwrap(), Err(PreloadError::TooManyLegs));
+        assert_eq!(db.preload_invite("carol", &legs_n(MAX_LEGS, "P")).unwrap(), Ok(MAX_LEGS));
+        // an oversized preload written behind preload_invite's back: redeem fails and writes nothing
+        let big = serde_json::to_string(&legs_n(MAX_LEGS + 1, "Q")).unwrap();
+        db.conn.lock().unwrap().execute("UPDATE invite_preload SET legs_json=?1", [big]).unwrap();
+        assert!(matches!(db.redeem_invite(&tok, "carol", "H"), Err(RedeemError::Db(_))));
+        assert!(db.user_by_name("carol").unwrap().is_none());
+        assert_eq!(count(&db, "legs"), 0);
+        assert_eq!(db.invite_kind(&tok).unwrap(), Some(InviteKind::Invite));
+    }
+
+    #[test]
+    fn create_session_prunes_expired() {
+        let (db, t) = mk();
+        let uid = user(&db, "alice");
+        let old = db.create_session(uid).unwrap();
+        t.fetch_add(10 * DAY, Ordering::SeqCst);
+        let mid = db.create_session(uid).unwrap();
+        t.fetch_add(21 * DAY, Ordering::SeqCst); // old expired, mid not
+        let new = db.create_session(uid).unwrap();
+        assert_eq!(count(&db, "sessions"), 2);
+        assert_eq!(db.session_user(&old).unwrap(), None);
+        assert_eq!(db.session_user(&mid).unwrap(), Some(uid));
+        assert_eq!(db.session_user(&new).unwrap(), Some(uid));
+    }
+
     #[test]
     fn session_expires_after_30_days() {
         let (db, t) = mk();
@@ -630,7 +733,7 @@ mod tests {
         let (db, _) = mk();
         let a = user(&db, "alice");
         let b = user(&db, "bobby");
-        let id = db.add_leg(a, &leg("2026-01-01", "NH1", "HND", "LHR")).unwrap();
+        let id = db.add_leg(a, &leg("2026-01-01", "NH1", "HND", "LHR")).unwrap().unwrap();
         let mut l = leg("2026-02-02", "NH2", "HND", "SIN");
         l.id = id;
         assert!(!db.update_leg(b, &l).unwrap());
@@ -646,16 +749,16 @@ mod tests {
     fn import_add_skips_duplicates() {
         let (db, _) = mk();
         let a = user(&db, "alice");
-        db.add_leg(a, &leg("2026-01-01", "NH1", "HND", "LHR")).unwrap();
+        db.add_leg(a, &leg("2026-01-01", "NH1", "HND", "LHR")).unwrap().unwrap();
         let new = vec![
             leg("2026-01-01", "NH1", "HND", "LHR"),
             leg("2026-01-02", "NH2", "HND", "SIN"),
         ];
-        assert_eq!(db.import(a, &new, ImportMode::Add).unwrap(), (1, 1));
+        assert_eq!(db.import(a, &new, ImportMode::Add).unwrap().unwrap(), (1, 1));
         assert_eq!(db.legs(a).unwrap().len(), 2);
         // duplicates within the batch itself are skipped too
         let dup = vec![leg("2026-03-03", "NH3", "A", "B"), leg("2026-03-03", "NH3", "A", "B")];
-        assert_eq!(db.import(a, &dup, ImportMode::Add).unwrap(), (1, 1));
+        assert_eq!(db.import(a, &dup, ImportMode::Add).unwrap().unwrap(), (1, 1));
     }
 
     #[test]
@@ -663,10 +766,10 @@ mod tests {
         let (db, _) = mk();
         let a = user(&db, "alice");
         let b = user(&db, "bobby");
-        db.add_leg(a, &leg("2026-01-01", "NH1", "HND", "LHR")).unwrap();
-        db.add_leg(b, &leg("2026-01-01", "NH1", "HND", "LHR")).unwrap();
+        db.add_leg(a, &leg("2026-01-01", "NH1", "HND", "LHR")).unwrap().unwrap();
+        db.add_leg(b, &leg("2026-01-01", "NH1", "HND", "LHR")).unwrap().unwrap();
         let new = vec![leg("2026-05-05", "NH9", "HND", "SFO")];
-        assert_eq!(db.import(a, &new, ImportMode::Replace).unwrap(), (1, 0));
+        assert_eq!(db.import(a, &new, ImportMode::Replace).unwrap().unwrap(), (1, 0));
         let ls = db.legs(a).unwrap();
         assert_eq!(ls.len(), 1);
         assert_eq!(ls[0].flight, "NH9");
@@ -700,7 +803,7 @@ mod tests {
         let a = user(&db, "alice");
         let b = user(&db, "bobby");
         for u in [a, b] {
-            db.add_leg(u, &leg("2026-01-01", "NH1", "HND", "LHR")).unwrap();
+            db.add_leg(u, &leg("2026-01-01", "NH1", "HND", "LHR")).unwrap().unwrap();
             db.create_session(u).unwrap();
             db.share_create(u).unwrap();
         }
@@ -781,16 +884,16 @@ mod tests {
     fn cache_refreshed_on_every_write() {
         let (db, _) = mk();
         let a = user(&db, "alice");
-        let id = db.add_leg(a, &leg("2026-01-01", "NH111", "HND", "LHR")).unwrap();
+        let id = db.add_leg(a, &leg("2026-01-01", "NH111", "HND", "LHR")).unwrap().unwrap();
         assert!(cache_row(&db, a).unwrap().contains("NH111"));
         let mut l = leg("2026-01-01", "NH222", "HND", "LHR");
         l.id = id;
         assert!(db.update_leg(a, &l).unwrap());
         let j = cache_row(&db, a).unwrap();
         assert!(j.contains("NH222") && !j.contains("NH111"));
-        db.import(a, &[leg("2026-02-01", "NH333", "HND", "SIN")], ImportMode::Add).unwrap();
+        db.import(a, &[leg("2026-02-01", "NH333", "HND", "SIN")], ImportMode::Add).unwrap().unwrap();
         assert!(cache_row(&db, a).unwrap().contains("NH333"));
-        db.import(a, &[leg("2026-03-01", "NH444", "HND", "SFO")], ImportMode::Replace).unwrap();
+        db.import(a, &[leg("2026-03-01", "NH444", "HND", "SFO")], ImportMode::Replace).unwrap().unwrap();
         let j = cache_row(&db, a).unwrap();
         assert!(j.contains("NH444") && !j.contains("NH222") && !j.contains("NH333"));
         let id4 = db.legs(a).unwrap()[0].id;
@@ -803,7 +906,7 @@ mod tests {
     fn stale_cache_version_rebuilds() {
         let (db, _) = mk();
         let a = user(&db, "alice");
-        db.add_leg(a, &leg("2026-01-01", "NH111", "HND", "LHR")).unwrap();
+        db.add_leg(a, &leg("2026-01-01", "NH111", "HND", "LHR")).unwrap().unwrap();
         let fresh = db.data_json(a).unwrap();
         db.conn
             .lock()
@@ -821,7 +924,7 @@ mod tests {
     fn failed_replace_import_rolls_back() {
         let (db, _) = mk();
         let a = user(&db, "alice");
-        db.add_leg(a, &leg("2026-01-01", "NH111", "HND", "LHR")).unwrap();
+        db.add_leg(a, &leg("2026-01-01", "NH111", "HND", "LHR")).unwrap().unwrap();
         let before = cache_row(&db, a).unwrap();
         db.conn
             .lock()
