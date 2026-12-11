@@ -148,26 +148,38 @@ def sprite_pairs(data):
     return sorted({l["aircraft"] + "|" + (l.get("livery") or l["airline"]) for l in data["legs"]})
 
 
+def js_json(obj, **kw):
+    """JSON for an inline <script>: every "<" (so no value can close the tag or open a comment) and U+2028/2029 are
+    written as \\u escapes. Same value once parsed."""
+    return (json.dumps(obj, ensure_ascii=False, **kw)
+            .replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+
+
+def _read_json(f):
+    return json.loads(f.read_text())
+
+
 def build_page(baked=True, private_liveries=True):
     v = HERE / "vendor"
+    css = font_face() + (HERE / "app.css").read_text()
+    assert "</style" not in css.lower(), "CSS contains </style"
     parts = {
-        "/*__CSS__*/": font_face() + (HERE / "app.css").read_text(),
+        "/*__CSS__*/": css,
         "/*__THREE__*/": (v / "three.min.js").read_text(),
         "/*__TOPOJSON__*/": (v / "topojson-client.min.js").read_text(),
-        "/*__WORLD__*/": "window.WORLD=" + (v / "countries-50m.json").read_text() + ";",
-        "/*__AIRCRAFT__*/": ("window.AIRCRAFT=" + (HERE / "aircraft" / "aircraft.json").read_text() + ";"
+        # inlined JSON goes through js_json (liveries.json holds SVG markup)
+        "/*__WORLD__*/": "window.WORLD=" + js_json(_read_json(v / "countries-50m.json"), separators=(",", ":")) + ";",
+        "/*__AIRCRAFT__*/": ("window.AIRCRAFT=" + js_json(_read_json(HERE / "aircraft" / "aircraft.json")) + ";"
                              if (HERE / "aircraft" / "aircraft.json").exists() else ""),
-        # liveries.json holds SVG markup; escape "</" so nothing in it can close the script tag
-        "/*__LIVERIES__*/": ("window.LIVERIES=" + json.dumps(liveries(private_liveries), ensure_ascii=False).replace("</", "<\\/") + ";"
+        "/*__LIVERIES__*/": ("window.LIVERIES=" + js_json(liveries(private_liveries)) + ";"
                              if (HERE / "aircraft" / "liveries.json").exists() else ""),
         "/*__PLANE__*/": (HERE / "aircraft" / "plane.js").read_text() if (HERE / "aircraft" / "plane.js").exists() else "",
         "/*__SPRITE__*/": (HERE / "aircraft" / "sprite.js").read_text() if (HERE / "aircraft" / "sprite.js").exists() else "",
-        "/*__SPRITES__*/": "window.SPRITE_CACHE=" + json.dumps(sprite_cache() if baked else {}, separators=(",", ":")) + ";",
+        "/*__SPRITES__*/": "window.SPRITE_CACHE=" + js_json(sprite_cache() if baked else {}, separators=(",", ":")) + ";",
         # trains/buses sprites (window.TrainSprite); optional, and not part of the baked plane cache or its hash
         "/*__TRAINSPRITE__*/": (HERE / "trains" / "trainsprite.js").read_text() if (HERE / "trains" / "trainsprite.js").exists() else "",
         # public specs per train / bus type (trains/vehicles.json), shown in the ride panel and Stats
-        "/*__VEHICLES__*/": ("window.VEHICLES=" + json.dumps(json.loads((HERE / "trains" / "vehicles.json").read_text()), ensure_ascii=False,
-                                                       separators=(",", ":")).replace("</", "<\\/") + ";"
+        "/*__VEHICLES__*/": ("window.VEHICLES=" + js_json(_read_json(HERE / "trains" / "vehicles.json"), separators=(",", ":")) + ";"
                              if (HERE / "trains" / "vehicles.json").exists() else ""),
         "/*__APP__*/": (HERE / "app.js").read_text(),
     }
@@ -191,7 +203,12 @@ if __name__ == "__main__":
         print(f"sprites.json: {len(merged)} sprites")
         sys.exit(0)
     if sys.argv[1:2] == ["--public"]:  # shell for tomotravel: no sprites, public liveries only, reads/writes nothing else
-        pathlib.Path(sys.argv[2]).write_text(build_page(baked=False, private_liveries=False))
+        html = build_page(baked=False, private_liveries=False)
+        # tomotravel's header has a same-origin logout form; under no-referrer Chrome sends "Origin: null" and the
+        # server's origin check refuses it. same-origin still sends no Referer to other sites.
+        meta = '<meta name="referrer" content="no-referrer">'
+        assert html.count(meta) == 1, "template referrer meta"
+        pathlib.Path(sys.argv[2]).write_text(html.replace(meta, '<meta name="referrer" content="same-origin">'))
         sys.exit(0)
     OUT.mkdir(exist_ok=True)
     (OUT / "index.html").write_text(build_page())

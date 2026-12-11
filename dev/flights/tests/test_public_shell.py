@@ -4,6 +4,7 @@ import json, pathlib, re, shutil, subprocess, sys, tempfile
 
 SRC = pathlib.Path(__file__).resolve().parent.parent
 PRIV_KEY, FAKE_SPRITE = "Test Private Air", "Fake Type|Test Private Air"
+BREAK = "</script><script>window.__pwned=1</script><!-- \u2028 \u2029"
 
 
 def run(tree, *args):
@@ -16,7 +17,8 @@ with tempfile.TemporaryDirectory() as td:
     shutil.copytree(SRC, tree, ignore=shutil.ignore_patterns("__pycache__", "tests", "tools"))
     sys.path.insert(0, str(tree))
     import importlib; build = importlib.import_module("build")
-    (tree / "aircraft" / "liveries.private.json").write_text(json.dumps({PRIV_KEY: {"svg": "<g/>"}}))
+    # the private livery also carries a script-tag breakout and U+2028 (inlined JSON must escape both)
+    (tree / "aircraft" / "liveries.private.json").write_text(json.dumps({PRIV_KEY: {"svg": "<g/>", "note": BREAK}}))
     (tree / "sprites.json").write_text(json.dumps({"hash": build.sprite_hash(), "sprites": {FAKE_SPRITE: "data:fake"}}))
     # would crash build_data / be read if --public touched them
     (tree / "flights.csv").write_text("garbage,not,a,real,header\n1,2\n")
@@ -26,6 +28,24 @@ with tempfile.TemporaryDirectory() as td:
     # the test can see a leak: the normal build includes both private items
     normal = build.build_page()
     assert PRIV_KEY in normal and FAKE_SPRITE in normal, "normal build should include the synthetic private data"
+    # js_json: no "<" from inlined JSON, no raw U+2028/2029, and the value is unchanged once parsed
+    assert "__pwned" in normal and "</script><script>window.__pwned" not in normal
+    assert "\u2028" not in normal and "\u2029" not in normal, "raw U+2028/2029 in the page"
+    liv = re.search(r"window\.LIVERIES=(.*?);</script>", normal).group(1)
+    assert "<" not in liv and json.loads(liv)[PRIV_KEY]["note"] == BREAK, "LIVERIES not escaped / not the same value"
+    for name in ("WORLD", "AIRCRAFT", "VEHICLES", "SPRITE_CACHE"):
+        m = re.search(r"window\." + name + r"=(.*?);</script>", normal)
+        assert m and "<" not in m.group(1), name + " inlined with a raw <"
+        json.loads(m.group(1))
+    # CSS can not close the style element
+    css = (tree / "app.css").read_text()
+    (tree / "app.css").write_text(css + "\n/* </style><script>x()</script> */\n")
+    try:
+        build.build_page()
+        raise SystemExit("FAIL: build_page accepted CSS with </style")
+    except AssertionError as e:
+        assert "</style" in str(e), e
+    (tree / "app.css").write_text(css)
 
     out = td / "out" / "shell.html"
     out.parent.mkdir()
@@ -40,6 +60,9 @@ with tempfile.TemporaryDirectory() as td:
     assert not (tree.parent.parent / "flights").exists() and not (tree / "flights").exists()
     assert not (tree.parent / "flights").exists(), "--public wrote flights/"
     assert "window.LIVERIES=" in html and "ANA" in html  # public liveries still there
+    # the tomotravel header's logout form POSTs same-origin: with no-referrer Chrome sends "Origin: null" (-> 404)
+    assert '<meta name="referrer" content="same-origin">' in html and "no-referrer" not in html, "public shell referrer policy"
+    assert '<meta name="referrer" content="no-referrer">' in normal, "normal build keeps no-referrer"
 
 # parity guard: the Rust build_data port must match build.py's build_data() on the committed fixture.
 # Regenerate expected.json from Python and diff against the committed copy.
