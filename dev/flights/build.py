@@ -5,6 +5,7 @@
 
 Writes:
   flights/index.html  page code + vendored libraries, no personal data (committed)
+  --public OUT.html   shell only (no sprites, no private liveries) for the tomotravel server
   flights/data.json   legs and trips from flights.csv + trips.json (git-ignored; upload with scp)
 """
 import base64, csv, hashlib, json, math, pathlib, sys
@@ -14,7 +15,9 @@ OUT = HERE.parent.parent / "flights"
 
 # airports used by the data: {"IATA": [lat, lon, city, country]}. The list itself shows where the user has
 # flown, so it lives in a git-ignored airports.json next to flights.csv (public repo).
-_AP = json.loads((HERE / "airports.json").read_text()) if (HERE / "airports.json").exists() else {}
+# (--public builds only the shell and never reads private files, airports.json included)
+_AP = {} if "--public" in sys.argv else (
+    json.loads((HERE / "airports.json").read_text()) if (HERE / "airports.json").exists() else {})
 AIRPORTS = {k: tuple(v[:3]) for k, v in _AP.items()}
 COUNTRY = {k: v[3] for k, v in _AP.items()}
 
@@ -111,11 +114,11 @@ SPRITE_SOURCES = ("aircraft/plane.js", "aircraft/sprite.js", "aircraft/aircraft.
                   "aircraft/liveries.private.json")
 
 
-def liveries():
+def liveries(private=True):
     """Public liveries.json, with records from the git-ignored liveries.private.json replacing those of the same key."""
     out = json.loads((HERE / "aircraft" / "liveries.json").read_text())
     priv = HERE / "aircraft" / "liveries.private.json"
-    if priv.exists():
+    if private and priv.exists():
         out.update({k: v for k, v in json.loads(priv.read_text()).items() if not k.startswith("_")})
     return out
 
@@ -141,7 +144,7 @@ def sprite_pairs(data):
     return sorted({l["aircraft"] + "|" + (l.get("livery") or l["airline"]) for l in data["legs"]})
 
 
-def build_page(baked=True):
+def build_page(baked=True, private_liveries=True):
     v = HERE / "vendor"
     parts = {
         "/*__CSS__*/": font_face() + (HERE / "app.css").read_text(),
@@ -151,7 +154,7 @@ def build_page(baked=True):
         "/*__AIRCRAFT__*/": ("window.AIRCRAFT=" + (HERE / "aircraft" / "aircraft.json").read_text() + ";"
                              if (HERE / "aircraft" / "aircraft.json").exists() else ""),
         # liveries.json holds SVG markup; escape "</" so nothing in it can close the script tag
-        "/*__LIVERIES__*/": ("window.LIVERIES=" + json.dumps(liveries(), ensure_ascii=False).replace("</", "<\\/") + ";"
+        "/*__LIVERIES__*/": ("window.LIVERIES=" + json.dumps(liveries(private_liveries), ensure_ascii=False).replace("</", "<\\/") + ";"
                              if (HERE / "aircraft" / "liveries.json").exists() else ""),
         "/*__PLANE__*/": (HERE / "aircraft" / "plane.js").read_text() if (HERE / "aircraft" / "plane.js").exists() else "",
         "/*__SPRITE__*/": (HERE / "aircraft" / "sprite.js").read_text() if (HERE / "aircraft" / "sprite.js").exists() else "",
@@ -178,6 +181,9 @@ if __name__ == "__main__":
         merged = {**sprite_cache(), **new["sprites"]}
         (HERE / "sprites.json").write_text(json.dumps({"hash": new["hash"], "sprites": merged}, separators=(",", ":")))
         print(f"sprites.json: {len(merged)} sprites")
+        sys.exit(0)
+    if sys.argv[1:2] == ["--public"]:  # shell for tomotravel: no sprites, public liveries only, reads/writes nothing else
+        pathlib.Path(sys.argv[2]).write_text(build_page(baked=False, private_liveries=False))
         sys.exit(0)
     OUT.mkdir(exist_ok=True)
     (OUT / "index.html").write_text(build_page())
