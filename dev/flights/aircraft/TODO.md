@@ -57,7 +57,7 @@ Found by comparing the models with manufacturer drawings and photos. Not fixed y
   (not on the Commons 3-view); winglet is the generic `blended` shape (height matches the drawing, cant 14° vs about 29°).
   13.7k triangles (A380 is 14.3k): the round windows (about 170 per side) are most of it.
 - ANA record: the body "ANA" title lands over the 747's upper-deck door (title avoidance ignores upper-deck doors).
-- ANA Pokémon Jet: art is flat stand-in shapes; tall art is cut into horizontal slices because a body decal is laid on
+- ANA Pokémon Jet: the full scheme now lives in the public liveries.json (moved from the git-ignored liveries.private.json on 2026-12-11, so the tomotravel friends' site shows it too). The figures are simple original mascots placed in the right spots. Nacelle decals (`"on": "nacelle"`) are new in plane.js.
   only 4 rows around the body (one tall decal cuts inside the skin). Left-side layout copied from JA8965 (1999), as no
   left-side photo of JA8962 was found; the Poké Ball nacelle logos are not drawn (no nacelle decals); three Pokémon
   wordmarks reduced to one.
