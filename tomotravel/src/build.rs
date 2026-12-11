@@ -11,6 +11,9 @@ pub fn gc_miles(a: &Airport, b: &Airport) -> i64 {
     (2.0 * 3958.8 * h.sqrt().asin()).round_ties_even() as i64
 }
 
+/// Bump when `build_data` output changes: cached data.json rows with another version are rebuilt.
+pub const BUILD_VERSION: u32 = 1;
+
 /// Legs sorted by (date, flight). Callers must validate airport codes; a leg with an unknown code gets
 /// miles 0 and its code is left out of `airports`.
 pub fn build_data(legs: &[Leg]) -> Value {

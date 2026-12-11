@@ -1,7 +1,7 @@
 //! SQLite store: accounts, invites, sessions, shares, legs, data.json cache, login throttle.
 //! Callers validate legs first (csvio::validate_leg); only usernames are checked here.
 //! Errors: `Result<T>` = `Result<T, rusqlite::Error>`.
-use crate::build::build_data;
+use crate::build::{build_data, BUILD_VERSION};
 use crate::model::{Leg, Status};
 use crate::token;
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
@@ -149,8 +149,9 @@ fn read_legs(c: &Connection, uid: i64) -> Result<Vec<Leg>> {
 fn refresh_cache(c: &Connection, uid: i64) -> Result<()> {
     let json = build_data(&read_legs(c, uid)?).to_string();
     c.execute(
-        "INSERT INTO data_cache(user_id,json) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET json=excluded.json",
-        params![uid, json],
+        "INSERT INTO data_cache(user_id,json,version) VALUES(?1,?2,?3)
+         ON CONFLICT(user_id) DO UPDATE SET json=excluded.json, version=excluded.version",
+        params![uid, json, BUILD_VERSION],
     )?;
     Ok(())
 }
@@ -170,6 +171,11 @@ impl Db {
         let v: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
         if v < 1 {
             conn.execute_batch(&format!("BEGIN; {SCHEMA_V1} PRAGMA user_version=1; COMMIT;"))?;
+        }
+        if v < 2 {
+            conn.execute_batch(
+                "BEGIN; ALTER TABLE data_cache ADD COLUMN version INTEGER NOT NULL DEFAULT 0; PRAGMA user_version=2; COMMIT;",
+            )?;
         }
         Ok(Db { conn: Arc::new(Mutex::new(conn)), clock: Arc::new(OffsetDateTime::now_utc) })
     }
@@ -230,7 +236,7 @@ impl Db {
                     params![username, pw_hash, now],
                 ) {
                     Ok(_) => tx.last_insert_rowid(),
-                    Err(rusqlite::Error::SqliteFailure(e, _)) if e.code == rusqlite::ErrorCode::ConstraintViolation => {
+                    Err(rusqlite::Error::SqliteFailure(e, _)) if e.extended_code == rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE => {
                         return Err(RedeemError::UsernameTaken)
                     }
                     Err(e) => return Err(e.into()),
@@ -372,14 +378,23 @@ impl Db {
         Ok((added, skipped))
     }
 
-    /// Cached data.json; built from current legs if no cache row. Never empty.
+    /// Cached data.json; rebuilt (and re-stored) if missing or built by another BUILD_VERSION. Never empty.
     pub fn data_json(&self, user_id: i64) -> Result<String> {
         let c = self.lock();
-        let cached: Option<String> =
-            c.query_row("SELECT json FROM data_cache WHERE user_id=?1", [user_id], |r| r.get(0)).optional()?;
+        let cached: Option<(String, u32)> = c
+            .query_row("SELECT json,version FROM data_cache WHERE user_id=?1", [user_id], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()?;
         match cached {
-            Some(j) if !j.is_empty() => Ok(j),
-            _ => Ok(build_data(&read_legs(&c, user_id)?).to_string()),
+            Some((j, v)) if v == BUILD_VERSION && !j.is_empty() => Ok(j),
+            _ => {
+                let json = build_data(&read_legs(&c, user_id)?).to_string();
+                c.execute(
+                    "INSERT INTO data_cache(user_id,json,version) VALUES(?1,?2,?3)
+                     ON CONFLICT(user_id) DO UPDATE SET json=excluded.json, version=excluded.version",
+                    params![user_id, json, BUILD_VERSION],
+                )?;
+                Ok(json)
+            }
         }
     }
 
@@ -442,6 +457,7 @@ impl Db {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rusqlite::OptionalExtension;
     use crate::model::{Leg, Status};
     use std::sync::atomic::{AtomicI64, Ordering};
     use std::sync::Arc;
@@ -589,7 +605,6 @@ mod tests {
         assert_eq!(ls.len(), 1);
         assert_eq!(ls[0].flight, "NH9");
         assert_eq!(db.legs(b).unwrap().len(), 1);
-        assert!(db.data_json(a).unwrap().contains("NH9") || !db.data_json(a).unwrap().is_empty());
     }
 
     #[test]
@@ -689,5 +704,71 @@ mod tests {
             assert!(!dump.contains(tok.as_str()), "raw token stored");
             assert!(dump.contains(&crate::token::hash(tok)), "hash missing");
         }
+    }
+
+    fn cache_row(db: &Db, uid: i64) -> Option<String> {
+        let c = db.conn.lock().unwrap();
+        c.query_row("SELECT json FROM data_cache WHERE user_id=?1", [uid], |r| r.get(0)).optional().unwrap()
+    }
+
+    #[test]
+    fn cache_refreshed_on_every_write() {
+        let (db, _) = mk();
+        let a = user(&db, "alice");
+        let id = db.add_leg(a, &leg("2026-01-01", "NH111", "HND", "LHR")).unwrap();
+        assert!(cache_row(&db, a).unwrap().contains("NH111"));
+        let mut l = leg("2026-01-01", "NH222", "HND", "LHR");
+        l.id = id;
+        assert!(db.update_leg(a, &l).unwrap());
+        let j = cache_row(&db, a).unwrap();
+        assert!(j.contains("NH222") && !j.contains("NH111"));
+        db.import(a, &[leg("2026-02-01", "NH333", "HND", "SIN")], ImportMode::Add).unwrap();
+        assert!(cache_row(&db, a).unwrap().contains("NH333"));
+        db.import(a, &[leg("2026-03-01", "NH444", "HND", "SFO")], ImportMode::Replace).unwrap();
+        let j = cache_row(&db, a).unwrap();
+        assert!(j.contains("NH444") && !j.contains("NH222") && !j.contains("NH333"));
+        let id4 = db.legs(a).unwrap()[0].id;
+        assert!(db.delete_leg(a, id4).unwrap());
+        assert!(!cache_row(&db, a).unwrap().contains("NH444"));
+        assert_eq!(db.data_json(a).unwrap(), cache_row(&db, a).unwrap());
+    }
+
+    #[test]
+    fn stale_cache_version_rebuilds() {
+        let (db, _) = mk();
+        let a = user(&db, "alice");
+        db.add_leg(a, &leg("2026-01-01", "NH111", "HND", "LHR")).unwrap();
+        let fresh = db.data_json(a).unwrap();
+        db.conn
+            .lock()
+            .unwrap()
+            .execute("UPDATE data_cache SET json='{\"stale\":1}', version=0 WHERE user_id=?1", [a])
+            .unwrap();
+        assert_eq!(db.data_json(a).unwrap(), fresh);
+        assert_eq!(cache_row(&db, a).unwrap(), fresh);
+        // missing row is also rebuilt
+        db.conn.lock().unwrap().execute("DELETE FROM data_cache", []).unwrap();
+        assert_eq!(db.data_json(a).unwrap(), fresh);
+    }
+
+    #[test]
+    fn failed_replace_import_rolls_back() {
+        let (db, _) = mk();
+        let a = user(&db, "alice");
+        db.add_leg(a, &leg("2026-01-01", "NH111", "HND", "LHR")).unwrap();
+        let before = cache_row(&db, a).unwrap();
+        db.conn
+            .lock()
+            .unwrap()
+            .execute_batch(
+                "CREATE TRIGGER boom BEFORE INSERT ON legs WHEN NEW.flight='BAD' BEGIN SELECT RAISE(ABORT,'boom'); END;",
+            )
+            .unwrap();
+        let new = vec![leg("2026-05-05", "NH9", "HND", "SFO"), leg("2026-05-06", "BAD", "HND", "SFO")];
+        assert!(db.import(a, &new, ImportMode::Replace).is_err());
+        let ls = db.legs(a).unwrap();
+        assert_eq!(ls.len(), 1);
+        assert_eq!(ls[0].flight, "NH111");
+        assert_eq!(cache_row(&db, a).unwrap(), before);
     }
 }
