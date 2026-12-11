@@ -85,9 +85,12 @@ body.view-page .hud, body.view-page .map-ctrl, body.view-page #labels { display:
 .p-row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .p-head h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 .p-sub { margin: 2px 0 0; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.p-legs { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+.p-legs { display: flex; gap: 4px 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 .p-legs button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 2px 7px; font-size: 11.5px; cursor: pointer; }
 .p-legs button[aria-current="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+.p-legs:empty { display: none; }
+.p-legs select { flex: 1; min-width: 0; font-size: 12.5px; padding: 3px 6px; cursor: pointer; }
+.p-legs-n { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
 .p-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; overscroll-behavior: contain; }
 .slot { height: 230px; flex: none; position: relative; touch-action: none; cursor: grab; }
 .slot .hint { position: absolute; right: 8px; bottom: 6px; font-size: 10.5px; color: var(--muted); }
@@ -319,6 +322,7 @@ body.pixel .map-ctrl button[aria-pressed="true"], body.pixel .chip[aria-pressed=
 body.pixel .chip { font-size: 8px; padding: 3px 7px 3px 5px; }
 body.pixel .chip i, body.pixel .sw { border-radius: 0; width: 8px; height: 8px; }
 body.pixel .chip.dim { opacity: .45; }
+body.pixel .p-legs select { font-size: 8px; }
 body.pixel .p-legs button { font-size: 8px; padding: 3px 6px; }
 body.pixel .icon-btn:active, body.pixel .map-ctrl button:active, body.pixel .p-legs button:active { transform: translate(2px, 2px); box-shadow: none; }
 body.pixel :focus-visible { outline: 2px dashed var(--s2); outline-offset: 2px; }

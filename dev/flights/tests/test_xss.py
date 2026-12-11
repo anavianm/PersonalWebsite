@@ -115,6 +115,18 @@ PROTO = """() => ({ added: Object.getOwnPropertyNames(Object.prototype).sort().j
 fails = []
 
 
+
+def pick_count(pg):
+    """legs in the panel's picker: buttons (up to 4) or dropdown options"""
+    return pg.locator("#p-legs button").count() or pg.locator("#p-legs option").count()
+
+
+def pick(pg, j):
+    if pg.locator("#p-legs select").count():
+        pg.select_option("#p-legs select", index=j, timeout=10000)
+    else:
+        pg.locator("#p-legs button").nth(j).click(timeout=10000)
+
 def check(pg, where):
     r = pg.evaluate("""() => ({ pwned: typeof window.__pwned !== 'undefined', imgx: window.__imgx,
                                now: document.querySelectorAll('img[src="x"]').length })""")
@@ -167,8 +179,8 @@ with sync_playwright() as p:
             pg.click("#view-trips button.leg")  # opens the leg panel on the globe
             pg.wait_for_timeout(1500)
             check(pg, "leg panel")
-            for btn in pg.query_selector_all("#p-legs button"):
-                btn.click()
+            for j in range(pick_count(pg)):
+                pick(pg, j)
                 pg.wait_for_timeout(300)
             check(pg, "leg panel, both legs")
 
@@ -227,8 +239,8 @@ with sync_playwright() as p:
                             pg.wait_for_timeout(300)
                             pg.locator(sel).nth(i).click(timeout=10000)
                             pg.wait_for_timeout(500)
-                            for j in range(pg.locator("#p-legs button").count()):  # the panel re-renders on each click
-                                pg.locator("#p-legs button").nth(j).click(timeout=10000)
+                            for j in range(pick_count(pg)):  # the panel re-renders on each pick
+                                pick(pg, j)
                                 pg.wait_for_timeout(150)
                         check(pg, "%s: panels %s x%d" % (name, sel, n))
         pg.wait_for_timeout(1000)

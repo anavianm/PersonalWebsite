@@ -842,18 +842,37 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
   function kv(rows) { return '<dl class="kv">' + rows.filter(function (r) { return r[1] != null && r[1] !== ''; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>'; }
+  // several legs/rides on one route: buttons for up to 4, else one dropdown (a button per leg grew too tall and pushed the details out of view)
+  function legPicker(list, cur, label, pick) {
+    var pl = $('#p-legs'); pl.innerHTML = '';
+    if (list.length < 2) return;
+    if (list.length <= 4) {  // a few: one button each
+      list.forEach(function (x) {
+        var b = el('button'); b.textContent = label(x);
+        b.setAttribute('aria-current', x === cur ? 'true' : 'false');
+        b.onclick = function () { pick(x); };
+        pl.appendChild(b);
+      });
+      return;
+    }
+    var sel = el('select');
+    sel.setAttribute('aria-label', 'Choose a trip on this route (' + list.length + ')');
+    list.forEach(function (x, i) {
+      var o = document.createElement('option');
+      o.value = String(i); o.textContent = label(x); o.selected = x === cur;
+      sel.appendChild(o);
+    });
+    sel.onchange = function () { pick(list[+sel.value]); };
+    var n = el('span', 'p-legs-n', String(list.length) + ' trips');
+    pl.appendChild(sel); pl.appendChild(n);
+  }
   function renderPanel(ls) {
     var l = selLeg, A = ap(l.from), B = ap(l.to), col = colorOf[l.airline];
     $('#p-title').textContent = l.flight + ' · ' + l.from + ' → ' + l.to;
     $('#p-sub').innerHTML = '<span class="sw" style="background:' + col + '"></span>' + esc(l.airline) + ' · ' + fdate(l.date) +
       ' <span class="badge' + (l.status === 'upcoming' ? ' up' : '') + '">' + esc(l.status) + '</span>' + (l.est ? ' <span class="badge est" title="Estimated">Estimated</span>' : '');
-    var pl = $('#p-legs'); pl.innerHTML = '';
-    if (ls.length > 1) ls.forEach(function (x) {
-      var b = el('button', null, esc(x.flight) + ' · ' + esc(x.date.slice(0, 7)) + (x.est ? ' est.' : ''));
-      b.setAttribute('aria-current', x === l ? 'true' : 'false');
-      b.onclick = function () { selLeg = x; renderPanel(ls); startFlyer(); };
-      pl.appendChild(b);
-    });
+    legPicker(ls, l, function (x) { return x.flight + ' · ' + fdate(x.date) + (x.est ? ' (est.)' : ''); },
+      function (x) { selLeg = x; renderPanel(ls); startFlyer(); });
     var s = window.Plane ? Plane.spec(l.aircraft) : null;
     var mins = Math.round(l.miles / 500 * 60 + 30);
     var html = '<div class="route">' + esc(A.city) + ' → ' + esc(B.city) + '<small>' + esc(l.from) + ' → ' + esc(l.to) + '</small></div>' +
@@ -935,13 +954,7 @@
     $('#p-title').textContent = x.train;
     $('#p-sub').innerHTML = '<span class="sw sq" style="background:' + col + '"></span>' + esc(x.operator) + ' · ' + fdate(x.date) +
       ' <span class="badge' + (x.status === 'upcoming' ? ' up' : '') + '">' + esc(x.status) + '</span>';
-    var pl = $('#p-legs'); pl.innerHTML = '';
-    if (rs.length > 1) rs.forEach(function (y) {
-      var b = el('button', null, esc(y.train) + ' · ' + esc(y.date.slice(0, 7)));
-      b.setAttribute('aria-current', y === x ? 'true' : 'false');
-      b.onclick = function () { selRide = y; renderRidePanel(); };
-      pl.appendChild(b);
-    });
+    legPicker(rs, x, function (y) { return y.train + ' · ' + fdate(y.date); }, function (y) { selRide = y; renderRidePanel(); });
     var mins = rideMins(x), spec = vehSpec(x.vehicle);
     $('#p-body').innerHTML = '<div class="route">' + esc(A.name) + ' → ' + esc(B.name) + '<small>' + esc(x.from) + ' → ' + esc(x.to) + '</small></div>' +
       '<h3>Ride</h3>' + kv([['Distance', x.track_miles ? fmt(x.track_miles) + ' mi by ' + (isBus(x) ? 'road' : 'rail') + ' · ' + fmt(x.track_miles * 1.609) + ' km' : fmt(x.miles) + ' mi · ' + fmt(x.miles * 1.609) + ' km'],
