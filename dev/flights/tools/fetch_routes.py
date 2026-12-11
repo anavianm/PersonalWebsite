@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Fetch the real paths of the train and bus rides into routes.json (git-ignored).
 
-  python3 dev/flights/tools/fetch_routes.py [--force] [--only KEY] [--check]
+  python3 dev/flights/tools/fetch_routes.py [--force] [--only KEY] [--check] [--resimplify]
 
 --check only re-validates the stored paths (no network) and exits 1 if any fails.
+--resimplify re-simplifies the unsimplified copies kept in routes.raw.json (git-ignored; no network).
 
 Reads ground.csv + stations.json, and for each distinct (station pair, operator):
   rail: OpenStreetMap route relations (Overpass API) whose name matches the line used; the member ways become a graph
         and the shortest path between the two stations' nearest track nodes is the ride's path (this stitches the
         relation's ways in order and trims it to the two stations)
   bus:  a driving route from the public OSRM server
-then simplifies it (Douglas-Peucker, 300 m, coarser if a path still has more than MAX_PTS points) and stores
+then simplifies it (Douglas-Peucker at 1/3000 of its length, 40-300 m, coarser past MAX_PTS points) and stores
 {"FROM-TO|operator": [[lat, lon], ...]} with FROM-TO in sorted order (the path runs from the first code to the second;
 the reverse ride reuses it). Existing keys are kept unless --force.
 
@@ -23,9 +24,11 @@ OUT = HERE / "routes.json"
 OVERPASS = "https://overpass-api.de/api/interpreter"
 OSRM = "https://router.project-osrm.org/route/v1/driving/"
 UA = {"User-Agent": "travel-dashboard-route-fetch/1.0"}
-TOL_M, MAX_PTS = 300, 400
-# a path is refused unless: both ends snap within SNAP_M of the stations, no hop in the unsimplified path is longer than
-# GAP_M (a stitch across disconnected pieces), it is at most MAX_RATIO x the straight line, and it never comes back
+# simplification tolerance: finer for short rides (they are seen close up), 40-300 m; at most MAX_PTS points a path
+TOL_MIN, TOL_MAX, MAX_PTS = 40, 300, 700
+RAW = HERE / "routes.raw.json"  # unsimplified paths (git-ignored), so the tolerance can change without refetching
+# a path is refused unless: both ends snap within SNAP_M of the stations, no hop in the unsimplified path that is not
+# one mapped track segment is longer than GAP_M (a stitch across disconnected pieces), it is at most MAX_RATIO x the straight line, and it never comes back
 # near a spot it passed more than 3 km earlier (loops, wrong-way pieces; station throats are exempt)
 SNAP_M, GAP_M = 1000, 5000
 MAX_RATIO = {"rail": 1.5, "bus": 1.6}  # rail: Tokyo-Iiyama via Nagano is a real 1.41
@@ -74,7 +77,7 @@ out geom;"""
 
 def rail_path(ways, a, b):
     """Shortest path over the ways' track graph between the nodes nearest a and b."""
-    pos, adj = {}, {}
+    pos, adj, mapped = {}, {}, set()
     def link(u, v):
         d = hav(pos[u], pos[v]); adj.setdefault(u, []).append((v, d)); adj.setdefault(v, []).append((u, d))
     ends = []
@@ -83,7 +86,7 @@ def rail_path(ways, a, b):
         for i, g_ in zip(ids, g):
             pos[i] = (g_["lat"], g_["lon"])
         for u, v in zip(ids, ids[1:]):
-            link(u, v)
+            link(u, v); mapped.add(frozenset((u, v)))
         ends += [ids[0], ids[-1]]
     # bridge small gaps between ways that do not share a node (mapping gaps, station areas)
     for i, u in enumerate(ends):
@@ -107,7 +110,11 @@ def rail_path(ways, a, b):
     out, u = [nb], nb
     while u != na:
         u = prev[u]; out.append(u)
-    return [list(a)] + [list(pos[u]) for u in reversed(out)] + [list(b)], snap
+    nodes = list(reversed(out))
+    # which hops are one mapped track segment (a long straight tunnel or bridge can be a single 8 km segment);
+    # the others are the <60 m links this function added between ways
+    seg = [frozenset((u, v)) in mapped for u, v in zip(nodes, nodes[1:])]
+    return [list(a)] + [list(pos[u]) for u in nodes] + [list(b)], snap, seg
 
 
 def bus_path(a, b):
@@ -139,12 +146,13 @@ def simplify(pts, tol):
     return [[round(pts[k][0], 4), round(pts[k][1], 4)] for k in sorted(keep)]
 
 
-def problems(raw, A, B, kind):
-    """Why a path is wrong (empty list = fine). raw runs station A, track/road points..., station B."""
+def problems(raw, A, B, kind, seg=None):
+    """Why a path is wrong (empty list = fine). raw runs station A, track/road points..., station B.
+    seg[i]: the hop raw[i+1] -> raw[i+2] is a single mapped segment (exempt from the jump check: long tunnels)."""
     bad = []
     if hav(raw[0], raw[1]) > SNAP_M or hav(raw[-2], raw[-1]) > SNAP_M:
         bad.append(f"ends {hav(raw[0], raw[1]):.0f} m / {hav(raw[-2], raw[-1]):.0f} m from the stations")
-    hops = [hav(u, v) for u, v in zip(raw[1:-2], raw[2:-1])]
+    hops = [0 if seg and i < len(seg) and seg[i] else hav(u, v) for i, (u, v) in enumerate(zip(raw[1:-2], raw[2:-1]))]
     if hops and max(hops) > GAP_M:
         i = hops.index(max(hops)) + 1
         bad.append(f"{max(hops) / 1000:.1f} km jump at {raw[i]} -> {raw[i + 1]}")
@@ -186,6 +194,15 @@ def check_stored(have, st, todo):
     return n
 
 
+def simplify_path(raw):
+    """Douglas-Peucker at a tolerance that grows with the path's length (1/3000 of it, 40-300 m), coarser if needed."""
+    L = sum(hav(u, v) for u, v in zip(raw, raw[1:]))
+    tol = max(TOL_MIN, min(TOL_MAX, L / 3000)); p = simplify(raw, tol)
+    while len(p) > MAX_PTS:
+        tol *= 1.3; p = simplify(raw, tol)
+    return p, tol
+
+
 def length_mi(p):
     return sum(hav(u, v) for u, v in zip(p, p[1:])) / 1609.344
 
@@ -199,6 +216,13 @@ def main():
     for r in rides:
         a, b = sorted((r["from"], r["to"]))
         todo.setdefault(f"{a}-{b}|{r['operator']}", r)
+    raws = json.loads(RAW.read_text()) if RAW.exists() else {}
+    if "--resimplify" in sys.argv:  # re-simplify the stored raw paths with the current tolerance (no network)
+        for key, raw in raws.items():
+            have[key], tol = simplify_path(raw)
+            print(f"{key}: {len(raw)} -> {len(have[key])} pts (tol {tol:.0f} m)")
+        OUT.write_text(json.dumps(have, separators=(",", ":"), ensure_ascii=False))
+        print(f"routes.json: {len(have)} paths, {OUT.stat().st_size / 1e3:.0f} kB"); return
     if "--check" in sys.argv:
         sys.exit(1 if check_stored(have, st, todo) else 0)
     import re
@@ -209,21 +233,21 @@ def main():
         A, B = tuple(st[a][:2]), tuple(st[b][:2])
         try:
             if r["service"] == "bus":
-                raw = bus_path(A, B); src = "osrm"
+                raw = bus_path(A, B); src = "osrm"; seg = None
             else:
                 line = next((rx for f, m, rx in RAIL_LINES if re.search(m, r["train"] if f == "train" else r["operator"])), None)
                 if not line:
                     print(f"skip {key}: no rail line configured"); continue
-                raw, snap = rail_path(overpass_ways(line, A, B), A, B); src = f"osm (snap {snap[0]:.0f} m / {snap[1]:.0f} m)"
+                raw, snap, seg = rail_path(overpass_ways(line, A, B), A, B); src = f"osm (snap {snap[0]:.0f} m / {snap[1]:.0f} m)"
                 time.sleep(2)  # be gentle with the public Overpass server
         except Exception as e:  # noqa: BLE001
             print(f"FAIL {key}: {e}"); continue
-        bad = problems(raw, A, B, "bus" if r["service"] == "bus" else "rail")
+        bad = problems(raw, A, B, "bus" if r["service"] == "bus" else "rail", seg)
         if bad:
             print(f"REFUSED {key}: " + "; ".join(bad)); continue
-        tol, p = TOL_M, simplify(raw, TOL_M)
-        while len(p) > MAX_PTS:
-            tol *= 1.5; p = simplify(raw, tol)
+        raws[key] = [[round(q[0], 6), round(q[1], 6)] for q in raw]
+        RAW.write_text(json.dumps(raws, separators=(",", ":")))
+        p, tol = simplify_path(raw)
         have[key] = p
         print(f"{key}: {len(raw)} -> {len(p)} pts (tol {tol:.0f} m), {length_mi(p):.0f} mi vs {hav(A, B) / 1609.344:.0f} mi direct, {src}")
         OUT.write_text(json.dumps(have, separators=(",", ":"), ensure_ascii=False))

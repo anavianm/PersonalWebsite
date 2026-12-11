@@ -106,6 +106,9 @@ dl.kv dd { margin: 0; text-align: right; }
 /* pages */
 .page { position: fixed; inset: 0; z-index: 4; overflow-y: auto; background: var(--bg); padding: 76px 20px 40px; }
 .page > .wrap { max-width: 1000px; margin: 0 auto; }
+/* the hangar uses the whole screen width, less small side margins (rail yard and bus depot keep the page width) */
+#view-hangar { padding-left: 16px; padding-right: 16px; }
+#view-hangar > .wrap { max-width: none; }
 .trip { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
 .trip h3 { margin: 0; font-size: 15px; }
 .trip .meta { color: var(--muted); font-size: 12.5px; margin: 2px 0 8px; font-variant-numeric: tabular-nums; }
@@ -243,6 +246,7 @@ img.sprite { display: inline-block; max-width: none; zoom: var(--sprite-scale, 1
 .bay .plaque span { color: #b9c1cb; }
 .bay .spot { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; padding: 14px 10px 0; min-height: 70px; margin-bottom: -6px; z-index: 1; }
 .bay img.sprite { --sprite-scale: .55; filter: drop-shadow(0 5px 2px rgba(0,0,0,.28)); }
+.bay img.sprite.whole, body.pixel .bay img.sprite.whole { image-rendering: pixelated; image-rendering: crisp-edges; }
 .bay figcaption { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 10px 10px; margin-right: 5px;
   background: linear-gradient(var(--stripe), var(--stripe)) 0 4px / 100% 3px no-repeat, linear-gradient(var(--floor), color-mix(in srgb, var(--floor) 80%, #000)); }
 .bay .stand { color: var(--stripe); font-weight: 800; font-size: 15px; border: 2px solid var(--stripe); padding: 0 6px; letter-spacing: .04em; }
@@ -622,3 +626,36 @@ body.pixel .credit { font-size: 7px; line-height: 1.6; }
 :root[data-theme="dark"] .cat { --wire: #b5bdc7; --mast: #5f6873; }
 .platform .pl.wired { padding-top: var(--wire-room, 14px); }
 .road .line.wired { padding-top: max(24px, var(--wire-room, 24px)); }
+
+/* overlap chooser: several routes under one click */
+.chooser { position: fixed; z-index: 30; min-width: 230px; max-width: min(340px, calc(100vw - 16px)); max-height: min(60vh, 420px); overflow-y: auto;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 4px; }
+.chooser .ch-h { margin: 4px 8px 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.chooser ul { list-style: none; margin: 0; padding: 0; }
+.ch-row { display: grid; grid-template-columns: 18px 10px 1fr auto; gap: 8px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit;
+  background: none; border: 0; border-radius: 7px; padding: 6px 8px; cursor: pointer; min-height: 40px; }
+.ch-row:hover, .ch-row:focus-visible { background: color-mix(in srgb, var(--text) 8%, transparent); outline: none; }
+.ch-row:focus-visible { box-shadow: inset 0 0 0 2px var(--accent, #2b6cb0); }
+.ch-ic svg { width: 16px; height: 16px; fill: currentColor; display: block; opacity: .8; }
+.ch-row .sw { width: 10px; height: 10px; border-radius: 2px; }
+.ch-t { display: flex; flex-direction: column; min-width: 0; }
+.ch-t b { font-size: 13px; }
+.ch-t small { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-pic { display: flex; justify-content: flex-end; min-width: 40px; }
+.ch-pic img.sprite { --sprite-scale: .2; image-rendering: auto; }
+.ch-pic img.tsprite { max-width: 84px; }
+.ch-pic { min-width: 84px; }
+@media (max-width: 899px) {
+  /* phone: a sheet along the bottom with big rows */
+  .chooser { left: 8px !important; right: 8px; top: auto !important; bottom: calc(68px + env(safe-area-inset-bottom)); max-width: none; }
+  .ch-row { min-height: 48px; }
+}
+body.pixel .chooser { border-radius: 0; border: 2px solid var(--pxb); box-shadow: 4px 4px 0 var(--pxs); }
+body.pixel .ch-t b, body.pixel .ch-t small, body.pixel .chooser .ch-h { font-size: 8px; line-height: 1.7; }
+
+/* train and bus specs (trains/vehicles.json) */
+.tiles.tiles3 { grid-template-columns: repeat(3, 1fr); margin-top: -6px; }
+.tiles .t-longride b, .tiles .t-fast b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.vspec .note.src a { color: inherit; }
+.vspec-k { color: var(--text); }
+@media (max-width: 899px) { .tiles.tiles3 { grid-template-columns: 1fr 1fr; } .tiles.tiles3 .tile:last-child { grid-column: span 2; } }

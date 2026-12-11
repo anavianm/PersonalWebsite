@@ -144,46 +144,80 @@
   // ---------- land texture (equirectangular canvas) ----------
   var land = topojson.feature(WORLD, WORLD.objects.countries);
   var borders = topojson.mesh(WORLD, WORLD.objects.countries, function (a, b) { return a !== b; });
+  // each polygon's rings unwrapped across the antimeridian once, with its lon/lat box (for culling close-up views)
+  var landPolys = [];
+  land.features.forEach(function (f) {
+    var g = f.geometry; if (!g) return;
+    (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).forEach(function (poly) {
+      var bx = [90, 1e9, -90, -1e9];
+      var rings = poly.map(function (ring) {
+        var prev = null, off = 0;
+        return ring.map(function (p) {
+          var lon = p[0];
+          if (prev != null) { if (lon + off - prev > 180) off -= 360; else if (lon + off - prev < -180) off += 360; }
+          prev = lon + off;
+          bx[0] = Math.min(bx[0], p[1]); bx[2] = Math.max(bx[2], p[1]); bx[1] = Math.min(bx[1], prev); bx[3] = Math.max(bx[3], prev);
+          return [prev, p[1]];
+        });
+      });
+      landPolys.push({ rings: rings, box: bx });
+    });
+  });
+  // the world (ocean, graticule, land, borders) into an equirectangular canvas W x H covering opt.box
+  // {s, w, n, e} (default: the whole world). Close-up boxes also get the finer coast and state lines from
+  // D.detail (tools/fetch_detail.py) where they have them. Pixel mode snaps the result to the map palette
   function drawWorld(ctx, W, H, opt) {
     opt = opt || {};
-    var X = function (lon) { return (lon + 180) / 360 * W; }, Y = function (lat) { return (90 - lat) / 180 * H; };
+    var b = opt.box || { s: -90, w: -180, n: 90, e: 180 }, kx = W / (b.e - b.w), ky = H / (b.n - b.s);
+    var X = function (lon) { return (lon - b.w) * kx; }, Y = function (lat) { return (b.n - lat) * ky; };
+    var lw = opt.box ? 1 : W / 4096, whole = !opt.box;
     ctx.fillStyle = css('--ocean'); ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = css('--grat'); ctx.lineWidth = Math.max(1, W / 4096);
-    ctx.beginPath();
-    for (var lo = -180; lo <= 180; lo += 15) { ctx.moveTo(X(lo), 0); ctx.lineTo(X(lo), H); }
-    for (var la = -75; la <= 75; la += 15) { ctx.moveTo(0, Y(la)); ctx.lineTo(W, Y(la)); }
-    ctx.stroke();
-    // unwrap each ring so antimeridian crossings stay continuous, then draw at -W, 0, +W
-    function ringPath(ring, dx) {
-      var prev = null, off = 0;
-      ring.forEach(function (p, i) {
-        var lon = p[0];
-        if (prev != null) { if (lon + off - prev > 180) off -= 360; else if (lon + off - prev < -180) off += 360; }
-        var x = X(lon + off) + dx, y = Y(p[1]);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        prev = lon + off;
-      });
-      ctx.closePath();
-    }
+    var grat = function () {
+      ctx.strokeStyle = css('--grat'); ctx.lineWidth = Math.max(1, lw);
+      ctx.beginPath();
+      for (var lo = Math.ceil((b.w - 1) / 15) * 15; lo <= b.e + 1; lo += 15) { ctx.moveTo(X(lo), 0); ctx.lineTo(X(lo), H); }
+      for (var la = -75; la <= 75; la += 15) { ctx.moveTo(0, Y(la)); ctx.lineTo(W, Y(la)); }
+      ctx.stroke();
+    };
+    grat();
+    // each polygon drawn at -360, 0 and +360 degrees, skipping copies outside the box
     ctx.fillStyle = css('--land');
-    land.features.forEach(function (f) {
-      var g = f.geometry; if (!g) return;
-      var polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-      polys.forEach(function (poly) {
-        [-W, 0, W].forEach(function (dx) {
-          ctx.beginPath(); poly.forEach(function (r) { ringPath(r, dx); }); ctx.fill('evenodd');
+    landPolys.forEach(function (P) {
+      if (P.box[2] < b.s || P.box[0] > b.n) return;
+      [-360, 0, 360].forEach(function (d) {
+        if (P.box[3] + d < b.w || P.box[1] + d > b.e) return;
+        ctx.beginPath();
+        P.rings.forEach(function (r) { r.forEach(function (p, i) { var x = X(p[0] + d), y = Y(p[1]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); });
+        ctx.fill('evenodd');
+      });
+    });
+    ctx.strokeStyle = css('--border'); ctx.lineWidth = Math.max(0.6, lw * 1.2); ctx.lineJoin = 'round';
+    ctx.beginPath();
+    [-360, 0, 360].forEach(function (d) {
+      if (whole && d) return;
+      if (b.w > 180 + d || b.e < -180 + d) return;
+      borders.coordinates.forEach(function (line) {
+        line.forEach(function (p, i) {
+          var x = X(p[0] + d), y = Y(p[1]);
+          if (i === 0 || Math.abs(p[0] - line[i - 1][0]) > 180) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
       });
     });
-    ctx.strokeStyle = css('--border'); ctx.lineWidth = Math.max(0.6, W / 4096 * 1.2); ctx.lineJoin = 'round';
-    ctx.beginPath();
-    borders.coordinates.forEach(function (line) {
-      line.forEach(function (p, i) {
-        var x = X(p[0]), y = Y(p[1]);
-        if (i === 0 || Math.abs(p[0] - line[i - 1][0]) > 180) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    ctx.stroke();
+    if (opt.box && D && D.detail) D.detail.forEach(function (R) {
+      var r = { s: R.box[0], w: R.box[1], n: R.box[2], e: R.box[3] };
+      [-360, 0, 360].forEach(function (d) {
+        if (r.n < b.s || r.s > b.n || r.e + d < b.w || r.w + d > b.e) return;
+        var x0 = X(r.w + d), y0 = Y(r.n), x1 = X(r.e + d), y1 = Y(r.s);
+        ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip();
+        ctx.fillStyle = css('--ocean'); ctx.fillRect(x0, y0, x1 - x0, y1 - y0); grat();
+        var path = function (a, close) { for (var i = 0; i < a.length; i += 2) { var x = X(a[i] + d), y = Y(a[i + 1]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } if (close) ctx.closePath(); };
+        ctx.fillStyle = css('--land'); ctx.beginPath(); R.land.forEach(function (a) { path(a, true); }); ctx.fill('evenodd');
+        ctx.strokeStyle = css('--border'); ctx.lineWidth = 1.2; ctx.beginPath(); R.b0.forEach(function (a) { path(a); }); ctx.stroke();
+        ctx.globalAlpha = 0.55; ctx.lineWidth = 0.8; ctx.setLineDash([4, 3]); ctx.beginPath(); R.b1.forEach(function (a) { path(a); }); ctx.stroke();
+        ctx.restore();
       });
     });
-    ctx.stroke();
     if (pixel) posterize(ctx, W, H, ['--ocean', '--land', '--border', '--grat']);
   }
   // snap every texel to the nearest palette colour, so smoothed edges become hard pixel steps
@@ -244,6 +278,47 @@
     if (pixel) { globeTex.magFilter = globeTex.minFilter = THREE.NearestFilter; globeTex.generateMipmaps = false; }
     else globeTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     globe.material.map = globeTex; globe.material.needsUpdate = true;
+    if (detail) updateDetail(true);
+  }
+  // ---------- close-up detail: a sharp patch of map over the part of the globe in view ----------
+  // The globe texture is ~10 km a texel; closer in, a patch of sphere just over the view gets its own texture,
+  // drawn from the same vectors (plus D.detail) at about one texel per screen pixel, redrawn when the view leaves
+  // it or the zoom changes a lot. MIN_DIST lets a 14-mile ride fill much of the screen
+  var MIN_DIST = 1.003, detail = null, detailT = 0;
+  function detailWant() {
+    if (cam.dist > 2.2) return null;
+    var h = cam.dist - 1, a = innerWidth / innerHeight;
+    // half-size in radians: what the camera sees, with margin for the panel's view offset and panning
+    return { lat: cam.lat, lon: cam.lon, rad: Math.min(0.95, 0.32 * h * Math.max(1, a) * 1.7 + 0.0003) };
+  }
+  function detailSoon() { clearTimeout(detailT); detailT = setTimeout(function () { updateDetail(false); }, 140); }
+  function updateDetail(force) {
+    if (!renderer || !globe) return;
+    var w = detailWant();
+    if (!w) { if (detail && detail.mesh.visible) { detail.mesh.visible = false; dirty = true; } return; }
+    if (detail && !force) {
+      var q = w.rad / detail.rad, off = vec(w.lat, w.lon, 1).angleTo(vec(detail.lat, detail.lon, 1));
+      if (q > 0.62 && q < 1.6 && off < detail.rad * 0.35) { if (!detail.mesh.visible) { detail.mesh.visible = true; dirty = true; } return; }
+    }
+    var R = w.rad / DEG, s = Math.max(-89.5, w.lat - R), n = Math.min(89.5, w.lat + R);
+    var hl = Math.min(180, R / Math.max(0.02, Math.cos(Math.max(Math.abs(s), Math.abs(n)) * DEG)));
+    var box = { s: s, n: n, w: w.lon - hl, e: w.lon + hl }, T = pixel ? 1024 : 2048;
+    var c = document.createElement('canvas'); c.width = c.height = T;
+    drawWorld(c.getContext('2d'), T, T, { box: box });
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    if (pixel) { tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; }
+    else tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    var geo = new THREE.SphereGeometry(1, 96, 96, (box.w + 180) * DEG, (box.e - box.w) * DEG, (90 - n) * DEG, (n - s) * DEG);
+    if (!detail) {
+      detail = { mesh: new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex })) };
+      scene.add(detail.mesh);
+    } else {
+      detail.mesh.geometry.dispose(); detail.mesh.material.map.dispose();
+      detail.mesh.geometry = geo; detail.mesh.material.map = tex; detail.mesh.material.needsUpdate = true;
+    }
+    detail.lat = w.lat; detail.lon = w.lon; detail.rad = w.rad; detail.box = box; detail.T = T;
+    detail.mesh.visible = true; dirty = true;
   }
   function setPixel(on) {
     var changed = on !== pixel;
@@ -276,7 +351,7 @@
   }
   function tube(pts, r) { return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), Math.min(3000, pts.length * 2), r, 6, false); }
 
-  function wantArcR() { return Math.max(0.00045, 0.0011 * (cam.dist - 1)) * (isPhone() ? 1.25 : 1) * (pixel ? PX * 0.9 : 1); }
+  function wantArcR() { return Math.max(0.0000015, 0.0011 * (cam.dist - 1)) * (isPhone() ? 1.25 : 1) * (pixel ? PX * 0.9 : 1); }
 
   // a ride route's real path (D.paths, from tools/fetch_routes.py) as [[lat, lon], ...] from station a to b, or null.
   // Paths are stored once per "A-B|operator" key with A < B, the same order as a ride route's a/b
@@ -335,18 +410,19 @@
     rideObjs.forEach(function (o) { o.mesh.geometry.dispose(); o.mat.dispose(); o.hit.geometry.dispose(); });
     rideGroup.clear(); rideObjs = [];
     builtDist = cam.dist;
-    var dash = 0.006 * (cam.dist - 1) + 0.0006; // world length of one dash: about the same on screen at every zoom
+    var dash = 0.006 * (cam.dist - 1) + 0.000003; // world length of one dash: about the same on screen at every zoom
     rideRoutes(globeRides()).forEach(function (r) {
-      var c = opColors(r.operator), rr = r.bus ? arcR * 0.7 : arcR * 1.25, pts = groundPts(r.a, r.b, 1.0005 + rr, routePath(r));
-      var curve = new THREE.CatmullRomCurve3(pts), len = curve.getLength();
+      var c = opColors(r.operator), rr = r.bus ? arcR * 0.7 : arcR * 1.25, pts = groundPts(r.a, r.b, 1 + rr * 1.3 + 0.000002, routePath(r)); // just above the ground at every zoom
+      var curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), len = curve.getLength(); // centripetal: no overshoot at sharp bends
       var tex = r.bus ? dashTexture(c.primary, null) : dashTexture(c.primary, r.upcoming ? null : c.secondary);
-      var geo = new THREE.TubeGeometry(curve, Math.min(3000, Math.max(16, pts.length * 2)), rr, 6, false);
+      // segments every ~300 m at most (up to 4000), so a close-up follows the track's bends
+      var geo = new THREE.TubeGeometry(curve, Math.min(4000, Math.max(16, pts.length * 2, Math.ceil(len / 0.00005))), rr, 6, false);
       var period = (r.bus ? dash * 0.9 : dash * 2) * (r.upcoming ? 1.6 : 1), uv = geo.attributes.uv;
       for (var i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * Math.max(1, len / period));
       var mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 1, alphaTest: 0.01 });
       var mesh = new THREE.Mesh(geo, mat);
       mesh.userData.upcoming = r.upcoming;
-      var hit = new THREE.Mesh(tube(pts, arcR * 5 + 0.002), hitMat);
+      var hit = new THREE.Mesh(tube(pts, arcR * 5 + 0.002 * Math.min(1, cam.dist - 1)), hitMat);
       hit.userData.route = r;
       rideGroup.add(mesh); hitGroup.add(hit);
       rideObjs.push({ route: r, mesh: mesh, mat: mat, hit: hit, pts: pts });
@@ -371,7 +447,7 @@
         for (var i = 0; i + seg < pts.length; i += seg * 2) mesh.add(new THREE.Mesh(tube(pts.slice(i, i + seg + 1), ar), mat));
       } else mesh = new THREE.Mesh(tube(pts, ar), mat);
       mesh.userData.est = r.est;
-      var hit = new THREE.Mesh(tube(pts, arcR * 5 + 0.002), hitMat);
+      var hit = new THREE.Mesh(tube(pts, arcR * 5 + 0.002 * Math.min(1, cam.dist - 1)), hitMat);
       hit.userData.route = r;
       arcGroup.add(mesh); hitGroup.add(hit);
       arcObjs.push({ route: r, mesh: mesh, mat: mat, hit: hit, pts: pts });
@@ -414,7 +490,7 @@
       var e = el('div', 'lbl ap', '<span>' + c + '</span>'); e.title = D.airports[c].city;
       e.style.zIndex = 1000 - labels.length; // busier airports on top, so a quieter one's dot never covers their code
       labelsEl.appendChild(e);
-      labels.push({ e: e, t: e.firstChild, v: apVec(c, 1.001), ap: true, show: !!rank[c] });
+      labels.push({ e: e, t: e.firstChild, v: apVec(c, 1.00001), ap: true, show: !!rank[c] });
     });
     // stations: same placement rules as airports (busiest keeps its code), square markers
     var srank = apRank(globeRides());
@@ -422,12 +498,12 @@
       var e = el('div', 'lbl ap st', '<span>' + esc(c) + '</span>'); e.title = D.stations[c].name;
       e.style.zIndex = 1000 - labels.length;
       labelsEl.appendChild(e);
-      labels.push({ e: e, t: e.firstChild, v: stVec(c, 1.001), ap: true, show: !!srank[c] });
+      labels.push({ e: e, t: e.firstChild, v: stVec(c, 1.00001), ap: true, show: !!srank[c] });
     });
     CITIES.forEach(function (c) {
       var e = el('div', 'lbl city', '<span>' + esc(c[0]) + '</span>');
       labelsEl.appendChild(e);
-      labels.push({ e: e, v: vec(c[1], c[2], 1.001), tier: c[3] });
+      labels.push({ e: e, v: vec(c[1], c[2], 1.00001), tier: c[3] });
     });
   }
   function placeLabels() {
@@ -438,7 +514,7 @@
     var pr = panel.hidden ? null : panel.getBoundingClientRect();
     labels.forEach(function (L) {
       var vis = L.ap ? L.show : L.tier <= tierMax;
-      if (vis) vis = L.v.dot(cp) > 1.02;
+      if (vis) vis = L.v.dot(cp) > 1 + Math.min(0.02, (cam.dist - 1) * 0.2); // in front of the horizon
       var x, y;
       if (vis) {
         var p = L.v.clone().project(camera);
@@ -471,13 +547,16 @@
   }
   function updateCamera() {
     cam.lat = Math.max(-80, Math.min(80, cam.lat));
-    cam.dist = Math.max(1.12, Math.min(7, cam.dist));
+    cam.dist = Math.max(MIN_DIST, Math.min(7, cam.dist));
     camera.position.copy(vec(cam.lat, cam.lon, cam.dist));
     camera.lookAt(0, 0, 0);
     camera.aspect = innerWidth / innerHeight;
+    // near plane follows the altitude, so a close-up never clips the ground
+    camera.near = Math.max(0.0002, (cam.dist - 1) * 0.3); camera.far = cam.dist + 1.5;
     viewOffset();
     camera.updateProjectionMatrix();
     dirty = true;
+    detailSoon();
   }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function flyTo(lat, lon, dist) {
@@ -514,6 +593,31 @@
     // arcs above the far limb: also accept hits just past the globe hit for very low arcs
     return null;
   }
+  // every route under the pointer (flight arcs and ride lines), nearest first: each drawn line projected to the
+  // screen, kept if it passes within the pick tolerance of the point on a stretch the globe does not hide
+  function hiddenByGlobe(p, C) {
+    var d = p.clone().sub(C), L = d.length(); d.divideScalar(L);
+    var t = -C.dot(d), m2 = C.lengthSq() - t * t;
+    if (m2 >= 1 || t < 0) return false;
+    return t - Math.sqrt(1 - m2) < L - 1e-6; // enters the sphere before reaching p
+  }
+  function pickAll(x, y) {
+    if (!renderer || flat) return [];
+    var tol = isPhone() ? 14 : 9, C = camera.position, W = innerWidth, H = innerHeight, found = [];
+    rideObjs.concat(arcObjs).forEach(function (o) {
+      var bd = 1e9, prev = null, step = Math.max(1, Math.floor(o.pts.length / 600));
+      for (var i = 0; i < o.pts.length; i += step) {
+        var p = o.pts[i], v = p.clone().project(camera), q = hiddenByGlobe(p, C) || v.z > 1 ? null : [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H];
+        if (q && prev) {
+          var dx = q[0] - prev[0], dy = q[1] - prev[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - prev[0]) * dx + (y - prev[1]) * dy) / L));
+          bd = Math.min(bd, Math.hypot(x - prev[0] - t * dx, y - prev[1] - t * dy));
+        } else if (q) bd = Math.min(bd, Math.hypot(x - q[0], y - q[1]));
+        prev = q;
+      }
+      if (bd < tol) found.push({ r: o.route, d: bd });
+    });
+    return found.sort(function (p, q) { return p.d - q.d; }).map(function (f) { return f.r; });
+  }
   function bindControls() {
     gl.addEventListener('pointerdown', function (e) {
       gl.setPointerCapture(e.pointerId);
@@ -545,7 +649,7 @@
     function up(e) {
       delete pointers[e.pointerId];
       if (Object.keys(pointers).length < 2) pinch = null;
-      if (drag && moved < 6) { var r = pick(e.clientX, e.clientY); if (r) selectRoute(r); }
+      if (drag && moved < 6) mapClick(e.clientX, e.clientY, pickAll(e.clientX, e.clientY));
       if (performance.now() - (drag ? drag.t : 0) > 80) vel.lat = vel.lon = 0;
       drag = null; gl.classList.remove('dragging');
       if (Object.keys(pointers).length === 0) rescaleArcsSoon();
@@ -562,12 +666,73 @@
   var rescaleT = 0;
   function rescaleArcsSoon() {
     clearTimeout(rescaleT);
-    rescaleT = setTimeout(function () {
-      var w = wantArcR(), d = (cam.dist - 1) / Math.max(1e-3, builtDist - 1); // ride dashes scale with altitude too
-      if (w / arcR > 1.3 || arcR / w > 1.3 || (rideObjs.length && (d > 1.3 || d < 1 / 1.3))) { buildArcs(); if (selLeg) startFlyer(); }
-    }, 120);
+    rescaleT = setTimeout(function () { rescaleCheck(1.3); }, 120);
+  }
+  // rebuild the tubes when the zoom has moved their on-screen width (or the ride dash length) by more than f
+  function rescaleCheck(f) {
+    var w = wantArcR(), d = (cam.dist - 1) / Math.max(1e-6, builtDist - 1); // ride dashes scale with altitude too
+    if (w / arcR > f || arcR / w > f || (rideObjs.length && (d > f || d < 1 / f))) { buildArcs(); if (selLeg) startFlyer(); }
   }
   function zoomBy(f) { var d = 1 + (cam.dist - 1) * f; if (reduceMotion) { cam.dist = d; updateCamera(); } else flyTo(cam.lat, cam.lon, d); setTimeout(rescaleArcsSoon, reduceMotion ? 0 : 1150); }
+
+  // ---------- overlap chooser: several routes under one click ----------
+  // one route opens directly; more get a small menu at the pointer, one row per route and carrier (mode icon,
+  // carrier swatch, codes, trips, mini sprite). Arrow keys move, Enter picks, Escape closes
+  var chooser = $('#chooser'), chooserFrom = null;
+  var MODE_ICON = {
+    plane: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 8.6V7.4L9 5V2a1 1 0 0 0-2 0v3L1 7.4v1.2l6-1.3V11l-1.6 1.2V13L8 12.3l2.6.7v-.8L9 11V7.3z"/></svg>',
+    train: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2l1.5 2.5h-1.6L10.5 12h-5l-1.4 2.5H2.5L4 12a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 2v3h8V3zm1 5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm6 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>',
+    bus: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h10a2 2 0 0 1 2 2v9h-1v1.5a1 1 0 0 1-2 0V12H4v1.5a1 1 0 0 1-2 0V12H1V3a2 2 0 0 1 2-2zm0 2v4h10V3zm1 5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>'
+  };
+  function routeMode(r) { return r.ground ? (r.bus ? 'bus' : 'train') : 'plane'; }
+  function mapClick(x, y, list) {
+    closeChooser();
+    if (!list.length) return;
+    if (list.length === 1) { selectRoute(list[0]); return; }
+    openChooser(x, y, list);
+  }
+  function openChooser(x, y, list) {
+    hideTip();
+    chooserFrom = document.activeElement;
+    chooser.innerHTML = '<p class="ch-h" id="ch-h">' + list.length + ' routes here</p>';
+    var ul = el('ul'); ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-labelledby', 'ch-h');
+    list.forEach(function (r, i) {
+      var m = routeMode(r), n = r.legs.length, col = r.ground ? opColors(r.operator).primary : colorOf[r.airline];
+      var li = el('li'), b = el('button', 'ch-row');
+      b.type = 'button'; b.setAttribute('role', 'option'); b.dataset.key = r.key; b.dataset.mode = m;
+      var who = r.ground ? r.operator : r.airline, what = n + (r.ground ? (n === 1 ? ' ride' : ' rides') : (n === 1 ? ' flight' : ' flights'));
+      b.setAttribute('aria-label', (m === 'plane' ? 'Flight' : m === 'bus' ? 'Bus' : 'Train') + ' ' + r.a + ' to ' + r.b + ', ' + who + ', ' + what);
+      b.innerHTML = '<span class="ch-ic">' + MODE_ICON[m] + '</span><span class="sw" style="background:' + col + '"></span>' +
+        '<span class="ch-t"><b>' + esc(r.a) + '–' + esc(r.b) + '</b><small>' + esc(who) + ' · ' + what + '</small></span><span class="ch-pic"></span>';
+      // mini sprite: the route's most-used aircraft (in its paint) or vehicle
+      var top = groupLegs(r.legs, function (l) { return r.ground ? l.vehicle : l.aircraft + '\u0001' + paintKey(l); })[0];
+      var pic = r.ground ? trainImg(top.key, 'ch-sp', 84, 18) : (top.key.split('\u0001')[0] !== 'Unknown' ? spriteImg(top.key.split('\u0001')[0], top.key.split('\u0001')[1], 'sprite ch-sp') : null);
+      if (pic) b.querySelector('.ch-pic').appendChild(pic);
+      b.onclick = function () { closeChooser(true); selectRoute(r); };
+      b.onkeydown = function (e) {
+        var bs = chooser.querySelectorAll('.ch-row'), j = [].indexOf.call(bs, b);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bs[(j + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }
+        else if (e.key === 'Home') { e.preventDefault(); bs[0].focus(); } else if (e.key === 'End') { e.preventDefault(); bs[bs.length - 1].focus(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeChooser(); }
+        else if (e.key === 'Tab') { e.preventDefault(); bs[(j + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus(); }
+      };
+      li.appendChild(b); ul.appendChild(li);
+    });
+    chooser.appendChild(ul);
+    chooser.hidden = false;
+    // at the pointer, kept on screen (phone: a sheet along the bottom, see CSS)
+    var w = chooser.offsetWidth, h = chooser.offsetHeight;
+    chooser.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 10)) + 'px';
+    chooser.style.top = Math.max(60, Math.min(innerHeight - h - 8, y + 10)) + 'px';
+    chooser.querySelector('.ch-row').focus({ preventScroll: true });
+  }
+  function closeChooser(keepFocus) {
+    if (chooser.hidden) return;
+    chooser.hidden = true; chooser.innerHTML = '';
+    if (!keepFocus && chooserFrom && chooserFrom.focus) chooserFrom.focus({ preventScroll: true });
+  }
+  document.addEventListener('pointerdown', function (e) { if (!chooser.hidden && !chooser.contains(e.target)) closeChooser(true); }, true);
+  addEventListener('resize', function () { closeChooser(true); });
 
   // ---------- tooltip ----------
   var tip = $('#tip');
@@ -638,13 +803,17 @@
     openPanel(rs, true);
     if (renderer) {
       styleArcs();
-      var va = stVec(r.a), vb = stVec(r.b), mid = va.clone().add(vb), ang = va.angleTo(vb);
+      var va = stVec(r.a), vb = stVec(r.b), mid = va.clone().add(vb);
       if (mid.length() < 1e-3) mid = va.clone();
-      var c = latLonOf(mid);
-      flyTo(c.lat, c.lon, aspectFix(Math.max(1.2, Math.min(3.2, 1.16 + ang * 2.4))) * (isPhone() ? 1.05 : 1));
+      mid.normalize();
+      // frame the whole line (a real path can bow well away from the straight one); a short ride comes in close
+      var ang = 0, path = routePath(r);
+      (path ? path.map(function (q) { return vec(q[0], q[1], 1); }) : [va, vb]).forEach(function (v) { ang = Math.max(ang, 2 * v.angleTo(mid)); });
+      var c = latLonOf(mid), a = innerWidth / innerHeight, h = Math.max(0.006, Math.min(2.2, ang * 3.2));
+      flyTo(c.lat, c.lon, 1 + h * (a < 1 ? Math.pow(1 / a, 0.75) : 1) * (isPhone() ? 1.05 : 1));
       setTimeout(rescaleArcsSoon, reduceMotion ? 0 : 1150);
     }
-    if (flat) drawFlat();
+    if (flat) { flatFocus(routePath(r) || [[st(r.a).lat, st(r.a).lon], [st(r.b).lat, st(r.b).lon]]); drawFlat(); }
   }
   function openPanel(ls, ground) {
     if (panel.hidden) lastFocus = document.activeElement;
@@ -736,6 +905,21 @@
     box.insertBefore(cat, box.firstChild);
   }
   function rideKind(x) { return isBus(x) ? 'Bus' : 'Train'; }
+  // estimated time on board: average speeds by service, plus 10 minutes
+  function rideMins(x) { return Math.round(rideMi(x) / (x.service === 'high_speed' ? 140 : isBus(x) ? 40 : 55) * 60 + 10); }
+  // public specs for a vehicle (trains/vehicles.json), null for generic or unknown vehicles
+  function vehSpec(v) { var s = window.VEHICLES && VEHICLES[v]; return s && !s.generic ? s : null; }
+  function srcLinks(s) {
+    return (s.sources || []).map(function (u) { var h = u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]; return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(h) + '</a>'; }).join(', ');
+  }
+  function specRows(s) {
+    if (s.kind === 'bus') return [['Model', s.model && esc(s.model)], ['Maker', s.maker && esc(s.maker)], ['In service', s.in_service && 'since ' + esc(s.in_service)],
+      ['Length', s.length && esc(s.length)], ['Seats', s.seats != null ? esc(String(s.seats)) : null], ['Axles', s.axles]];
+    return [['Model', s.model && esc(s.model)], ['Builder', s.builder && esc(s.builder)], ['In service', s.in_service && 'since ' + esc(s.in_service)],
+      ['Max speed', s.max_kmh && fmt(s.max_kmh) + ' km/h · ' + fmt(s.max_mph) + ' mph'], ['Formation', s.formation != null ? esc(String(s.formation)) + (typeof s.formation === 'number' ? ' cars' : '') : null],
+      ['Car length', s.car_length && esc(s.car_length)], ['Seats', s.seats != null ? esc(typeof s.seats === 'number' ? fmt(s.seats) + ' per train' : s.seats) : null],
+      ['Power', s.power && esc(s.power)], ['Gauge', s.gauge && esc(s.gauge)]];
+  }
   function renderRidePanel() {
     var x = selRide, A = st(x.from), B = st(x.to), col = opColors(x.operator).primary, rs = rideList;
     $('#p-title').textContent = x.train;
@@ -748,12 +932,14 @@
       b.onclick = function () { selRide = y; renderRidePanel(); };
       pl.appendChild(b);
     });
-    var mins = Math.round(rideMi(x) / (x.service === 'high_speed' ? 140 : isBus(x) ? 40 : 55) * 60 + 10);
+    var mins = rideMins(x), spec = vehSpec(x.vehicle);
     $('#p-body').innerHTML = '<div class="route">' + esc(A.name) + ' → ' + esc(B.name) + '<small>' + esc(x.from) + ' → ' + esc(x.to) + '</small></div>' +
       '<h3>Ride</h3>' + kv([['Distance', x.track_miles ? fmt(x.track_miles) + ' mi by ' + (isBus(x) ? 'road' : 'rail') + ' · ' + fmt(x.track_miles * 1.609) + ' km' : fmt(x.miles) + ' mi · ' + fmt(x.miles * 1.609) + ' km'],
         ['Straight line', x.track_miles ? fmt(x.miles) + ' mi' : null], ['Time', 'est. ' + Math.floor(mins / 60) + 'h ' + String(mins % 60).padStart(2, '0') + 'm'],
         ['Service', esc(SERVICE[x.service] || x.service)], ['Operator', esc(x.operator)], ['Date', fdate(x.date)], ['Status', esc(x.status)]]) +
-      '<h3>' + rideKind(x) + '</h3><div class="route">' + esc(x.vehicle) + '</div>';
+      '<h3>' + rideKind(x) + '</h3><div class="route">' + esc(x.vehicle) + '</div>' +
+      (spec ? '<div class="vspec">' + kv(specRows(spec)) + (spec.speed_note ? '<p class="note">' + esc(spec.speed_note) + '</p>' : '') +
+        '<p class="note src">Specs: ' + srcLinks(spec) + '</p></div>' : '');
     // platform (or bus bay) with the sprite; no 3D model and no flyer
     disposeModel();
     slot.classList.remove('nogl');
@@ -924,7 +1110,7 @@
   }
 
   // ---------- render loop ----------
-  var lastLabels = 0;
+  var lastLabels = 0, lastRescale = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     if (view !== 'globe' && panel.hidden) return;
@@ -932,11 +1118,13 @@
       var t = Math.min(1, (now - anim.t0) / anim.dur), k = ease(t);
       ['lat', 'lon', 'dist'].forEach(function (p) { cam[p] = anim.from[p] + (anim.to[p] - anim.from[p]) * k; });
       updateCamera(); if (t >= 1) anim = null;
+      // a long fly-in changes the altitude a hundredfold: keep the tubes from ballooning round the camera on the way
+      if (anim && now - lastRescale > 250) { lastRescale = now; rescaleCheck(2.5); }
     } else if (!drag && (Math.abs(vel.lat) > 1e-3 || Math.abs(vel.lon) > 1e-3)) {
       cam.lat += vel.lat; cam.lon += vel.lon; vel.lat *= 0.92; vel.lon *= 0.92; updateCamera();
     }
     moveFlyer(now);
-    if (mouse && !drag && renderer && !flat) {
+    if (mouse && !drag && renderer && !flat && chooser.hidden) {
       var r = pick(mouse.x, mouse.y); setHover(r);
       if (r) showTip(mouse.x, mouse.y, routeTip(r)); else hideTip();
       mouse = null;
@@ -958,8 +1146,38 @@
     // crop latitudes to 75N..55S and center on the Pacific (lon 180) since the routes span it
     var w = Math.min(W, H / 130 * 360 * 1.0), h = w / 360 * 130;
     var x0 = (W - w) / 2, y0 = top + (H - h) / 2, c0 = -30; // map left edge = lon -30 shifted (Pacific centered)
-    return { W: W, Hs: innerHeight, x0: x0, y0: y0, w: w, h: h,
-      P: function (lat, lon) { var L = ((lon - c0) % 360 + 360) % 360; return [x0 + L / 360 * w, y0 + (75 - lat) / 130 * h]; }, c0: c0 };
+    var s = flatV.s, ox = flatV.ox, oy = flatV.oy;
+    // P: lat/lon to screen through the zoom (flatV: screen = unzoomed * s + offset); Q: screen back to lat/lon
+    return { W: W, Hs: innerHeight, x0: x0, y0: y0, w: w, h: h, c0: c0, s: s, ox: ox, oy: oy, top: top, bottom: bottom,
+      P: function (lat, lon) { var L = ((lon - c0) % 360 + 360) % 360; return [(x0 + L / 360 * w) * s + ox, (y0 + (75 - lat) / 130 * h) * s + oy]; },
+      Q: function (x, y) { return [75 - ((y - oy) / s - y0) / h * 130, c0 + ((x - ox) / s - x0) / w * 360]; } };
+  }
+  // flat map zoom and pan: scale s about a screen point, offset kept so the map never leaves a gap it could fill
+  var flatV = { s: 1, ox: 0, oy: 0 }, FLAT_MAX = 4000, flatRAF = 0;
+  function flatClamp() {
+    flatV.s = Math.max(1, Math.min(FLAT_MAX, flatV.s));
+    var pr = flatProj(), W = innerWidth, s = flatV.s, top = pr.top, bot = innerHeight - pr.bottom;
+    var l = pr.x0 * s, r = (pr.x0 + pr.w) * s, t = pr.y0 * s, b = (pr.y0 + pr.h) * s;
+    flatV.ox = r - l <= W ? (W - l - r) / 2 : Math.min(-l, Math.max(W - r, flatV.ox));
+    flatV.oy = b - t <= bot - top ? (top + bot - t - b) / 2 : Math.min(top - t, Math.max(bot - b, flatV.oy));
+  }
+  function flatZoom(f, x, y) {
+    var s0 = flatV.s; flatV.s = Math.max(1, Math.min(FLAT_MAX, s0 * f)); f = flatV.s / s0;
+    flatV.ox = x - (x - flatV.ox) * f; flatV.oy = y - (y - flatV.oy) * f;
+    flatClamp(); flatSoon();
+  }
+  function flatSoon() { if (!flatRAF) flatRAF = requestAnimationFrame(function () { flatRAF = 0; drawFlat(); }); }
+  // frame a set of [lat, lon] points in the flat map (a selected ride), leaving room for the panel
+  function flatFocus(ll) {
+    flatV = { s: 1, ox: 0, oy: 0 };
+    var pr = flatProj(), ps = ll.map(function (q) { return pr.P(q[0], q[1]); });
+    var xs = ps.map(function (p) { return p[0]; }), ys = ps.map(function (p) { return p[1]; });
+    var bw = Math.max(1, Math.max.apply(null, xs) - Math.min.apply(null, xs)), bh = Math.max(1, Math.max.apply(null, ys) - Math.min.apply(null, ys));
+    var vw = innerWidth - (isPhone() ? 0 : 400), vh = innerHeight * (isPhone() ? 0.4 : 1) - 70;
+    var sc = Math.max(1, Math.min(FLAT_MAX, 0.6 * Math.min(vw / bw, vh / bh)));
+    var cx = (Math.max.apply(null, xs) + Math.min.apply(null, xs)) / 2, cy = (Math.max.apply(null, ys) + Math.min.apply(null, ys)) / 2;
+    flatV = { s: sc, ox: vw / 2 - cx * sc, oy: 56 + (vh - 56 + 70) / 2 - cy * sc };
+    flatClamp();
   }
   function drawFlat() {
     var dpr = Math.min(devicePixelRatio || 1, 2), pr = flatProj();
@@ -970,14 +1188,15 @@
     var k = pixel ? 1 / PX : dpr;
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.fillStyle = css('--bg'); ctx.fillRect(0, 0, innerWidth, innerHeight);
-    // world texture: draw equirect then crop/shift (lon -180 at x=0 of the source)
-    var T = 2048, src = document.createElement('canvas'); src.width = T; src.height = T / 2;
-    drawWorld(src.getContext('2d'), T, T / 2);
-    var sy = (90 - 75) / 180 * (T / 2), sh = 130 / 180 * (T / 2), sx = (pr.c0 + 180) / 360 * T;
-    ctx.save(); ctx.beginPath(); ctx.rect(pr.x0, pr.y0, pr.w, pr.h); ctx.clip();
-    ctx.drawImage(src, sx, sy, T - sx, sh, pr.x0, pr.y0, (T - sx) / T * pr.w, pr.h);
-    ctx.drawImage(src, 0, sy, sx, sh, pr.x0 + (T - sx) / T * pr.w, pr.y0, sx / T * pr.w, pr.h);
-    ctx.restore();
+    // the world drawn straight from the vectors for just the part in view, at screen resolution (sharp at any zoom)
+    var mx0 = Math.max(0, pr.x0 * pr.s + pr.ox), mx1 = Math.min(innerWidth, (pr.x0 + pr.w) * pr.s + pr.ox);
+    var my0 = Math.max(0, pr.y0 * pr.s + pr.oy), my1 = Math.min(innerHeight, (pr.y0 + pr.h) * pr.s + pr.oy);
+    if (mx1 - mx0 >= 1 && my1 - my0 >= 1) {
+      var src = document.createElement('canvas'), nw = src.width = Math.ceil((mx1 - mx0) * k), nh = src.height = Math.ceil((my1 - my0) * k);
+      var tl = pr.Q(mx0, my0), br = pr.Q(mx0 + nw / k, my0 + nh / k);
+      drawWorld(src.getContext('2d'), nw, nh, { box: { n: tl[0], w: tl[1], s: br[0], e: br[1] } });
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(src, mx0, my0, nw / k, nh / k); ctx.imageSmoothingEnabled = true;
+    }
     flatRoutes = [];
     var focus = hl.hover || hl.pinned;
     // trains: two-tone sleeper dashes (secondary underneath, primary dashes on top); buses: thin dots; upcoming: gaps
@@ -1045,6 +1264,21 @@
     }
     return out;
   }
+  // every route within the pick tolerance of a flat-map point, nearest first
+  function flatPickAll(x, y) {
+    var tol = isPhone() ? 14 : 9, found = [];
+    flatRoutes.forEach(function (fr) {
+      var bd = 1e9;
+      for (var i = 1; i < fr.pts.length; i++) {
+        var a = fr.pts[i - 1], b = fr.pts[i], dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1;
+        if (Math.abs(dx) > innerWidth * flatV.s / 2) continue; // the wrap seam
+        var t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L));
+        bd = Math.min(bd, Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy));
+      }
+      if (bd < tol) found.push({ r: fr.r, d: bd });
+    });
+    return found.sort(function (p, q) { return p.d - q.d; }).map(function (f) { return f.r; });
+  }
   function flatPick(x, y) {
     var best = null, bd = 9;
     flatRoutes.forEach(function (fr) {
@@ -1059,14 +1293,39 @@
   function setFlat(on) {
     flat = on; document.body.classList.toggle('flat', on); flatC.hidden = !on;
     $('#z-flat').setAttribute('aria-pressed', String(on)); $('#z-flat').textContent = on ? '3D' : 'Flat';
-    ['#z-in', '#z-out', '#z-fit'].forEach(function (s) { $(s).hidden = on; });
+    flatV = { s: 1, ox: 0, oy: 0 };
     if (!renderer) $('#z-flat').hidden = true;
     if (on) drawFlat();
     dirty = true;
   }
-  flatC.addEventListener('click', function (e) { var r = flatPick(e.clientX, e.clientY); if (r) selectRoute(r); });
+  // flat map: drag to pan, wheel / pinch / the +- buttons to zoom; a click that did not drag picks a route
+  var fPtr = {}, fDrag = null, fPinch = null, fMoved = 0;
+  flatC.addEventListener('pointerdown', function (e) {
+    flatC.setPointerCapture(e.pointerId); fPtr[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(fPtr);
+    if (ids.length === 1) { fDrag = { x: e.clientX, y: e.clientY }; fMoved = 0; }
+    if (ids.length === 2) { var a = fPtr[ids[0]], b = fPtr[ids[1]]; fPinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; fDrag = null; fMoved = 99; }
+  });
+  flatC.addEventListener('pointermove', function (e) {
+    if (!fPtr[e.pointerId]) return;
+    fPtr[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(fPtr);
+    if (fPinch && ids.length === 2) {
+      var a = fPtr[ids[0]], b = fPtr[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
+      flatZoom(d / Math.max(1, fPinch.d), (a.x + b.x) / 2, (a.y + b.y) / 2); fPinch.d = d; return;
+    }
+    if (fDrag) {
+      var dx = e.clientX - fDrag.x, dy = e.clientY - fDrag.y; fMoved += Math.abs(dx) + Math.abs(dy);
+      fDrag = { x: e.clientX, y: e.clientY };
+      if (fMoved > 4 && flatV.s > 1) { flatV.ox += dx; flatV.oy += dy; flatClamp(); flatSoon(); hideTip(); }
+    }
+  });
+  var fUp = function (e) { delete fPtr[e.pointerId]; if (Object.keys(fPtr).length < 2) fPinch = null; if (!Object.keys(fPtr).length) fDrag = null; };
+  flatC.addEventListener('pointerup', fUp); flatC.addEventListener('pointercancel', fUp);
+  flatC.addEventListener('wheel', function (e) { e.preventDefault(); flatZoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)), e.clientX, e.clientY); }, { passive: false });
+  flatC.addEventListener('click', function (e) { if (fMoved > 6) return; mapClick(e.clientX, e.clientY, flatPickAll(e.clientX, e.clientY)); });
   flatC.addEventListener('mousemove', function (e) {
-    var r = flatPick(e.clientX, e.clientY); flatC.style.cursor = r ? 'pointer' : '';
+    var r = fDrag && fMoved > 4 || !chooser.hidden ? null : flatPick(e.clientX, e.clientY); flatC.style.cursor = r ? 'pointer' : flatV.s > 1 ? 'grab' : '';
     if (r) showTip(e.clientX, e.clientY, routeTip(r)); else hideTip();
   });
   flatC.addEventListener('mouseleave', hideTip);
@@ -1358,7 +1617,7 @@
     var box = $('#view-hangar'), ls = filtered().filter(function (l) { return l.aircraft !== 'Unknown'; }), wrap = el('div', 'wrap');
     if (!ls.length) { box.innerHTML = '<div class="wrap"><p class="empty">No flights match the filters.</p></div>'; return; }
     var air = groupLegs(ls, function (l) { return l.airline; }), nPairs = 0, nTypes = groupLegs(ls, function (l) { return l.aircraft; }).length;
-    var bldg = el('div', 'hgr'), floor = el('div', 'hgr-floor');
+    var bldg = el('div', 'hgr'), floor = el('div', 'hgr-floor'), himgs = [];
     air.forEach(function (ga, ai) {
       var letter = String.fromCharCode(65 + ai % 26) + (ai >= 26 ? Math.floor(ai / 26) : '');
       // one stand per type and paint: a special livery (l.livery) gets its own stand next to the airline's standard one
@@ -1370,13 +1629,16 @@
         bay.dataset.type = type; bay.dataset.paint = paint;
         bay.title = (special ? paint : ga.key) + ' · ' + type + '\n' + g.n + ' flight' + (g.n === 1 ? '' : 's') + ' · ' + fmt(g.mi) + ' mi · last ' + monthOf(last);
         bay.innerHTML = '<div class="plaque"><b>' + esc(special ? paint : ga.key) + '</b><span>' + esc(shortType(type)) + (special ? ' · ' + esc(ga.key) : '') + '</span></div>';
-        var spot = el('div', 'spot'); spot.appendChild(spriteImg(type, paint, 'sprite')); bay.appendChild(spot);
+        var spot = el('div', 'spot'), im = spriteImg(type, paint, 'sprite'); himgs.push(im); spot.appendChild(im); bay.appendChild(spot);
         bay.insertAdjacentHTML('beforeend', '<figcaption><span class="stand">' + letter + (ti + 1) + '</span><span class="cnt">×' + g.n + '</span></figcaption>');
         floor.appendChild(bay);
       });
     });
     bldg.innerHTML = '<div class="hgr-roof" aria-hidden="true"><span class="hgr-sign">Hangar 1</span></div>';
     bldg.appendChild(floor);
+    // sprites are drawn at 0.25 m a pixel (aircraft/sprite.js), so the longest type sets the widest one
+    var estW = Math.max.apply(null, ls.map(function (l) { var s = window.Plane && Plane.spec(l.aircraft); return s && s.length_m ? s.length_m * 4 + 6 : 0; }).concat([0]));
+    gridFit(floor, himgs, 34, true, estW);
     wrap.innerHTML = '<div class="hgr-head"><h2>The hangar</h2><p>' + nPairs + ' liveries · ' + nTypes + ' types · ' + air.length + ' airlines · all at the same scale</p></div>';
     wrap.appendChild(bldg);
     box.innerHTML = ''; box.appendChild(wrap);
@@ -1414,6 +1676,31 @@
     var done = function () { if (!--left) { fit(); refits.push({ imgs: imgs, fit: fit }); } };
     imgs.forEach(function (im) { im.onload = null; if (im.complete && im.naturalWidth) done(); else { im.onload = done; im.onerror = done; } });
   }
+  // a grid of bays (the hangar) whose sprites share one whole-number scale: at least 3 bays a row on a wide
+  // screen, 2 on a tablet, 1 on a phone, at the largest scale where the widest sprite still fits its bay; the grid
+  // re-flows to bays that wide. halfOnPhone: below 600 px keep 2 bays a row at a shared fractional scale rather than 1
+  function whenLoaded(imgs, cb) {
+    var left = imgs.length, fired = false, go = function () { if (!fired) { fired = true; cb(); } };
+    if (!left) return go();
+    var one = function () { if (!--left) go(); };
+    imgs.forEach(function (im) { if (im.complete && im.naturalWidth) one(); else { im.addEventListener('load', one, { once: true }); im.addEventListener('error', one, { once: true }); } });
+    setTimeout(go, 6000); // a sprite that never arrives must not hold the others back
+  }
+  // estW: the widest sprite's width before the sprites arrive (planes: from the type's real length), so the bays are
+  // laid out at once; the fit is redone with the real widths when all have loaded
+  function gridFit(grid, imgs, pad, halfOnPhone, estW) {
+    var fit = function () {
+      var W = contentW(grid) || innerWidth - 40, nat = Math.max.apply(null, imgs.map(function (i) { return i.naturalWidth || 0; }).concat([1, estW || 1]));
+      var cols = W >= 1100 ? 3 : W >= 700 ? 2 : 1, k = Math.min(8, Math.floor((W / cols - pad) / nat));
+      if (W < 600 && halfOnPhone) k = Math.min(1, (W / 2 - pad) / nat); // phone: two bays a row, planes shrunk (smoothed), still to scale
+      else if (k < 1) k = Math.max(0.25, (W - pad) / nat); // narrower than the widest sprite: shrink (smoothed)
+      grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(' + Math.min(W, Math.ceil(nat * k + pad)) + 'px, 1fr))';
+      grid.dataset.scale = k;
+      imgs.forEach(function (i) { i.style.setProperty('--sprite-scale', k); i.classList.toggle('whole', k >= 1); i.classList.toggle('shrunk', k < 1); });
+    };
+    if (estW) requestAnimationFrame(fit);
+    whenLoaded(imgs, function () { estW = 0; fit(); refits.push({ imgs: imgs, fit: fit }); });
+  }
   function opChips(g) {
     return groupLegs(g.legs, function (x) { return x.operator; }).map(function (q) {
       return '<span class="ch"><i style="background:' + opColors(q.key).primary + '"></i>' + esc(q.key) + ' ×' + q.n + '</span>'; }).join('');
@@ -1427,7 +1714,7 @@
       ' · ' + rs.length + (rs.length === 1 ? ' ride' : ' rides') + ' · every train ridden, stabled one per road</p></div>';
     var yard = el('div', 'yard');
     yard.innerHTML = '<div class="yard-back" aria-hidden="true"><div class="shed"><span class="shed-sign">Depot</span><i></i><i></i><i></i><i></i></div></div>';
-    var imgs = [], roads = el('div', 'roads'), maxW = Math.max(120, (Math.min(innerWidth, 1000) - (isPhone() ? 24 : 40) - 56) * 0.9);
+    var imgs = [], roads = el('div', 'roads'), maxW = Math.max(120, Math.min(innerWidth - (isPhone() ? 24 : 40), 1000) - 84); // fallback only: the fit measures the road
     byV.forEach(function (g, i) {
       var fig = el('figure', 'road'), last = g.legs.map(function (x) { return x.date; }).sort().pop();
       fig.setAttribute('data-vehicle', g.key); fig.setAttribute('data-n', g.n);
@@ -1468,7 +1755,7 @@
       apron.appendChild(fig);
     });
     dep.appendChild(apron);
-    scaleTogether(imgs, function () { return maxW; }, maxW, 60);
+    scaleTogether(imgs, function () { return maxW; }, maxW, 60); // the depot keeps its normal-width bays
     wrap.appendChild(dep);
     box.innerHTML = ''; box.appendChild(wrap);
   }
@@ -1551,6 +1838,16 @@
     box.innerHTML = ''; box.appendChild(wrap);
   }
 
+  // Stats "By train type": key specs, then your totals with that vehicle (hours on board, first and last ride)
+  function vehLine(g) {
+    var s = vehSpec(g.key), ds = g.legs.map(function (x) { return x.date; }).sort(), mins = g.legs.reduce(function (m, x) { return m + rideMins(x); }, 0), bits = [];
+    if (s && s.kind === 'bus') bits = [s.model, s.length, s.seats != null && s.seats + ' seats'];
+    else if (s) bits = [s.max_kmh && fmt(s.max_kmh) + ' km/h (' + fmt(s.max_mph) + ' mph)', s.formation != null && (typeof s.formation === 'number' ? s.formation + ' cars' : s.formation),
+      typeof s.seats === 'number' && fmt(s.seats) + ' seats', s.power && s.power.split(';')[0].replace(/ \(.*\)$/, '')];
+    return (bits.filter(Boolean).length ? '<div class="meta vspec-k">' + bits.filter(Boolean).map(esc).join(' · ') + '</div>' : '') +
+      '<div class="meta vtot">' + fmt(g.mi) + ' mi' + (g.legs.some(function (x) { return x.track_miles; }) ? (s && s.kind === 'bus' ? ' by road' : ' of track') : '') +
+      ' · ~' + (mins / 60).toFixed(1) + ' h on board · first ' + fdate(ds[0]) + (ds.length > 1 ? ' · last ' + fdate(ds[ds.length - 1]) : '') + '</div>';
+  }
   // Stats: "Trains & buses", separate from the flight stats
   function rideStats(rides) {
     var out = el('section', 'ground-stats'), tot = { n: rides.length, mi: 0 }, rail = 0, bus = 0, sts = {};
@@ -1558,11 +1855,19 @@
     rides.forEach(function (x) { var m = rideMi(x); tot.mi += m; if (isBus(x)) bus += m; else rail += m; sts[x.from] = sts[x.to] = 1; });
     var byVeh = groupLegs(rides, function (x) { return x.vehicle; }), byOp = groupLegs(rides, function (x) { return x.operator; });
     var longest = rides.reduce(function (a, b) { return rideMi(b) > rideMi(a) ? b : a; });
+    // fun totals: estimated hours on trains (not buses) and the fastest train ridden (its max service speed)
+    var ltrain = rides.filter(function (x) { return !isBus(x); }).reduce(function (a, b) { return !a || rideMi(b) > rideMi(a) ? b : a; }, null);
+    var trainMins = rides.reduce(function (m, x) { return m + (isBus(x) ? 0 : rideMins(x)); }, 0);
+    var fast = rides.filter(function (x) { return !isBus(x) && vehSpec(x.vehicle) && vehSpec(x.vehicle).max_kmh; })
+      .reduce(function (a, b) { return !a || vehSpec(b.vehicle).max_kmh > vehSpec(a.vehicle).max_kmh ? b : a; }, null);
     var tile = function (v, k, cls) { return '<div class="tile' + (cls ? ' ' + cls : '') + '"><b>' + v + '</b><span>' + k + '</span></div>'; };
     out.innerHTML = '<div class="stat-head"><h2 class="sec-h">Trains &amp; buses</h2></div>' +
       '<div class="tiles tiles6">' + tile(rides.length, rides.length === 1 ? 'ride' : 'rides', 't-rides') + tile(fmt(rail) + ' mi', tracked ? 'rail miles, along the track' : 'rail miles', 't-rail') +
       tile(fmt(bus) + ' mi', tracked ? 'bus miles, by road' : 'bus miles', 't-bus') + tile(Object.keys(sts).length, 'stations', 't-stations') + tile(byOp.length, 'operators', 't-ops') +
-      tile(fmt(rideMi(longest)) + ' mi', 'longest: ' + esc(longest.from) + '–' + esc(longest.to), 't-long') + '</div>';
+      tile(fmt(rideMi(longest)) + ' mi', 'longest single ride: ' + esc(longest.from) + '–' + esc(longest.to), 't-long') + '</div>' +
+      '<div class="tiles tiles3">' + tile(fmt(Math.round(trainMins / 60)) + ' h', 'on trains (est.)', 't-hours') +
+      (fast ? tile(fmt(vehSpec(fast.vehicle).max_kmh) + ' km/h', 'fastest train: ' + esc(fast.vehicle) + ' · ' + fmt(vehSpec(fast.vehicle).max_mph) + ' mph', 't-fast') : '') +
+      (ltrain ? tile(fmt(rideMi(ltrain)) + ' mi', 'longest train ride: ' + esc(ltrain.train) + ' · ' + esc(ltrain.from) + '–' + esc(ltrain.to) + ' · ' + fdate(ltrain.date), 't-longride') : '') + '</div>';
 
     // the platform: one sprite per vehicle, most ridden first, on a station platform with a name-sign label
     var pf = el('section', 'sec', '<h3>The platform</h3><p class="sub">Every train and bus ridden, at true relative size</p>'), strip = el('div', 'platform'), pimgs = [];
@@ -1591,7 +1896,8 @@
       row.insertAdjacentHTML('beforeend', '<div class="nm">' + esc(g.key) + '</div><div class="tot">' + totalsText(g, 'ride') + '</div>' +
         shareBar(g, tot, null, 'rides') + '<div class="meta">' + groupLegs(g.legs, function (x) { return x.operator; }).map(function (q) {
           return '<span class="ch"><i style="background:' + opColors(q.key).primary + '"></i>' + esc(q.key) + ' ×' + q.n + '</span>'; }).join('') + '</div>' +
-        '<div class="meta">' + esc(SERVICE[g.legs[0].service] || g.legs[0].service) + ' · ' + spanOf(g.legs) + ' · longest ' + esc(lg.from) + '–' + esc(lg.to) + ' ' + fmt(rideMi(lg)) + ' mi</div>');
+        '<div class="meta">' + esc(SERVICE[g.legs[0].service] || g.legs[0].service) + ' · ' + spanOf(g.legs) + ' · longest ' + esc(lg.from) + '–' + esc(lg.to) + ' ' + fmt(rideMi(lg)) + ' mi</div>' +
+        vehLine(g));
       list.appendChild(row);
     });
     sv.appendChild(list); out.appendChild(sv);
@@ -1650,7 +1956,7 @@
   };
   function themeChanged() {
     applyTheme(); recolor();
-    if (renderer && texCanvas) { drawWorld(texCanvas.getContext('2d'), texCanvas.width, texCanvas.height); globeTex.needsUpdate = true; styleArcs(); }
+    if (renderer && texCanvas) { drawWorld(texCanvas.getContext('2d'), texCanvas.width, texCanvas.height); globeTex.needsUpdate = true; styleArcs(); if (detail) updateDetail(true); }
     if (flyer) startFlyer();
     if (model && selLeg) buildModel(selLeg);
     buildLegend();
@@ -1659,12 +1965,13 @@
   }
   darkMQ.addEventListener('change', function () { if (themeMode === 'auto') themeChanged(); });
   $('#p-close').onclick = closePanel;
-  $('#z-in').onclick = function () { zoomBy(0.6); };
-  $('#z-out').onclick = function () { zoomBy(1.6); };
-  $('#z-fit').onclick = function () { closePanel(); fit(); setTimeout(rescaleArcsSoon, reduceMotion ? 0 : 1150); };
+  $('#z-in').onclick = function () { if (flat) flatZoom(1.6, innerWidth / 2, innerHeight / 2); else zoomBy(0.6); };
+  $('#z-out').onclick = function () { if (flat) flatZoom(1 / 1.6, innerWidth / 2, innerHeight / 2); else zoomBy(1.6); };
+  $('#z-fit').onclick = function () { closePanel(); if (flat) { flatV = { s: 1, ox: 0, oy: 0 }; drawFlat(); return; } fit(); setTimeout(rescaleArcsSoon, reduceMotion ? 0 : 1150); };
   $('#z-flat').onclick = function () { setFlat(!flat); };
   $('#z-pixel').onclick = function () { setPixel(!pixel); };
   addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !chooser.hidden) { closeChooser(); return; }
     if (e.key === 'Escape') { if (!ddMenu.hidden) { ddOpen(false); ddBtn.focus(); } else if (!panel.hidden) closePanel(); else if ($('#filters').classList.contains('open')) $('#filter-btn').click(); }
   });
   addEventListener('hashchange', route);
@@ -1688,6 +1995,20 @@
     get model() { return !!model; }, get flyer() { return !!flyer; },
     get rides() { return rideGroup ? rideGroup.children.length : 0; }, get arcs() { return arcGroup ? arcGroup.children.length : 0; },
     get mode() { return mode; },
+    get cam() { return { lat: cam.lat, lon: cam.lon, dist: cam.dist, near: camera ? camera.near : null, arcR: arcR, built: builtDist, anim: !!anim } },
+    get detail() { return detail ? { on: detail.mesh.visible, T: detail.T, rad: detail.rad, box: detail.box } : null; },
+    get flatView() { return { s: flatV.s, ox: flatV.ox, oy: flatV.oy }; },
+    // routes under a screen point, as the click would collect them (globe or flat map)
+    pickAll: function (x, y) { return (flat ? flatPickAll(x, y) : pickAll(x, y)).map(function (r) { return r.key; }); },
+    get selKey() { return selArc ? selArc.key : null; },
+    fly: function (lat, lon, dist) { flyTo(lat, lon, dist); setTimeout(rescaleArcsSoon, reduceMotion ? 0 : 1150); },
+    flatScreen: function (key) { var f = flatRoutes.filter(function (q) { return q.r.key === key; })[0]; return f ? f.pts : []; },
+    // screen points along a route (by key) on the globe, for tests to click on
+    routeScreen: function (key) {
+      var o = rideObjs.concat(arcObjs).filter(function (q) { return q.route.key === key; })[0];
+      if (!o) return [];
+      return o.pts.map(function (p) { var v = p.clone().project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, p.clone().normalize().dot(camera.position) > 1 ? 1 : 0]; });
+    },
     // [vehicle, contact wire y, pantograph-head y] for every drawn overhead line in sel (both relative to its container)
     wires: function (sel) {
       return [].slice.call(document.querySelectorAll(sel + ' [data-wires]')).map(function (b) {
