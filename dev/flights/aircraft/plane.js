@@ -971,6 +971,17 @@
     for (a = 0; a < na; a++) for (b = 0; b < nb; b++) { var i0 = a * (nb + 1) + b, i1 = i0 + nb + 1; idx.push(i0, i1, i1 + 1, i0, i1 + 1, i0 + 1); }
     return geom(pos, uv, idx);
   }
+  // full-fin photo (on: 'fin_photo'): the image is the fin planform straightened out (left edge = leading edge, right edge =
+  // trailing edge, bottom = root, top = tip) and is stretched over the whole fin on both sides.
+  function finPhoto(meta, d, side) {
+    var F = meta.fin, na = 10, nb = 14, pos = [], uv = [], idx = [], a, b;
+    for (a = 0; a <= na; a++) for (b = 0; b <= nb; b++) {
+      var f = b / nb, c = F.c(f), uc = a / na;
+      pos.push(side * (naca(uc) * 0.1 * (1 - 0.2 * f) * c + 0.06), F.y + f * F.h, F.le(f) - uc * c); uv.push(side > 0 ? uc : 1 - uc, f);
+    }
+    for (a = 0; a < na; a++) for (b = 0; b < nb; b++) { var i0 = a * (nb + 1) + b, i1 = i0 + nb + 1; idx.push(i0, i1, i1 + 1, i0, i1 + 1, i0 + 1); }
+    return geom(pos, uv, idx);
+  }
   // short model code for decal text: "Boeing 777-300ER" -> "777", "Airbus A350-900" -> "A350"
   function modelCode(type) { var m = /\b(7[0-9]7|A3[0-9]0|A220|E1[0-9]5|E1[0-9]0)/.exec(type || ''); return m ? m[1] : ''; }
   function decalMeshes(meta, name, rec, type) {
@@ -992,6 +1003,7 @@
       [1, -1].forEach(function (side) {
         if (dside && dside !== side) return;
         if (d.on === 'fuselage_photo') { var mp = new THREE.Mesh(photoDecal(meta, d, side), mat); mp.renderOrder = 3; out.push(mp); return; }
+        if (d.on === 'fin_photo') { var mf = new THREE.Mesh(finPhoto(meta, d, side), mat); mf.renderOrder = 3; out.push(mf); return; }
         if (d.on === 'nacelle') { // one patch on the outboard face of every wing nacelle on this side
           (meta.nacelles || []).forEach(function (n) { var mn = new THREE.Mesh(nacelleDecal(n, d, art, side), mat); mn.renderOrder = 3; out.push(mn); });
           return;
