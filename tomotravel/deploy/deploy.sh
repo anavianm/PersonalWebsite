@@ -2,7 +2,7 @@
 # Deploy tomotravel from the home box. Builds the binary on the PC, ships via the PC (which holds the Lightsail key).
 #   deploy.sh [--src CHECKOUT] [--shell-src CHECKOUT] [--shell-only] [--dry-run]
 #     full (default): build shell + binary, ship both, restart, smoke checks
-#     --shell-only  : rebuild + ship shell.html only (the app reads it per request: no restart)
+#     --shell-only  : rebuild + ship shell.html only (the app re-reads it when its mtime or size changes: no restart)
 #     --dry-run     : print the commands instead of running them
 #   --src       : checkout whose tomotravel/ is built into the binary (default: main checkout)
 #   --shell-src : checkout whose dev/flights builds the shell (default: main checkout, the production page source).
@@ -29,18 +29,31 @@ WIN='C:\Users\asimo\Downloads\travel'   # PC-side staging dir, Windows form
 WINF=C:/Users/asimo/Downloads/travel    # same, scp form
 WSLD=/mnt/c/Users/asimo/Downloads/travel
 TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
+LSD=""   # Lightsail staging dir: a fresh `mktemp -d` (0700, random name), made on first ship, removed on exit
+cleanup() {
+  rm -rf "$TMP"
+  if [ -n "$LSD" ] && [ $DRY = 0 ]; then ssh pc "ssh lightsail \"rm -rf $LSD\"" || echo "WARNING: could not remove $LSD on Lightsail" >&2; fi
+}
+trap cleanup EXIT
 
 # run a command (or just print it under --dry-run)
 run() { if [ $DRY = 1 ]; then echo "+ $*"; else "$@"; fi; }
-# run a command on Lightsail through the PC; no double quotes in $1
+# run a command on Lightsail through the PC; no double quotes and no $ in $1 (PowerShell hop)
 ls_run() { run ssh pc "ssh lightsail \"$1\""; }
 
-ship() { # ship <staged-file-name> ...: PC staging dir -> Lightsail /tmp/tomotravel/
+# make the Lightsail staging dir once (no fixed /tmp names: another local user could pre-create or swap them)
+stage_dir() {
+  [ -n "$LSD" ] && return 0
+  if [ $DRY = 1 ]; then echo "+ ssh pc 'ssh lightsail \"mktemp -d\"'"; LSD=/tmp/tmp.DRYRUN; return 0; fi
+  LSD=$(ssh pc 'ssh lightsail "mktemp -d"' | tr -d '\r')
+  [[ $LSD =~ ^/tmp/tmp\.[A-Za-z0-9]+$ ]] || { echo "ABORT: bad staging dir from Lightsail mktemp: '$LSD'" >&2; LSD=""; exit 1; }
+}
+
+ship() { # ship <staged-file-name> ...: PC staging dir -> Lightsail $LSD/
   local f args=""
+  stage_dir
   for f in "$@"; do args="$args $WIN\\$f"; done
-  ls_run 'mkdir -p /tmp/tomotravel'
-  run ssh pc "scp -q$args lightsail:/tmp/tomotravel/"
+  run ssh pc "scp -q$args lightsail:$LSD/"
 }
 
 # ---- shell ----
@@ -66,7 +79,7 @@ else
 fi
 run scp -q "$TMP/shell.html" "pc:$WINF/shell.html"
 ship shell.html
-ls_run 'sudo install -m 644 /tmp/tomotravel/shell.html /opt/tomotravel/shell.html'
+ls_run "sudo install -m 644 $LSD/shell.html /opt/tomotravel/shell.html"
 
 if [ $SHELL_ONLY = 0 ]; then
   # ---- binary (built on the PC, never here) ----
@@ -80,7 +93,7 @@ if [ $SHELL_ONLY = 0 ]; then
   # install under a new name then mv: replacing a running binary in place fails with 'text file busy'
   # keep the previous binary for rollback (ignore failure on the very first deploy)
   ls_run 'sudo cp -p /opt/tomotravel/tomotravel /opt/tomotravel/tomotravel.prev || true'
-  ls_run 'sudo install -m 755 /tmp/tomotravel/tomotravel /opt/tomotravel/tomotravel.new && sudo mv /opt/tomotravel/tomotravel.new /opt/tomotravel/tomotravel && sudo systemctl restart tomotravel'
+  ls_run "sudo install -m 755 $LSD/tomotravel /opt/tomotravel/tomotravel.new && sudo mv /opt/tomotravel/tomotravel.new /opt/tomotravel/tomotravel && sudo systemctl restart tomotravel"
   run sleep 2
 fi
 

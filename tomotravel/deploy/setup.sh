@@ -26,7 +26,7 @@ fi
 
 # Enable modules/site, then test the config WITH the new site before any reload; roll back only what this run enabled.
 new_mods=()
-for m in proxy proxy_http headers; do
+for m in proxy proxy_http headers setenvif; do
   a2query -m "$m" >/dev/null 2>&1 || { a2enmod "$m" >/dev/null; new_mods+=("$m"); }
 done
 new_site=0

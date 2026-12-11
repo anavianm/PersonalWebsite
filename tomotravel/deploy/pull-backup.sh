@@ -24,11 +24,14 @@ fi
 size=$(ssh pc "ssh lightsail \"sudo stat -c %s /var/backups/tomotravel/$name\"" | tr -d '\r')
 
 pcsh "mkdir -p $WSL"
-# stage a copy the login user can read, fetch it from the Windows side, remove the stage copy either way
-ssh pc "ssh lightsail \"umask 077; sudo cat /var/backups/tomotravel/$name > /tmp/tt-pull.db\""
+# stage a copy the login user can read in a fresh private dir (mktemp -d: 0700, random name; never a fixed
+# /tmp path), fetch it from the Windows side, remove the dir either way
+D=$(ssh pc 'ssh lightsail "mktemp -d"' | tr -d '\r')
+if ! [[ $D =~ ^/tmp/tmp\.[A-Za-z0-9]+$ ]]; then say "FAIL: bad staging dir from Lightsail mktemp: '$D'" >&2; exit 1; fi
+trap 'ssh pc "ssh lightsail \"rm -rf $D\"" || true' EXIT
+ssh pc "ssh lightsail \"umask 077; sudo cat /var/backups/tomotravel/$name > $D/$name\""
 rc=0
-ssh pc "scp -q lightsail:/tmp/tt-pull.db $WIN\\$name" || rc=$?
-ssh pc 'ssh lightsail "rm -f /tmp/tt-pull.db"' || true
+ssh pc "scp -q lightsail:$D/$name $WIN\\$name" || rc=$?
 if [ $rc != 0 ]; then say "FAIL: scp from Lightsail to the PC failed ($rc)" >&2; exit 1; fi
 
 got=$(pcsh "stat -c %s $WSL/$name" | tr -d '\r')
