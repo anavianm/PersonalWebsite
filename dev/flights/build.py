@@ -5,6 +5,7 @@
 
 Writes:
   flights/index.html  page code + vendored libraries, no personal data (committed)
+  --public OUT.html   shell only (no sprites, no private liveries) for the tomotravel server
   flights/data.json   legs and trips from flights.csv + trips.json (git-ignored; upload with scp)
 """
 import base64, csv, hashlib, json, math, pathlib, sys
@@ -14,7 +15,9 @@ OUT = HERE.parent.parent / "flights"
 
 # airports used by the data: {"IATA": [lat, lon, city, country]}. The list itself shows where the user has
 # flown, so it lives in a git-ignored airports.json next to flights.csv (public repo).
-_AP = json.loads((HERE / "airports.json").read_text()) if (HERE / "airports.json").exists() else {}
+# (--public builds only the shell and never reads private files, airports.json included)
+_AP = {} if "--public" in sys.argv else (
+    json.loads((HERE / "airports.json").read_text()) if (HERE / "airports.json").exists() else {})
 AIRPORTS = {k: tuple(v[:3]) for k, v in _AP.items()}
 COUNTRY = {k: v[3] for k, v in _AP.items()}
 
@@ -115,11 +118,11 @@ SPRITE_SOURCES = ("aircraft/plane.js", "aircraft/sprite.js", "aircraft/aircraft.
                   "aircraft/liveries.private.json")
 
 
-def liveries():
+def liveries(private=True):
     """Public liveries.json, with records from the git-ignored liveries.private.json replacing those of the same key."""
     out = json.loads((HERE / "aircraft" / "liveries.json").read_text())
     priv = HERE / "aircraft" / "liveries.private.json"
-    if priv.exists():
+    if private and priv.exists():
         out.update({k: v for k, v in json.loads(priv.read_text()).items() if not k.startswith("_")})
     return out
 
@@ -145,26 +148,38 @@ def sprite_pairs(data):
     return sorted({l["aircraft"] + "|" + (l.get("livery") or l["airline"]) for l in data["legs"]})
 
 
-def build_page(baked=True):
+def js_json(obj, **kw):
+    """JSON for an inline <script>: every "<" (so no value can close the tag or open a comment) and U+2028/2029 are
+    written as \\u escapes. Same value once parsed."""
+    return (json.dumps(obj, ensure_ascii=False, **kw)
+            .replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+
+
+def _read_json(f):
+    return json.loads(f.read_text())
+
+
+def build_page(baked=True, private_liveries=True):
     v = HERE / "vendor"
+    css = font_face() + (HERE / "app.css").read_text()
+    assert "</style" not in css.lower(), "CSS contains </style"
     parts = {
-        "/*__CSS__*/": font_face() + (HERE / "app.css").read_text(),
+        "/*__CSS__*/": css,
         "/*__THREE__*/": (v / "three.min.js").read_text(),
         "/*__TOPOJSON__*/": (v / "topojson-client.min.js").read_text(),
-        "/*__WORLD__*/": "window.WORLD=" + (v / "countries-50m.json").read_text() + ";",
-        "/*__AIRCRAFT__*/": ("window.AIRCRAFT=" + (HERE / "aircraft" / "aircraft.json").read_text() + ";"
+        # inlined JSON goes through js_json (liveries.json holds SVG markup)
+        "/*__WORLD__*/": "window.WORLD=" + js_json(_read_json(v / "countries-50m.json"), separators=(",", ":")) + ";",
+        "/*__AIRCRAFT__*/": ("window.AIRCRAFT=" + js_json(_read_json(HERE / "aircraft" / "aircraft.json")) + ";"
                              if (HERE / "aircraft" / "aircraft.json").exists() else ""),
-        # liveries.json holds SVG markup; escape "</" so nothing in it can close the script tag
-        "/*__LIVERIES__*/": ("window.LIVERIES=" + json.dumps(liveries(), ensure_ascii=False).replace("</", "<\\/") + ";"
+        "/*__LIVERIES__*/": ("window.LIVERIES=" + js_json(liveries(private_liveries)) + ";"
                              if (HERE / "aircraft" / "liveries.json").exists() else ""),
         "/*__PLANE__*/": (HERE / "aircraft" / "plane.js").read_text() if (HERE / "aircraft" / "plane.js").exists() else "",
         "/*__SPRITE__*/": (HERE / "aircraft" / "sprite.js").read_text() if (HERE / "aircraft" / "sprite.js").exists() else "",
-        "/*__SPRITES__*/": "window.SPRITE_CACHE=" + json.dumps(sprite_cache() if baked else {}, separators=(",", ":")) + ";",
+        "/*__SPRITES__*/": "window.SPRITE_CACHE=" + js_json(sprite_cache() if baked else {}, separators=(",", ":")) + ";",
         # trains/buses sprites (window.TrainSprite); optional, and not part of the baked plane cache or its hash
         "/*__TRAINSPRITE__*/": (HERE / "trains" / "trainsprite.js").read_text() if (HERE / "trains" / "trainsprite.js").exists() else "",
         # public specs per train / bus type (trains/vehicles.json), shown in the ride panel and Stats
-        "/*__VEHICLES__*/": ("window.VEHICLES=" + json.dumps(json.loads((HERE / "trains" / "vehicles.json").read_text()), ensure_ascii=False,
-                                                       separators=(",", ":")).replace("</", "<\\/") + ";"
+        "/*__VEHICLES__*/": ("window.VEHICLES=" + js_json(_read_json(HERE / "trains" / "vehicles.json"), separators=(",", ":")) + ";"
                              if (HERE / "trains" / "vehicles.json").exists() else ""),
         "/*__APP__*/": (HERE / "app.js").read_text(),
     }
@@ -186,6 +201,14 @@ if __name__ == "__main__":
         merged = {**sprite_cache(), **new["sprites"]}
         (HERE / "sprites.json").write_text(json.dumps({"hash": new["hash"], "sprites": merged}, separators=(",", ":")))
         print(f"sprites.json: {len(merged)} sprites")
+        sys.exit(0)
+    if sys.argv[1:2] == ["--public"]:  # shell for tomotravel: no sprites, public liveries only, reads/writes nothing else
+        html = build_page(baked=False, private_liveries=False)
+        # tomotravel's header has a same-origin logout form; under no-referrer Chrome sends "Origin: null" and the
+        # server's origin check refuses it. same-origin still sends no Referer to other sites.
+        meta = '<meta name="referrer" content="no-referrer">'
+        assert html.count(meta) == 1, "template referrer meta"
+        pathlib.Path(sys.argv[2]).write_text(html.replace(meta, '<meta name="referrer" content="same-origin">'))
         sys.exit(0)
     OUT.mkdir(exist_ok=True)
     (OUT / "index.html").write_text(build_page())

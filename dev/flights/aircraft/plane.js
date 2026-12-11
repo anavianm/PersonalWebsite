@@ -55,7 +55,7 @@
     }
     list = list.filter(function (r) { return r && r.name; });
     LIST = list.slice();
-    INDEX = {};
+    INDEX = Object.create(null); // keyed by names from data.json too: no prototype ("constructor" is not a type)
     list.forEach(function (r) { if (r && r.name) INDEX[norm(r.name)] = r; });
     list.forEach(function (r) {
       (r && r.aliases || []).forEach(function (a) { var k = norm(a); if (!(k in INDEX)) INDEX[k] = r; });
@@ -67,7 +67,7 @@
       var src = typeof window !== 'undefined' && (window.AIRCRAFT || window.AIRCRAFT_DATA);
       if (src) { try { load(src); } catch (e) { INDEX = null; LIST = []; } }
     }
-    if (!INDEX) INDEX = {};
+    if (!INDEX) INDEX = Object.create(null);
   }
 
   function spec(name) {
@@ -782,10 +782,10 @@
    * Every livery is a record in liveries.json (window.LIVERIES), keyed by airline name, all with the same fields
    * (see RECIPE.md, "Liveries"). Colours are painted in the fragment shader from the model-space position, so lines
    * stay sharp; logos and titles are canvas textures (SVG or text) on thin patches that follow the surface. */
-  var LIVERIES = null, LIV_ALIAS = {};
+  var LIVERIES = null, LIV_ALIAS = Object.create(null); // looked up with airline / livery names from data.json
   function liveries() {
     if (LIVERIES) return LIVERIES;
-    LIVERIES = {};
+    LIVERIES = Object.create(null);
     var src = window.LIVERIES || {};
     Object.keys(src).forEach(function (k) {
       if (k.charAt(0) === '_') return;
@@ -802,7 +802,7 @@
   }
 
   // canvas textures (cached by key)
-  var TEX = {};
+  var TEX = Object.create(null);
   function canvasTex(key, w, h, draw) {
     if (TEX[key]) return TEX[key];
     var cv = document.createElement('canvas'); cv.width = w; cv.height = h;

@@ -11,9 +11,10 @@ degrees; overlapping boxes are merged), simplifies them (Douglas-Peucker, TOL de
 lines as flat [lon, lat, lon, lat, ...] lists rounded to 4 decimals. build.py puts it into data.json.
 The boxes show where the rides are, so the file stays git-ignored like routes.json.
 
-Natural Earth is public domain (naturalearthdata.com). Three downloads, cached in --cache (default /tmp).
+Natural Earth is public domain (naturalearthdata.com). Three downloads, cached in --cache (default
+~/.cache/flights-detail, a private 0700 directory: no fixed names in a shared /tmp).
 """
-import json, pathlib, sys, urllib.request
+import json, os, pathlib, sys, tempfile, urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 OUT = HERE / "detail.json"
@@ -24,12 +25,27 @@ UA = {"User-Agent": "travel-dashboard-map-detail/1.0"}
 MARGIN, TOL = 0.6, 0.0006
 
 
+DEFAULT_CACHE = pathlib.Path.home() / ".cache" / "flights-detail"
+
+
+def cache_dir(arg=None):
+    """The download cache: --cache DIR, else DEFAULT_CACHE (created 0700, and made 0700 if it already exists)."""
+    d = pathlib.Path(arg) if arg else DEFAULT_CACHE
+    d.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if not arg:
+        os.chmod(d, 0o700)
+    return d
+
+
 def fetch(name, cache):
     p = cache / name
     if not p.exists():
         print("download", name)
         with urllib.request.urlopen(urllib.request.Request(BASE + name, headers=UA), timeout=300) as r:
-            p.write_bytes(r.read())
+            fd, tmp = tempfile.mkstemp(dir=cache, prefix="." + name + ".")  # complete files only, then rename
+            with os.fdopen(fd, "wb") as f:
+                f.write(r.read())
+            os.replace(tmp, p)
     return json.loads(p.read_text())
 
 
@@ -157,7 +173,7 @@ def bb(pts):
 
 
 def main():
-    cache = pathlib.Path(sys.argv[sys.argv.index("--cache") + 1]) if "--cache" in sys.argv else pathlib.Path("/tmp")
+    cache = cache_dir(sys.argv[sys.argv.index("--cache") + 1] if "--cache" in sys.argv else None)
     data = {k: list(geoms(fetch(f, cache), k)) for k, f in FILES.items()}
     bbs = {k: [bb(g) for g in v] for k, v in data.items()}
     regions = []

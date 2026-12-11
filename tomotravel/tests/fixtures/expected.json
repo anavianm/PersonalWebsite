@@ -1,0 +1,188 @@
+{
+ "legs": [
+  {
+   "date": "2023-03-10",
+   "flight": "AA 1",
+   "airline": "American Airlines",
+   "from": "JFK",
+   "to": "BOS",
+   "aircraft": "Airbus A321",
+   "status": "flown",
+   "miles": 186
+  },
+  {
+   "date": "2023-03-10",
+   "flight": "JL5",
+   "airline": "Japan Airlines",
+   "from": "JFK",
+   "to": "HND",
+   "aircraft": "Boeing 777-300ER",
+   "status": "flown",
+   "miles": 6758
+  },
+  {
+   "date": "2023-03-24",
+   "flight": "JL6",
+   "airline": "Japan Airlines",
+   "from": "HND",
+   "to": "JFK",
+   "aircraft": "Boeing 777-300ER",
+   "status": "flown",
+   "miles": 6758
+  },
+  {
+   "date": "2023-06-02",
+   "flight": "B6 1",
+   "airline": "JetBlue",
+   "from": "BOS",
+   "to": "JFK",
+   "aircraft": "Airbus A320",
+   "status": "flown",
+   "miles": 186
+  },
+  {
+   "date": "2023-06-09",
+   "flight": "AA 100",
+   "airline": "American Airlines",
+   "from": "JFK",
+   "to": "LHR",
+   "aircraft": "Boeing 777-200",
+   "status": "flown",
+   "miles": 3442
+  },
+  {
+   "date": "2023-06-16",
+   "flight": "AA 101",
+   "airline": "American Airlines",
+   "from": "LHR",
+   "to": "JFK",
+   "aircraft": "Unknown",
+   "status": "flown",
+   "miles": 3442
+  },
+  {
+   "date": "2024-01-05",
+   "flight": "CI 12",
+   "airline": "中华航空",
+   "from": "NRT",
+   "to": "SFO",
+   "aircraft": "Boeing 747-400",
+   "status": "flown",
+   "miles": 5112
+  },
+  {
+   "date": "2024-02-14",
+   "flight": "UA 1",
+   "airline": "United",
+   "from": "SFO",
+   "to": "NRT",
+   "aircraft": "Boeing 777-200",
+   "status": "flown",
+   "miles": 5112
+  },
+  {
+   "date": "2024-04-01",
+   "flight": "BA 112",
+   "airline": "British Airways",
+   "from": "BOS",
+   "to": "LHR",
+   "aircraft": "Airbus A350-1000",
+   "status": "flown",
+   "miles": 3256
+  },
+  {
+   "date": "2024-04-08",
+   "flight": "BA 213",
+   "airline": "British Airways",
+   "from": "LHR",
+   "to": "BOS",
+   "aircraft": "Unknown",
+   "status": "flown",
+   "miles": 3256
+  },
+  {
+   "date": "2027-05-01",
+   "flight": "JL 7",
+   "airline": "Japan Airlines",
+   "from": "BOS",
+   "to": "HND",
+   "aircraft": "Boeing 787-9",
+   "status": "upcoming",
+   "miles": 6713
+  },
+  {
+   "date": "2027-05-15",
+   "flight": "JL 8",
+   "airline": "Japan Airlines",
+   "from": "HND",
+   "to": "BOS",
+   "aircraft": "Boeing 787-9",
+   "status": "upcoming",
+   "miles": 6713
+  }
+ ],
+ "trips": [
+  {
+   "name": "Tokyo 2023",
+   "legs": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "London 2023",
+   "legs": [
+    4,
+    5
+   ]
+  },
+  {
+   "name": "Tokyo 2027",
+   "legs": [
+    10,
+    11
+   ]
+  }
+ ],
+ "airports": {
+  "BOS": {
+   "lat": 42.36197,
+   "lon": -71.0079,
+   "city": "Boston",
+   "country": "US"
+  },
+  "HND": {
+   "lat": 35.549678,
+   "lon": 139.786958,
+   "city": "Tokyo",
+   "country": "JP"
+  },
+  "JFK": {
+   "lat": 40.639447,
+   "lon": -73.779317,
+   "city": "New York",
+   "country": "US"
+  },
+  "LHR": {
+   "lat": 51.470748,
+   "lon": -0.459909,
+   "city": "London",
+   "country": "GB"
+  },
+  "NRT": {
+   "lat": 35.76858,
+   "lon": 140.388714,
+   "city": "Narita",
+   "country": "JP"
+  },
+  "SFO": {
+   "lat": 37.619806,
+   "lon": -122.374821,
+   "city": "San Francisco",
+   "country": "US"
+  }
+ },
+ "rides": [],
+ "stations": {},
+ "paths": {}
+}

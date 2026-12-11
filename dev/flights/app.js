@@ -10,7 +10,15 @@
   var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
   var DEG = Math.PI / 180;
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var fdate = function (d) { var p = d.split('-'); return +p[2] + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0]; };
+  // every data.json field is untrusted (tomotravel serves friends' data): objects keyed by data values have no
+  // prototype (dict), and data values are looked up in static tables only as own properties (own)
+  var dict = function () { return Object.create(null); };
+  var own = function (o, k) { return o != null && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined; };
+  // a calendar date "YYYY-MM-DD"; start() drops legs and rides whose date is anything else
+  var DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+  var isDate = function (d) { return typeof d === 'string' && DATE_RE.test(d); };
+  // fdate / monthOf / spanOf return HTML-safe text ("1 Mar 2025" / "Mar 2025"); anything not a date comes back escaped
+  var fdate = function (d) { if (!isDate(d)) return esc(d); var p = d.split('-'); return +p[2] + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0]; };
   var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isPhone = function () { return innerWidth < 900; };
 
@@ -30,7 +38,7 @@
     ['Sendai', 38.27, 140.87, 2], ['Okinawa', 26.21, 127.68, 2], ['Kaohsiung', 22.63, 120.3, 2], ['Guam', 13.44, 144.79, 2]
   ];
 
-  var D, legs, airlines, colorOf = {}, slotOf = {};
+  var D, legs, airlines, colorOf = dict(), slotOf = dict();
   var F = { status: 'all', year: 'all', airline: 'all' };
   var hl = { hover: null, pinned: null };
   var view = 'globe', selArc = null, selLeg = null, selRide = null, flat = false;
@@ -57,12 +65,12 @@
   }
   // photo credit of a special livery whose texture comes from photos (liveries record "credit")
   function liveryCredit(name) {
-    var n = window.Plane && Plane.livery && Plane.livery(name), r = n && window.LIVERIES && LIVERIES[n];
+    var n = window.Plane && Plane.livery && Plane.livery(name), r = n && own(window.LIVERIES, n);
     return r && r.credit ? '<small class="credit">' + esc(r.credit) + '</small>' : '';
   }
   // the main colour of the airline's livery (liveries.json "brand"), if it has one
   function brandOf(airline) {
-    var n = window.Plane && Plane.livery && Plane.livery(airline), r = n && window.LIVERIES && LIVERIES[n];
+    var n = window.Plane && Plane.livery && Plane.livery(airline), r = n && own(window.LIVERIES, n);
     return r && r.brand;
   }
   function recolor() {
@@ -84,18 +92,20 @@
   }
   function globeLegs() { return mode === 'trains' ? [] : filtered(); }
   function globeRides() { return mode === 'flights' ? [] : ridesFiltered(); }
+  // D.airports / D.stations are dicts (start()), and start() keeps only legs / rides whose codes are in them
   function ap(c) { return D.airports[c]; }
   function st(c) { return D.stations[c]; }
   function stVec(c, r) { var s = st(c); return vec(s.lat, s.lon, r || 1); }
   var SERVICE = { high_speed: 'High-speed rail', intercity: 'Intercity rail', commuter: 'Commuter rail', airport_express: 'Airport express', bus: 'Coach bus' };
+  function svcName(s) { return own(SERVICE, s) || s; }
   function isBus(x) { return x.service === 'bus' || (window.TrainSprite && TrainSprite.kind && TrainSprite.kind(x.vehicle) === 'bus'); }
   // operator colours: the sprite's livery colours (TrainSprite.colors) of the operator's most-ridden vehicle, else a rail palette
   var RAIL_PAL = [['#c8102e', '#f2f2f2'], ['#1d4f91', '#e8c547'], ['#00843d', '#f4f4f0'], ['#ef7d00', '#2b2b2b'], ['#6c3d91', '#f2f2f2'],
     ['#0093d0', '#1b1b1b'], ['#b5121b', '#2b2b2b'], ['#4a7729', '#f2e6b8'], ['#d4a017', '#1b1b1b'], ['#5a6670', '#f2f2f2']];
-  var opCol = {};
+  var opCol = dict();
   function opColors(op) {
     if (opCol[op]) return opCol[op];
-    var vs = {}; (D.rides || []).forEach(function (r) { if (r.operator === op) vs[r.vehicle] = (vs[r.vehicle] || 0) + 1; });
+    var vs = dict(); (D.rides || []).forEach(function (r) { if (r.operator === op) vs[r.vehicle] = (vs[r.vehicle] || 0) + 1; });
     var v = Object.keys(vs).sort(function (a, b) { return vs[b] - vs[a]; })[0], c = null;
     try { c = v && window.TrainSprite && TrainSprite.colors ? TrainSprite.colors(v) : null; } catch (e) { c = null; }
     var h = 0; for (var i = 0; i < op.length; i++) h = (h * 31 + op.charCodeAt(i)) >>> 0;
@@ -104,7 +114,7 @@
   }
   // ride routes: one per (unordered station pair, operator, bus or rail)
   function rideRoutes(rs) {
-    var m = {}, out = [];
+    var m = dict(), out = [];
     rs.forEach(function (x) {
       var pair = [x.from, x.to].sort(), bus = isBus(x), k = 'R:' + pair.join('-') + '|' + x.operator + (bus ? '|bus' : '');
       if (!m[k]) { m[k] = { key: k, ground: true, a: pair[0], b: pair[1], operator: x.operator, bus: bus, rides: [], legs: [] }; out.push(m[k]); }
@@ -125,13 +135,13 @@
 
   // routes: one per (unordered airport pair, airline)
   function routes(ls) {
-    var m = {}, out = [];
+    var m = dict(), out = [];
     ls.forEach(function (l) {
       var pair = [l.from, l.to].sort(), k = pair.join('-') + '|' + l.airline;
       if (!m[k]) { m[k] = { key: k, a: pair[0], b: pair[1], airline: l.airline, legs: [] }; out.push(m[k]); }
       m[k].legs.push(l);
     });
-    var perPair = {};
+    var perPair = dict();
     out.forEach(function (r) {
       var p = r.a + '-' + r.b; r.lane = perPair[p] = (perPair[p] == null ? 0 : perPair[p] + 1);
       r.upcoming = r.legs.every(function (l) { return l.status === 'upcoming'; });
@@ -356,7 +366,7 @@
   // a ride route's real path (D.paths, from tools/fetch_routes.py) as [[lat, lon], ...] from station a to b, or null.
   // Paths are stored once per "A-B|operator" key with A < B, the same order as a ride route's a/b
   function routePath(r) {
-    var x = r.rides ? r.rides[0] : r, p = x.path && D.paths && D.paths[x.path];
+    var x = r.rides ? r.rides[0] : r, p = x.path && D.paths && D.paths[x.path]; // D.paths: dict of arrays (start())
     if (!p || p.length < 2) return null;
     return r.rides ? p : (x.from < x.to ? p : p.slice().reverse());
   }
@@ -476,7 +486,7 @@
   var labelsEl = $('#labels'), labels = [];
   // when airport codes overlap, the one with the most departures (then most flights) keeps its code
   function apRank(ls) {
-    var r = {};
+    var r = dict();
     ls.forEach(function (l) { r[l.from] = (r[l.from] || 0) + 1001; r[l.to] = (r[l.to] || 0) + 1; });
     return r;
   }
@@ -487,7 +497,7 @@
     labelsEl.innerHTML = ''; labels = [];
     var rank = apRank(globeLegs());
     Object.keys(D.airports).sort(function (a, b) { return (rank[b] || 0) - (rank[a] || 0); }).forEach(function (c) {
-      var e = el('div', 'lbl ap', '<span>' + c + '</span>'); e.title = D.airports[c].city;
+      var e = el('div', 'lbl ap', '<span>' + esc(c) + '</span>'); e.title = D.airports[c].city;
       e.style.zIndex = 1000 - labels.length; // busier airports on top, so a quieter one's dot never covers their code
       labelsEl.appendChild(e);
       labels.push({ e: e, t: e.firstChild, v: apVec(c, 1.00001), ap: true, show: !!rank[c] });
@@ -568,7 +578,7 @@
   function latLonOf(v) { var n = v.clone().normalize(); return { lat: Math.asin(n.y) / DEG, lon: ((Math.atan2(n.z, -n.x) / DEG) - 180 + 540) % 360 - 180 }; }
   function aspectFix(d) { var a = innerWidth / innerHeight; return a < 1 ? d * Math.pow(1 / a, 0.75) : d; }
   function fit() {
-    var cs = {}, ss = {};
+    var cs = dict(), ss = dict();
     globeLegs().forEach(function (l) { cs[l.from] = cs[l.to] = 1; });
     globeRides().forEach(function (r) { ss[r.from] = ss[r.to] = 1; });
     var vs = Object.keys(cs).map(function (c) { return apVec(c); }).concat(Object.keys(ss).map(function (c) { return stVec(c); }));
@@ -745,14 +755,14 @@
   function hideTip() { tip.classList.remove('on'); }
   function rideTip(r) {
     var tr = r.rides.map(function (x) { return x.train; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-    return '<b>' + esc(st(r.a).name) + ' ↔ ' + esc(st(r.b).name) + '</b><span class="mut">' + esc(SERVICE[r.rides[0].service] || r.rides[0].service) + '</span><br>' +
+    return '<b>' + esc(st(r.a).name) + ' ↔ ' + esc(st(r.b).name) + '</b><span class="mut">' + esc(svcName(r.rides[0].service)) + '</span><br>' +
       '<span class="sw" style="background:' + opColors(r.operator).primary + '"></span> ' + esc(r.operator) + ': ' + esc(tr.slice(0, 4).join(', ') + (tr.length > 4 ? ' …' : '')) +
       '<br>' + fmt(rideMi(r.rides[0])) + ' mi' + (r.rides[0].track_miles ? (r.bus ? ' by road' : ' by rail') : '') + ' · ' + r.rides.length + (r.rides.length > 1 ? ' rides' : ' ride') + (r.upcoming ? ' · upcoming' : '');
   }
   function routeTip(r) {
     if (r.ground) return rideTip(r);
     var fl = r.legs.map(function (l) { return l.flight; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-    return '<b>' + r.a + ' ↔ ' + r.b + '</b><span class="mut">' + esc(ap(r.a).city) + ' · ' + esc(ap(r.b).city) + '</span><br>' +
+    return '<b>' + esc(r.a) + ' ↔ ' + esc(r.b) + '</b><span class="mut">' + esc(ap(r.a).city) + ' · ' + esc(ap(r.b).city) + '</span><br>' +
       '<span class="sw" style="background:' + colorOf[r.airline] + '"></span> ' + esc(r.airline) + ': ' + esc(fl.join(', ')) +
       '<br>' + fmt(r.miles) + ' mi · ' + r.legs.length + (r.legs.length > 1 ? ' flights' : ' flight') + (r.upcoming ? ' · upcoming' : '') + (r.est ? ' · estimated' : '');
   }
@@ -762,7 +772,7 @@
   }
 
   // ---------- pixel sprites (aircraft/sprite.js) ----------
-  var spriteURL = {};
+  var spriteURL = dict();
   // <img class="sprite"> for a leg's aircraft/airline; fills in (size and image) when the sprite resolves
   function spriteImg(type, airline, cls, urgent) {
     var im = el('img', cls || 'sprite'); im.alt = ''; im.decoding = 'async';
@@ -836,20 +846,20 @@
     var l = selLeg, A = ap(l.from), B = ap(l.to), col = colorOf[l.airline];
     $('#p-title').textContent = l.flight + ' · ' + l.from + ' → ' + l.to;
     $('#p-sub').innerHTML = '<span class="sw" style="background:' + col + '"></span>' + esc(l.airline) + ' · ' + fdate(l.date) +
-      ' <span class="badge' + (l.status === 'upcoming' ? ' up' : '') + '">' + l.status + '</span>' + (l.est ? ' <span class="badge est" title="Estimated">Estimated</span>' : '');
+      ' <span class="badge' + (l.status === 'upcoming' ? ' up' : '') + '">' + esc(l.status) + '</span>' + (l.est ? ' <span class="badge est" title="Estimated">Estimated</span>' : '');
     var pl = $('#p-legs'); pl.innerHTML = '';
     if (ls.length > 1) ls.forEach(function (x) {
-      var b = el('button', null, esc(x.flight) + ' · ' + x.date.slice(0, 7) + (x.est ? ' est.' : ''));
+      var b = el('button', null, esc(x.flight) + ' · ' + esc(x.date.slice(0, 7)) + (x.est ? ' est.' : ''));
       b.setAttribute('aria-current', x === l ? 'true' : 'false');
       b.onclick = function () { selLeg = x; renderPanel(ls); startFlyer(); };
       pl.appendChild(b);
     });
     var s = window.Plane ? Plane.spec(l.aircraft) : null;
     var mins = Math.round(l.miles / 500 * 60 + 30);
-    var html = '<div class="route">' + esc(A.city) + ' → ' + esc(B.city) + '<small>' + l.from + ' → ' + l.to + '</small></div>' +
+    var html = '<div class="route">' + esc(A.city) + ' → ' + esc(B.city) + '<small>' + esc(l.from) + ' → ' + esc(l.to) + '</small></div>' +
       (l.est ? '<p class="note est-note">Reconstructed from memory and schedules; date and aircraft approximate</p>' : '') +
       '<h3>Leg</h3>' + kv([['Distance', fmt(l.miles) + ' mi · ' + fmt(l.miles * 1.609) + ' km'], ['Block time', 'est. ' + Math.floor(mins / 60) + 'h ' + String(mins % 60).padStart(2, '0') + 'm'],
-        ['Date', fdate(l.date)], ['Status', l.status]]) +
+        ['Date', fdate(l.date)], ['Status', esc(l.status)]]) +
       '<h3>Aircraft</h3><div class="route">' + esc(l.aircraft) + (l.livery ? '<small>' + esc(l.livery) + ' livery</small>' + liveryCredit(l.livery) : '') + '</div>';
     if (s && s.name !== (window.Plane && Plane.GENERIC_NAME)) {
       html += kv([['Manufacturer', s.manufacturer && esc(s.manufacturer)], ['Model', s.model && esc(s.model)], ['First flight', s.first_flight],
@@ -908,7 +918,7 @@
   // estimated time on board: average speeds by service, plus 10 minutes
   function rideMins(x) { return Math.round(rideMi(x) / (x.service === 'high_speed' ? 140 : isBus(x) ? 40 : 55) * 60 + 10); }
   // public specs for a vehicle (trains/vehicles.json), null for generic or unknown vehicles
-  function vehSpec(v) { var s = window.VEHICLES && VEHICLES[v]; return s && !s.generic ? s : null; }
+  function vehSpec(v) { var s = String(v).charAt(0) === '_' ? null : own(window.VEHICLES, v); return s && typeof s === 'object' && !s.generic ? s : null; }
   function srcLinks(s) {
     return (s.sources || []).map(function (u) { var h = u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]; return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(h) + '</a>'; }).join(', ');
   }
@@ -927,7 +937,7 @@
       ' <span class="badge' + (x.status === 'upcoming' ? ' up' : '') + '">' + esc(x.status) + '</span>';
     var pl = $('#p-legs'); pl.innerHTML = '';
     if (rs.length > 1) rs.forEach(function (y) {
-      var b = el('button', null, esc(y.train) + ' · ' + y.date.slice(0, 7));
+      var b = el('button', null, esc(y.train) + ' · ' + esc(y.date.slice(0, 7)));
       b.setAttribute('aria-current', y === x ? 'true' : 'false');
       b.onclick = function () { selRide = y; renderRidePanel(); };
       pl.appendChild(b);
@@ -936,7 +946,7 @@
     $('#p-body').innerHTML = '<div class="route">' + esc(A.name) + ' → ' + esc(B.name) + '<small>' + esc(x.from) + ' → ' + esc(x.to) + '</small></div>' +
       '<h3>Ride</h3>' + kv([['Distance', x.track_miles ? fmt(x.track_miles) + ' mi by ' + (isBus(x) ? 'road' : 'rail') + ' · ' + fmt(x.track_miles * 1.609) + ' km' : fmt(x.miles) + ' mi · ' + fmt(x.miles * 1.609) + ' km'],
         ['Straight line', x.track_miles ? fmt(x.miles) + ' mi' : null], ['Time', 'est. ' + Math.floor(mins / 60) + 'h ' + String(mins % 60).padStart(2, '0') + 'm'],
-        ['Service', esc(SERVICE[x.service] || x.service)], ['Operator', esc(x.operator)], ['Date', fdate(x.date)], ['Status', esc(x.status)]]) +
+        ['Service', esc(svcName(x.service))], ['Operator', esc(x.operator)], ['Date', fdate(x.date)], ['Status', esc(x.status)]]) +
       '<h3>' + rideKind(x) + '</h3><div class="route">' + esc(x.vehicle) + '</div>' +
       (spec ? '<div class="vspec">' + kv(specRows(spec)) + (spec.speed_note ? '<p class="note">' + esc(spec.speed_note) + '</p>' : '') +
         '<p class="note src">Specs: ' + srcLinks(spec) + '</p></div>' : '');
@@ -1332,7 +1342,7 @@
 
   // ---------- HUD, legend, filters ----------
   function totals() {
-    var ls = globeLegs(), rs = globeRides(), mi = 0, aps = {}, sts = {}, parts = [];
+    var ls = globeLegs(), rs = globeRides(), mi = 0, aps = dict(), sts = dict(), parts = [];
     ls.forEach(function (l) { mi += l.miles; aps[l.from] = aps[l.to] = 1; });
     rs.forEach(function (r) { mi += rideMi(r); sts[r.from] = sts[r.to] = 1; });
     // OpenStreetMap credit (ODbL) while ride paths are on the map
@@ -1342,7 +1352,7 @@
     $('#totals').innerHTML = '<b>' + fmt(mi) + ' mi</b><small>' + parts.join(' · ') + '</small>';
   }
   function legendItems() {
-    var shown = {}; globeLegs().forEach(function (l) { shown[l.airline] = 1; });
+    var shown = dict(); globeLegs().forEach(function (l) { shown[l.airline] = 1; });
     var items = [], other = false;
     airlines.forEach(function (a) { if (!shown[a]) return; if (slotOf[a]) items.push(a); else other = true; });
     return { items: items, other: other };
@@ -1376,7 +1386,7 @@
     });
   }
   function rideOps() {
-    var m = {}, out = [];
+    var m = dict(), out = [];
     globeRides().forEach(function (r) { if (!m[r.operator]) { m[r.operator] = { op: r.operator, n: 0, bus: true }; out.push(m[r.operator]); } m[r.operator].n++; if (!isBus(r)) m[r.operator].bus = false; });
     return out.sort(function (a, b) { return b.n - a.n; });
   }
@@ -1390,9 +1400,9 @@
     if (flat) drawFlat();
   }
   function bindFilters() {
-    var years = {}; legs.concat(D.rides || []).forEach(function (l) { years[l.date.slice(0, 4)] = 1; });
+    var years = dict(); legs.concat(D.rides || []).forEach(function (l) { years[l.date.slice(0, 4)] = 1; });
     Object.keys(years).sort().reverse().forEach(function (y) { $('#f-year').appendChild(new Option(y, y)); });
-    var byCount = {}; legs.forEach(function (l) { byCount[l.airline] = (byCount[l.airline] || 0) + 1; });
+    var byCount = dict(); legs.forEach(function (l) { byCount[l.airline] = (byCount[l.airline] || 0) + 1; });
     airlines.slice().sort().forEach(function (a) { $('#f-airline').appendChild(new Option(a, a)); });
     document.querySelectorAll('#f-status button').forEach(function (b) {
       b.onclick = function () {
@@ -1483,7 +1493,7 @@
     try { k = window.TrainSprite && TrainSprite.kind ? TrainSprite.kind(r.vehicle) : null; } catch (e) { k = null; }
     return k === 'bus' || k === 'train' ? k : (r.service === 'bus' ? 'bus' : 'train');
   }
-  function rideKinds() { var k = {}; (D && D.rides || []).forEach(function (r) { k[vehKind(r)] = 1; }); return k; }
+  function rideKinds() { var k = dict(); (D && D.rides || []).forEach(function (r) { k[vehKind(r)] = 1; }); return k; }
 
   function renderTrips() {
     var box = $('#view-trips'), ls = filtered(), inF = new Set(ls), wrap = el('div', 'wrap');
@@ -1505,7 +1515,7 @@
         var row = el('button', 'leg' + (l.status === 'upcoming' ? ' up' : ''),
           '<span class="sw" style="background:' + colorOf[l.airline] + '" title="' + esc(l.airline) + '"></span>' +
           '<span class="mut">' + fdate(l.date) + '</span><b>' + esc(l.flight) + (l.est ? '<small class="est" title="Estimated: reconstructed from memory and schedules">est.</small>' : '') + '</b>' +
-          '<span>' + l.from + ' → ' + l.to + ' <span class="mut">' + esc(ap(l.from).city) + ' → ' + esc(ap(l.to).city) + '</span></span>' +
+          '<span>' + esc(l.from) + ' → ' + esc(l.to) + ' <span class="mut">' + esc(ap(l.from).city) + ' → ' + esc(ap(l.to).city) + '</span></span>' +
           '<span class="r ac mut">' + esc(l.aircraft) + '</span>');
         if (pixel) row.insertBefore(spriteImg(l.aircraft, paintKey(l), 'sprite sprite-sm'), row.children[3]);
         row.setAttribute('aria-label', l.flight + ' ' + l.airline + ', ' + l.from + ' to ' + l.to + ', ' + fdate(l.date) + ', ' + l.aircraft + ', ' + l.status + (l.est ? ', estimated' : ''));
@@ -1519,13 +1529,13 @@
   }
   // Trips: "Trains & buses", one card per year, newest first
   function ridesSection(rides) {
-    var sec = el('section', 'rides-sec'), years = {};
+    var sec = el('section', 'rides-sec'), years = dict();
     sec.appendChild(el('h2', 'sec-h', 'Trains &amp; buses'));
     rides.forEach(function (x) { (years[x.date.slice(0, 4)] = years[x.date.slice(0, 4)] || []).push(x); });
     Object.keys(years).sort().reverse().forEach(function (y) {
       var rs = years[y].slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
       var mi = rs.reduce(function (s, x) { return s + rideMi(x); }, 0), c = el('section', 'trip rides');
-      c.appendChild(el('h3', null, y));
+      c.appendChild(el('h3', null, esc(y)));
       c.appendChild(el('div', 'meta', rs.length + (rs.length > 1 ? ' rides' : ' ride') + ' · ' + fmt(mi) + ' mi'));
       rs.forEach(function (x) {
         var row = el('button', 'ride' + (x.status === 'upcoming' ? ' up' : ''),
@@ -1564,43 +1574,44 @@
   function svg(w, h, body) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img">' + body + '</svg>'; }
   function barPath(x, y, w, h, r) { r = Math.min(r, w / 2, h); return 'M' + x + ',' + (y + h) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h) + 'Z'; }
   function stackedYears(ls, val, unit) {
-    var yrs = {}, order = airlines.slice();
-    ls.forEach(function (l) { var y = l.date.slice(0, 4); yrs[y] = yrs[y] || {}; var k = slotOf[l.airline] ? l.airline : 'Other'; yrs[y][k] = (yrs[y][k] || 0) + val(l); });
+    var yrs = dict(), order = airlines.slice(), none = dict();
+    ls.forEach(function (l) { var y = l.date.slice(0, 4); yrs[y] = yrs[y] || dict(); var k = slotOf[l.airline] ? l.airline : 'Other'; yrs[y][k] = (yrs[y][k] || 0) + val(l); });
     var ys = Object.keys(yrs).sort();
     if (!ys.length) return '<p class="empty">No data</p>';
     var all = []; for (var y = +ys[0]; y <= +ys[ys.length - 1]; y++) all.push(String(y));
     var keys = order.filter(function (a) { return slotOf[a]; }).concat(['Other']);
-    var tot = all.map(function (y) { return keys.reduce(function (s, k) { return s + ((yrs[y] || {})[k] || 0); }, 0); });
+    var tot = all.map(function (y) { return keys.reduce(function (s, k) { return s + ((yrs[y] || none)[k] || 0); }, 0); });
     var W = 460, H = 220, L = 40, B = 22, T = 8, max = niceMax(Math.max.apply(null, tot)), bw = Math.min(34, (W - L) / all.length * 0.62);
     var out = '';
     for (var g = 0; g <= 4; g++) { var gy = T + (H - T - B) * (1 - g / 4); out += '<line class="grid" x1="' + L + '" x2="' + W + '" y1="' + gy + '" y2="' + gy + '"/><text x="' + (L - 6) + '" y="' + (gy + 4) + '" text-anchor="end">' + fmt(max * g / 4 / (max >= 10000 ? 1000 : 1)) + (max >= 10000 ? 'k' : '') + '</text>'; }
     all.forEach(function (y, i) {
-      var cx = L + (W - L) * (i + 0.5) / all.length, x = cx - bw / 2, base = H - B, segs = keys.filter(function (k) { return (yrs[y] || {})[k]; });
+      var cx = L + (W - L) * (i + 0.5) / all.length, x = cx - bw / 2, base = H - B, segs = keys.filter(function (k) { return (yrs[y] || none)[k]; });
       segs.forEach(function (k, j) {
         var v = yrs[y][k], h = v / max * (H - T - B), top = base - h, col = k === 'Other' ? css('--other') : colorOf[k];
         var d = j === segs.length - 1 ? barPath(x, top, bw, h, 4) : 'M' + x + ',' + top + 'h' + bw + 'v' + h + 'h' + (-bw) + 'Z';
-        out += '<path class="mk" d="' + d + '" fill="' + col + '" data-tip="' + esc('<b>' + y + ' · ' + k + '</b>' + fmt(v) + ' ' + unit + ' of ' + fmt(tot[i])) + '"/>';
+        out += '<path class="mk" d="' + d + '" fill="' + col + '" data-tip="' + esc('<b>' + esc(y) + ' · ' + esc(k) + '</b>' + fmt(v) + ' ' + unit + ' of ' + fmt(tot[i])) + '"/>';
         base = top;
       });
-      out += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle">' + (all.length > 8 ? "'" + y.slice(2) : y) + '</text>';
+      out += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle">' + (all.length > 8 ? "'" + esc(y.slice(2)) : esc(y)) + '</text>';
     });
     return svg(W, H, out);
   }
 
   var statSort = 'flights';
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  function monthOf(d) { return MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4); }
+  function monthOf(d) { return isDate(d) ? MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : esc(d); } // HTML-safe, like fdate
   function shortType(t) { return t.replace(/^(Airbus|Boeing|Embraer|Bombardier) /, ''); }
   function lengthOf(t) { var r = window.Plane ? Plane.spec(t) : null; return (r && (r.length_m || r.params && r.params.fuselage_length)) || 30; }
   // legs grouped by key: [{key, legs, n, mi}], sorted by the Stats sort (flights or miles)
   function groupLegs(ls, key) {
-    var m = {};
+    var m = dict();
     ls.forEach(function (l) { var k = key(l), g = m[k] || (m[k] = { key: k, legs: [], n: 0, mi: 0 }); g.legs.push(l); g.n++; g.mi += l.track_miles || l.miles; });
     return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) {
       return statSort === 'miles' ? b.mi - a.mi || b.n - a.n : b.n - a.n || b.mi - a.mi;
     });
   }
   function topKey(ls, key) { return groupLegs(ls, key)[0].key; }
+  // HTML-safe (monthOf)
   function spanOf(ls) {
     var ds = ls.map(function (l) { return l.date; }).sort(), a = monthOf(ds[0]), b = monthOf(ds[ds.length - 1]);
     return a === b ? a : a + ' – ' + b;
@@ -1767,7 +1778,7 @@
       if (rides.length) box.firstChild.appendChild(rideStats(rides));
       return;
     }
-    var tot = { n: ls.length, mi: ls.reduce(function (s, l) { return s + l.miles; }, 0) }, aps = {};
+    var tot = { n: ls.length, mi: ls.reduce(function (s, l) { return s + l.miles; }, 0) }, aps = dict();
     ls.forEach(function (l) { aps[l.from] = aps[l.to] = 1; });
     var known = ls.filter(function (l) { return l.aircraft !== 'Unknown'; });
     var byType = groupLegs(ls, function (l) { return l.aircraft; }), byAir = groupLegs(ls, function (l) { return l.airline; });
@@ -1780,7 +1791,7 @@
     wrap.innerHTML = '<div class="stat-head"><div class="hero">' + fmt(tot.mi) + ' mi<small>' + (tot.mi / 24901).toFixed(1) + '× around the Earth</small></div>' + srt + '</div>' +
       '<div class="tiles"><div class="tile"><b>' + ls.length + '</b><span>flights</span></div><div class="tile"><b>' + Object.keys(aps).length + '</b><span>airports</span></div>' +
       '<div class="tile"><b>' + byAir.length + '</b><span>airlines</span></div><div class="tile"><b>' + types.length + '</b><span>aircraft types</span></div>' +
-      '<div class="tile"><b>' + fmt(longest.miles) + ' mi</b><span>longest: ' + longest.from + '–' + longest.to + '</span></div></div>';
+      '<div class="tile"><b>' + fmt(longest.miles) + ' mi</b><span>longest: ' + esc(longest.from) + '–' + esc(longest.to) + '</span></div></div>';
     wrap.querySelectorAll('.stat-sort button').forEach(function (b) { b.onclick = function () { statSort = b.dataset.v; renderStats(); }; });
 
     // the lineup: one plane per type in its most-flown livery, biggest first, all at the same scale
@@ -1806,7 +1817,7 @@
       row.insertAdjacentHTML('beforeend', '<div class="nm">' + esc(unk ? 'Unknown type' : g.key) + '</div><div class="tot">' + totalsText(g) + '</div>' +
         shareBar(g, tot) + '<div class="meta">' + groupLegs(g.legs, function (l) { return l.airline; }).map(function (q) {
           return '<span class="ch"><i style="background:' + colorOf[q.key] + '"></i>' + esc(q.key) + ' ×' + q.n + '</span>'; }).join('') + '</div>' +
-        '<div class="meta">' + spanOf(g.legs) + ' · longest ' + lg.from + '–' + lg.to + ' ' + fmt(lg.miles) + ' mi</div>');
+        '<div class="meta">' + spanOf(g.legs) + ' · longest ' + esc(lg.from) + '–' + esc(lg.to) + ' ' + fmt(lg.miles) + ' mi</div>');
       list.appendChild(row);
     });
     st.appendChild(list); wrap.appendChild(st);
@@ -1825,7 +1836,7 @@
         fl.appendChild(it);
       });
       row.appendChild(fl);
-      row.insertAdjacentHTML('beforeend', '<div class="meta">Top route ' + rt.key + ' ×' + rt.n + ' · ' + spanOf(g.legs) + '</div>');
+      row.insertAdjacentHTML('beforeend', '<div class="meta">Top route ' + esc(rt.key) + ' ×' + rt.n + ' · ' + spanOf(g.legs) + '</div>');
       alist.appendChild(row);
     });
     sa.appendChild(alist); wrap.appendChild(sa);
@@ -1846,11 +1857,11 @@
       typeof s.seats === 'number' && fmt(s.seats) + ' seats', s.power && s.power.split(';')[0].replace(/ \(.*\)$/, '')];
     return (bits.filter(Boolean).length ? '<div class="meta vspec-k">' + bits.filter(Boolean).map(esc).join(' · ') + '</div>' : '') +
       '<div class="meta vtot">' + fmt(g.mi) + ' mi' + (g.legs.some(function (x) { return x.track_miles; }) ? (s && s.kind === 'bus' ? ' by road' : ' of track') : '') +
-      ' · ~' + (mins / 60).toFixed(1) + ' h on board · first ' + fdate(ds[0]) + (ds.length > 1 ? ' · last ' + fdate(ds[ds.length - 1]) : '') + '</div>';
+      ' · ~' + (mins / 60).toFixed(1) + ' h on board · first ' + fdate(ds[0]) + (ds.length > 1 ? ' · last ' + fdate(ds[ds.length - 1]) : '') + '</div>'; // fdate: HTML-safe
   }
   // Stats: "Trains & buses", separate from the flight stats
   function rideStats(rides) {
-    var out = el('section', 'ground-stats'), tot = { n: rides.length, mi: 0 }, rail = 0, bus = 0, sts = {};
+    var out = el('section', 'ground-stats'), tot = { n: rides.length, mi: 0 }, rail = 0, bus = 0, sts = dict();
     var tracked = rides.some(function (x) { return x.track_miles; });
     rides.forEach(function (x) { var m = rideMi(x); tot.mi += m; if (isBus(x)) bus += m; else rail += m; sts[x.from] = sts[x.to] = 1; });
     var byVeh = groupLegs(rides, function (x) { return x.vehicle; }), byOp = groupLegs(rides, function (x) { return x.operator; });
@@ -1896,7 +1907,7 @@
       row.insertAdjacentHTML('beforeend', '<div class="nm">' + esc(g.key) + '</div><div class="tot">' + totalsText(g, 'ride') + '</div>' +
         shareBar(g, tot, null, 'rides') + '<div class="meta">' + groupLegs(g.legs, function (x) { return x.operator; }).map(function (q) {
           return '<span class="ch"><i style="background:' + opColors(q.key).primary + '"></i>' + esc(q.key) + ' ×' + q.n + '</span>'; }).join('') + '</div>' +
-        '<div class="meta">' + esc(SERVICE[g.legs[0].service] || g.legs[0].service) + ' · ' + spanOf(g.legs) + ' · longest ' + esc(lg.from) + '–' + esc(lg.to) + ' ' + fmt(rideMi(lg)) + ' mi</div>' +
+        '<div class="meta">' + esc(svcName(g.legs[0].service)) + ' · ' + spanOf(g.legs) + ' · longest ' + esc(lg.from) + '–' + esc(lg.to) + ' ' + fmt(rideMi(lg)) + ' mi</div>' +
         vehLine(g));
       list.appendChild(row);
     });
@@ -1929,9 +1940,44 @@
   });
 
   // ---------- init ----------
+  // data.json is untrusted: copy airports / stations / paths into dicts, keep only legs and rides with a real date and
+  // known codes (text fields as strings, miles as numbers) and remap the trips' leg indexes to the kept legs
+  function clean(data) {
+    if (data == null || typeof data !== 'object') data = {};
+    var asDict = function (o, ok) {
+      var d = dict();
+      if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { if (ok(o[k])) d[k] = o[k]; });
+      return d;
+    };
+    var isObj = function (v) { return v != null && typeof v === 'object' && !Array.isArray(v); };
+    var strs = function (x, keys) {
+      var y = {}; Object.keys(x).forEach(function (k) { if (k !== '__proto__') y[k] = x[k]; });
+      keys.forEach(function (k) { if (y[k] != null) y[k] = String(y[k]); else if (k !== 'livery' && k !== 'path') y[k] = ''; });
+      y.miles = +y.miles || 0;
+      if (y.track_miles != null) y.track_miles = +y.track_miles || 0;
+      return y;
+    };
+    var out = { airports: asDict(data.airports, isObj), stations: asDict(data.stations, isObj), paths: asDict(data.paths, Array.isArray) };
+    if (Array.isArray(data.detail)) out.detail = data.detail;
+    var src = Array.isArray(data.legs) ? data.legs : [], idx = [];
+    out.legs = [];
+    src.forEach(function (l, i) {
+      if (!isObj(l) || !isDate(l.date) || !own(out.airports, l.from) || !own(out.airports, l.to)) return;
+      idx[i] = out.legs.length;
+      out.legs.push(strs(l, ['flight', 'airline', 'from', 'to', 'aircraft', 'status', 'livery']));
+    });
+    out.rides = (Array.isArray(data.rides) ? data.rides : []).filter(function (r) {
+      return isObj(r) && isDate(r.date) && own(out.stations, r.from) && own(out.stations, r.to);
+    }).map(function (r) { return strs(r, ['train', 'operator', 'service', 'vehicle', 'from', 'to', 'status', 'path']); });
+    out.trips = (Array.isArray(data.trips) ? data.trips : []).filter(isObj).map(function (t) {
+      var ls = (Array.isArray(t.legs) ? t.legs : []).filter(function (i) { return Number.isInteger(i) && i >= 0 && idx[i] != null; });
+      return { name: String(t.name == null ? '' : t.name), legs: ls.map(function (i) { return idx[i]; }) };
+    });
+    return out;
+  }
   function start(data) {
-    D = data; legs = D.legs;
-    var miles = {}; legs.forEach(function (l) { miles[l.airline] = (miles[l.airline] || 0) + l.miles; });
+    D = clean(data); legs = D.legs;
+    var miles = dict(); legs.forEach(function (l) { miles[l.airline] = (miles[l.airline] || 0) + l.miles; });
     airlines = Object.keys(miles).sort(function (a, b) { return miles[b] - miles[a]; });
     airlines.slice(0, 7).forEach(function (a, i) { slotOf[a] = i + 1; });
     applyTheme(); recolor();

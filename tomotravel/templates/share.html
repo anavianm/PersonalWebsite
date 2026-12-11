@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Share · tomotravel{% endblock %}
+{% block content %}
+<section class="card">
+<h1>Share your map</h1>
+<p>Anyone with the link can see your map and flights (read only). They cannot change anything.</p>
+{% if let Some(u) = url %}
+<p class="ok">New link created. Copy it now: for safety it is only shown this once.</p>
+<p><input class="url" readonly value="{{ u }}" onfocus="this.select()"></p>
+<p><a href="{{ u }}">{{ u }}</a></p>
+{% else %}{% if active %}
+<p class="ok">Your share link is active.</p>
+<p class="muted">The link itself is only shown once, when it is created. Lost it? Make a new one below; the old link stops working.</p>
+{% else %}
+<p>No share link yet.</p>
+{% endif %}{% endif %}
+<form method="post" action="/share"><button type="submit">{% if active %}Make a new link (old one stops working){% else %}Create share link{% endif %}</button></form>
+{% if active %}<form method="post" action="/share/delete"><button type="submit" class="danger">Turn sharing off</button></form>{% endif %}
+</section>
+{% endblock %}

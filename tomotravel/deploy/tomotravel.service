@@ -1,0 +1,19 @@
+[Unit]
+Description=tomotravel (friends' travel dashboards)
+After=network.target
+
+[Service]
+User=tomotravel
+Group=tomotravel
+ExecStart=/opt/tomotravel/tomotravel serve --listen 127.0.0.1:8730 --shell /opt/tomotravel/shell.html --db /var/lib/tomotravel/tomotravel.db --base-url https://tomotravel.maxwellanavian.com
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/tomotravel
+ProtectHome=true
+PrivateTmp=true
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target
