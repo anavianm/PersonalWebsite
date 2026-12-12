@@ -41,7 +41,8 @@
   var D, legs, airlines, colorOf = dict(), slotOf = dict();
   var F = { status: 'all', year: 'all', airline: 'all' };
   var hl = { hover: null, pinned: null };
-  var view = 'globe', selArc = null, selLeg = null, selRide = null, flat = false;
+  var view = 'globe', selArc = null, selLeg = null, selRide = null, selMetro = null, flat = false;
+  window.__metroLinesDrawn = 0; // test hook: metro lines on the map (globe, or the flat map when it is shown)
   // globe mode: which kinds of travel the globe, flat map and HUD show (Trips and Stats always show both)
   var mode = localStorage.getItem('flights-mode');
   if (['flights', 'trains', 'both'].indexOf(mode) < 0) mode = 'both';
@@ -127,6 +128,38 @@
     });
     return out;
   }
+  // ---------- metros (D.metros: city systems -> lines -> trains; no dates, no distances, never in any total) ----------
+  // map routes: one per line whose whole-line path exists, shown in Trains and Both modes (filters do not apply)
+  function metroRoutes() {
+    var out = [];
+    (D.metros || []).forEach(function (s) {
+      s.lines.forEach(function (l) {
+        var p = l.path && own(D.paths, l.path);
+        p = (Array.isArray(p) ? p : []).filter(function (q) { return Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[0]) && isFinite(q[1]); });
+        if (p.length < 2 || !p.some(function (q) { return q[0] !== p[0][0] || q[1] !== p[0][1]; })) return;
+        out.push({ key: l.path, metro: true, sys: s, line: l, pts: p });
+      });
+    });
+    return out;
+  }
+  function globeMetros() { return mode === 'flights' ? [] : metroRoutes(); }
+  // distinct trains across systems, in data order: [{key: vehicle, lines: [line, ...]}]
+  function metroVehicles(systems) {
+    var m = dict(), out = [];
+    (systems || []).forEach(function (s) {
+      s.lines.forEach(function (l) {
+        l.vehicles.forEach(function (v) {
+          if (!m[v]) { m[v] = { key: v, lines: [] }; out.push(m[v]); }
+          if (m[v].lines.indexOf(l) < 0) m[v].lines.push(l);
+        });
+      });
+    });
+    return out;
+  }
+  function lineChips(ls) {
+    return ls.map(function (l) { return '<span class="ch mline"><i style="background:' + l.color + '"></i>' + esc(l.name) + '</span>'; }).join('');
+  }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function vec(lat, lon, r) {
     var phi = (lon + 180) * DEG, la = lat * DEG;
     return new THREE.Vector3(-Math.cos(phi) * Math.cos(la) * r, Math.sin(la) * r, Math.sin(phi) * Math.cos(la) * r);
@@ -261,12 +294,12 @@
     renderer.autoClear = false;
   } catch (e) { renderer = null; }
 
-  var scene, camera, globe, globeTex, texCanvas, arcGroup, hitGroup, rideGroup, flyer = null;
+  var scene, camera, globe, globeTex, texCanvas, arcGroup, hitGroup, rideGroup, metroGroup, flyer = null;
   // pixel-art mode: WebGL renders at 1/PX resolution and the browser scales it up with hard pixel edges;
   // the globe texture is small, snapped to the map palette and sampled without smoothing
   var PX = 2, pixel = /[?&]pixel=1\b/.test(location.search) || localStorage.getItem('flights-pixel') === '1';
   var cam = { lat: 30, lon: -150, dist: 3.4 }, vel = { lat: 0, lon: 0 }, dirty = true, anim = null;
-  var arcR = 0, arcObjs = [], rideObjs = [], builtDist = 3.4;
+  var arcR = 0, arcObjs = [], rideObjs = [], metroObjs = [], builtDist = 3.4;
 
   function initGlobe() {
     scene = new THREE.Scene();
@@ -274,8 +307,8 @@
     globe = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshBasicMaterial());
     makeGlobeTex();
     scene.add(globe);
-    arcGroup = new THREE.Group(); hitGroup = new THREE.Group(); rideGroup = new THREE.Group();
-    scene.add(arcGroup); scene.add(rideGroup); scene.add(hitGroup);
+    arcGroup = new THREE.Group(); hitGroup = new THREE.Group(); rideGroup = new THREE.Group(); metroGroup = new THREE.Group();
+    scene.add(arcGroup); scene.add(metroGroup); scene.add(rideGroup); scene.add(hitGroup);
   }
 
   function makeGlobeTex() {
@@ -345,6 +378,7 @@
     if (changed && D) {
       if (!panel.hidden && selLeg) { buildModel(selLeg); if (renderer) startFlyer(); }
       else if (!panel.hidden && selRide) renderRidePanel();
+      else if (!panel.hidden && selMetro) renderMetroPanel();
       renderPage();
     }
     dirty = true;
@@ -437,6 +471,23 @@
       rideGroup.add(mesh); hitGroup.add(hit);
       rideObjs.push({ route: r, mesh: mesh, mat: mat, hit: hit, pts: pts });
     });
+    buildMetros(hitMat);
+  }
+  // metro lines: solid, in the line colour, thinner than a rail line and just under it where they meet
+  function buildMetros(hitMat) {
+    metroObjs.forEach(function (o) { o.mesh.geometry.dispose(); o.mat.dispose(); o.hit.geometry.dispose(); });
+    metroGroup.clear(); metroObjs = [];
+    globeMetros().forEach(function (r) {
+      var rr = arcR * 0.8, pts = groundPts(null, null, 1 + rr * 1.3 + 0.0000015, r.pts);
+      var curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), len = curve.getLength();
+      var geo = new THREE.TubeGeometry(curve, Math.min(4000, Math.max(16, pts.length * 2, Math.ceil(len / 0.00005))), rr, 6, false);
+      var mat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setStyle(r.line.color, THREE.SRGBColorSpace), transparent: true, opacity: 1 });
+      var mesh = new THREE.Mesh(geo, mat), hit = new THREE.Mesh(tube(pts, arcR * 5 + 0.002 * Math.min(1, cam.dist - 1)), hitMat);
+      hit.userData.route = r;
+      metroGroup.add(mesh); hitGroup.add(hit);
+      metroObjs.push({ route: r, mesh: mesh, mat: mat, hit: hit, pts: pts });
+    });
+    window.__metroLinesDrawn = metroObjs.length;
   }
 
   function buildArcs() {
@@ -477,6 +528,12 @@
     rideObjs.forEach(function (o) {
       var on = selArc ? o.route.key === selArc.key : !focus;
       o.mat.opacity = (on ? 1 : 0.16) * (o.route.upcoming ? 0.85 : 1);
+      o.mesh.renderOrder = on ? 2 : 1;
+    });
+    // metro lines: a selected system keeps all its lines lit
+    metroObjs.forEach(function (o) {
+      var on = selArc ? !!selArc.metro && selArc.sys === o.route.sys : !focus;
+      o.mat.opacity = on ? 1 : 0.16;
       o.mesh.renderOrder = on ? 2 : 1;
     });
     dirty = true;
@@ -551,7 +608,7 @@
   // ---------- camera ----------
   function viewOffset() {
     var W = innerWidth, H = innerHeight;
-    if (!selLeg && !selRide) { camera.clearViewOffset(); return; }
+    if (!selLeg && !selRide && !selMetro) { camera.clearViewOffset(); return; }
     if (isPhone()) camera.setViewOffset(W, H, 0, H * 0.34, W, H);
     else camera.setViewOffset(W, H, 195, 0, W, H);
   }
@@ -582,6 +639,7 @@
     globeLegs().forEach(function (l) { cs[l.from] = cs[l.to] = 1; });
     globeRides().forEach(function (r) { ss[r.from] = ss[r.to] = 1; });
     var vs = Object.keys(cs).map(function (c) { return apVec(c); }).concat(Object.keys(ss).map(function (c) { return stVec(c); }));
+    globeMetros().forEach(function (r) { var a = r.pts[0], b = r.pts[r.pts.length - 1]; vs.push(vec(a[0], a[1], 1), vec(b[0], b[1], 1)); });
     if (!vs.length) return;
     var m = new THREE.Vector3(); vs.forEach(function (v) { m.add(v); });
     if (m.length() < 1e-3) m.set(0, 1, 0);
@@ -614,7 +672,7 @@
   function pickAll(x, y) {
     if (!renderer || flat) return [];
     var tol = isPhone() ? 14 : 9, C = camera.position, W = innerWidth, H = innerHeight, found = [];
-    rideObjs.concat(arcObjs).forEach(function (o) {
+    rideObjs.concat(metroObjs, arcObjs).forEach(function (o) {
       var bd = 1e9, prev = null, step = Math.max(1, Math.floor(o.pts.length / 600));
       for (var i = 0; i < o.pts.length; i += step) {
         var p = o.pts[i], v = p.clone().project(camera), q = hiddenByGlobe(p, C) || v.z > 1 ? null : [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H];
@@ -694,7 +752,7 @@
     train: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2l1.5 2.5h-1.6L10.5 12h-5l-1.4 2.5H2.5L4 12a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 2v3h8V3zm1 5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm6 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>',
     bus: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h10a2 2 0 0 1 2 2v9h-1v1.5a1 1 0 0 1-2 0V12H4v1.5a1 1 0 0 1-2 0V12H1V3a2 2 0 0 1 2-2zm0 2v4h10V3zm1 5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>'
   };
-  function routeMode(r) { return r.ground ? (r.bus ? 'bus' : 'train') : 'plane'; }
+  function routeMode(r) { return r.ground ? (r.bus ? 'bus' : 'train') : r.metro ? 'train' : 'plane'; }
   function mapClick(x, y, list) {
     closeChooser();
     if (!list.length) return;
@@ -707,6 +765,7 @@
     chooser.innerHTML = '<p class="ch-h" id="ch-h">' + list.length + ' routes here</p>';
     var ul = el('ul'); ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-labelledby', 'ch-h');
     list.forEach(function (r, i) {
+      if (r.metro) return ul.appendChild(chooserMetro(r));
       var m = routeMode(r), n = r.legs.length, col = r.ground ? opColors(r.operator).primary : colorOf[r.airline];
       var li = el('li'), b = el('button', 'ch-row');
       b.type = 'button'; b.setAttribute('role', 'option'); b.dataset.key = r.key; b.dataset.mode = m;
@@ -736,6 +795,26 @@
     chooser.style.top = Math.max(60, Math.min(innerHeight - h - 8, y + 10)) + 'px';
     chooser.querySelector('.ch-row').focus({ preventScroll: true });
   }
+  function chooserKeys(e) {
+    var b = e.currentTarget, bs = chooser.querySelectorAll('.ch-row'), j = [].indexOf.call(bs, b);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bs[(j + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); bs[0].focus(); } else if (e.key === 'End') { e.preventDefault(); bs[bs.length - 1].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeChooser(); }
+    else if (e.key === 'Tab') { e.preventDefault(); bs[(j + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus(); }
+  }
+  function chooserMetro(r) {
+    var l = r.line, li = el('li'), b = el('button', 'ch-row');
+    b.type = 'button'; b.setAttribute('role', 'option'); b.dataset.key = r.key; b.dataset.mode = 'train'; b.dataset.metro = '';
+    b.setAttribute('aria-label', 'Metro line ' + l.name + ', ' + l.operator + ', ' + r.sys.city);
+    b.innerHTML = '<span class="ch-ic">' + MODE_ICON.train + '</span><span class="sw" style="background:' + l.color + '"></span>' +
+      '<span class="ch-t"><b>' + esc(l.name) + '</b><small>' + esc(r.sys.city) + ' · ' + esc(l.operator) + '</small></span><span class="ch-pic"></span>';
+    var pic = l.vehicles.length ? trainImg(l.vehicles[0], 'ch-sp', 84, 18) : null;
+    if (pic) b.querySelector('.ch-pic').appendChild(pic);
+    b.onclick = function () { closeChooser(true); selectRoute(r); };
+    b.onkeydown = chooserKeys;
+    li.appendChild(b);
+    return li;
+  }
   function closeChooser(keepFocus) {
     if (chooser.hidden) return;
     chooser.hidden = true; chooser.innerHTML = '';
@@ -759,7 +838,14 @@
       '<span class="sw" style="background:' + opColors(r.operator).primary + '"></span> ' + esc(r.operator) + ': ' + esc(tr.slice(0, 4).join(', ') + (tr.length > 4 ? ' …' : '')) +
       '<br>' + fmt(rideMi(r.rides[0])) + ' mi' + (r.rides[0].track_miles ? (r.bus ? ' by road' : ' by rail') : '') + ' · ' + r.rides.length + (r.rides.length > 1 ? ' rides' : ' ride') + (r.upcoming ? ' · upcoming' : '');
   }
+  function metroTip(r) {
+    var l = r.line, vs = l.vehicles;
+    return '<b>' + esc(l.name) + '</b><span class="mut">' + esc(r.sys.city) + ' metro</span><br>' +
+      '<span class="sw" style="background:' + l.color + '"></span> ' + esc(l.operator) +
+      (vs.length ? '<br>' + esc(vs.slice(0, 6).join(', ') + (vs.length > 6 ? ' …' : '')) : '');
+  }
   function routeTip(r) {
+    if (r.metro) return metroTip(r);
     if (r.ground) return rideTip(r);
     var fl = r.legs.map(function (l) { return l.flight; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     return '<b>' + esc(r.a) + ' ↔ ' + esc(r.b) + '</b><span class="mut">' + esc(ap(r.a).city) + ' · ' + esc(ap(r.b).city) + '</span><br>' +
@@ -788,8 +874,9 @@
   // ---------- selection & panel ----------
   var panel = $('#panel'), lastFocus = null;
   function selectRoute(r, leg) {
+    if (r.metro) return selectMetro(r);
     if (r.ground) return selectRide(r, leg);
-    selRide = null;
+    selRide = null; selMetro = null;
     selArc = r;
     var ls = r.legs.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
     selLeg = leg || ls.filter(function (l) { return l.status === 'flown'; }).pop() || ls[0];
@@ -806,7 +893,7 @@
     if (flat) drawFlat();
   }
   function selectRide(r, ride) {
-    selArc = r; selLeg = null;
+    selArc = r; selLeg = null; selMetro = null;
     var rs = r.rides.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
     selRide = ride || rs.filter(function (x) { return x.status !== 'upcoming'; }).pop() || rs[0];
     stopFlyer();
@@ -825,18 +912,40 @@
     }
     if (flat) { flatFocus(routePath(r) || [[st(r.a).lat, st(r.a).lon], [st(r.b).lat, st(r.b).lon]]); drawFlat(); }
   }
+  // a metro system (r: a map route, or {metro, sys, line} from Trips / Stats): panel with all its lines and trains,
+  // the camera framing every mapped line of the system
+  function selectMetro(r) {
+    selArc = r; selLeg = null; selRide = null; selMetro = r;
+    stopFlyer();
+    openPanel(null, 'metro');
+    var ll = [];
+    metroRoutes().forEach(function (q) { if (q.sys === r.sys) ll = ll.concat(q.pts); });
+    if (renderer) {
+      styleArcs();
+      if (ll.length) {
+        var vs = ll.map(function (q) { return vec(q[0], q[1], 1); }), mid = new THREE.Vector3();
+        vs.forEach(function (v) { mid.add(v); }); mid.normalize();
+        var ang = 0; vs.forEach(function (v) { ang = Math.max(ang, 2 * v.angleTo(mid)); });
+        var c = latLonOf(mid), a = innerWidth / innerHeight, h = Math.max(0.006, Math.min(2.2, ang * 3.2));
+        flyTo(c.lat, c.lon, 1 + h * (a < 1 ? Math.pow(1 / a, 0.75) : 1) * (isPhone() ? 1.05 : 1));
+        setTimeout(rescaleArcsSoon, reduceMotion ? 0 : 1150);
+      }
+    }
+    if (flat) { if (ll.length) flatFocus(ll); drawFlat(); }
+  }
   function openPanel(ls, ground) {
     if (panel.hidden) lastFocus = document.activeElement;
     panel.hidden = false; document.body.classList.add('panel-open');
     panel.classList.toggle('ground', !!ground);
-    if (ground) { rideList = ls; renderRidePanel(); } else renderPanel(ls);
+    if (ground === 'metro') renderMetroPanel();
+    else if (ground) { rideList = ls; renderRidePanel(); } else renderPanel(ls);
     $('#p-close').focus({ preventScroll: true });
     updateCamera();
   }
   function closePanel() {
     if (panel.hidden) return;
     panel.hidden = true; document.body.classList.remove('panel-open');
-    selArc = null; selLeg = null; selRide = null; stopFlyer(); disposeModel();
+    selArc = null; selLeg = null; selRide = null; selMetro = null; stopFlyer(); disposeModel();
     if (renderer) { styleArcs(); updateCamera(); }
     if (flat) drawFlat();
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
@@ -970,13 +1079,16 @@
       '<h3>' + rideKind(x) + '</h3><div class="route">' + esc(x.vehicle) + '</div>' +
       (spec ? '<div class="vspec">' + kv(specRows(spec)) + (spec.speed_note ? '<p class="note">' + esc(spec.speed_note) + '</p>' : '') +
         '<p class="note src">Specs: ' + srcLinks(spec) + '</p></div>' : '');
-    // platform (or bus bay) with the sprite; no 3D model and no flyer
+    slotPlatform(x.vehicle, A.name, isBus(x));
+  }
+  // platform (or bus bay) in the panel slot with the vehicle's sprite and a station sign; no 3D model and no flyer
+  function slotPlatform(vehicle, sign, bus) {
     disposeModel();
     slot.classList.remove('nogl');
-    slot.setAttribute('aria-label', (isBus(x) ? 'Bus' : 'Train') + ' sprite: ' + x.vehicle);
+    slot.setAttribute('aria-label', (bus ? 'Bus' : 'Train') + ' sprite: ' + vehicle);
     slot.innerHTML = '';
-    var box = el('div', 'p-sprite p-train' + (isBus(x) ? ' bus' : ''), '<div class="sky"></div><div class="stn-sign">' + esc(A.name) + '</div>');
-    var im = trainImg(x.vehicle, null, 320, 120);
+    var box = el('div', 'p-sprite p-train' + (bus ? ' bus' : ''), '<div class="sky"></div><div class="stn-sign">' + esc(sign) + '</div>');
+    var im = trainImg(vehicle, null, 320, 120);
     if (im) {
       // fill the panel width (12 px margin each side), short of crowding the station sign
       var fit = function () {
@@ -988,10 +1100,35 @@
       };
       im.onload = function () { fit(); refits.push({ imgs: [im], fit: fit }); };
       box.appendChild(im);
-    } else box.insertAdjacentHTML('beforeend', '<span class="nosprite">' + esc(x.vehicle) + '</span>');
+    } else box.insertAdjacentHTML('beforeend', '<span class="nosprite">' + esc(vehicle) + '</span>');
     box.insertAdjacentHTML('beforeend', '<div class="plat" aria-hidden="true"></div>');
     box.setAttribute('data-wires', '');
     slot.appendChild(box);
+  }
+  // metro panel: the system's lines, each with its trains; the line picked on the map (or in Trips) is on the platform
+  function renderMetroPanel() {
+    var r = selMetro, sy = r.sys, l = r.line;
+    $('#p-title').textContent = sy.city;
+    $('#p-sub').innerHTML = '<span class="sw sq" style="background:' + l.color + '"></span>Metro · ' + plural(sy.lines.length, 'line', 'lines') +
+      ' · ' + plural(metroVehicles([sy]).length, 'train type', 'train types') + (sy.country ? ' · ' + esc(sy.country) : '');
+    legPicker(sy.lines, l, function (y) { return y.name; }, function (y) { selMetro = { metro: true, key: r.key, sys: sy, line: y }; selArc = selMetro; renderMetroPanel(); });
+    var body = $('#p-body');
+    body.innerHTML = '<p class="note">Lines and trains ridden over the years; no dates or distances.</p>';
+    sy.lines.forEach(function (y) {
+      var sec = el('div', 'm-line' + (y === l ? ' cur' : ''),
+        '<h3><span class="sw sq" style="background:' + y.color + '"></span>' + esc(y.name) + '</h3>' +
+        '<div class="meta">' + esc(y.operator) + (y.path && own(D.paths, y.path) ? '' : ' · not on the map') + '</div>');
+      var fl = el('div', 'fleet m-fleet');
+      y.vehicles.forEach(function (v) {
+        var it = el('span'), im = trainImg(v, null, 120, 24); it.title = v;
+        if (im) it.appendChild(im);
+        it.insertAdjacentHTML('beforeend', '<small>' + esc(v) + '</small>');
+        fl.appendChild(it);
+      });
+      sec.appendChild(fl); body.appendChild(sec);
+    });
+    if (l.vehicles.length) slotPlatform(l.vehicles[0], l.name, false);
+    else { disposeModel(); slot.innerHTML = ''; }
   }
 
   // ---------- aircraft model in the panel (same renderer, scissored) ----------
@@ -1170,7 +1307,7 @@
   }
 
   // ---------- flat 2D map (fallback and Flat button) ----------
-  var flatC = $('#flat'), flatRoutes = [];
+  var flatC = $('#flat'), flatRoutes = [], flatMetroN = 0;
   function flatProj() {
     var W = innerWidth, top = isPhone() ? 60 : 56, bottom = isPhone() ? 60 : 0, H = innerHeight - top - bottom;
     // crop latitudes to 75N..55S and center on the Pacific (lon 180) since the routes span it
@@ -1245,6 +1382,18 @@
       ctx.globalAlpha = 1; ctx.setLineDash([]);
       flatRoutes.push({ r: r, pts: pts });
     });
+    // metro lines: solid, in the line colour, thinner than rail
+    flatMetroN = 0;
+    globeMetros().forEach(function (r) {
+      var pts = r.pts.map(function (q) { return pr.P(q[0], q[1]); });
+      var on = selArc ? !!selArc.metro && selArc.sys === r.sys : !focus;
+      ctx.globalAlpha = on ? 1 : 0.18; ctx.strokeStyle = r.line.color; ctx.lineWidth = pixel ? PX : 2; ctx.setLineDash([]);
+      ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.beginPath(); pts.forEach(function (p, i) { if (i === 0 || Math.abs(p[0] - pts[i - 1][0]) > pr.w / 2) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+      flatRoutes.push({ r: r, pts: pts }); flatMetroN++;
+    });
+    if (flat) window.__metroLinesDrawn = flatMetroN;
     routes(globeLegs()).forEach(function (r) {
       var pts = arcPathLL(r.a, r.b).map(function (q) { return pr.P(q[0], q[1]); });
       var on = selArc ? selArc.key === r.key : (!focus || r.airline === focus);
@@ -1325,7 +1474,7 @@
     $('#z-flat').setAttribute('aria-pressed', String(on)); $('#z-flat').textContent = on ? '3D' : 'Flat';
     flatV = { s: 1, ox: 0, oy: 0 };
     if (!renderer) $('#z-flat').hidden = true;
-    if (on) drawFlat();
+    if (on) drawFlat(); else window.__metroLinesDrawn = metroObjs.length;
     dirty = true;
   }
   // flat map: drag to pan, wheel / pinch / the +- buttons to zoom; a click that did not drag picks a route
@@ -1366,7 +1515,7 @@
     ls.forEach(function (l) { mi += l.miles; aps[l.from] = aps[l.to] = 1; });
     rs.forEach(function (r) { mi += rideMi(r); sts[r.from] = sts[r.to] = 1; });
     // OpenStreetMap credit (ODbL) while ride paths are on the map
-    $('#osm-credit').hidden = !rs.some(function (r) { return r.path; });
+    $('#osm-credit').hidden = !rs.some(function (r) { return r.path; }) && !globeMetros().length;
     if (mode !== 'trains') parts.push(ls.length + ' flights', Object.keys(aps).length + ' airports');
     if (mode !== 'flights' && (D.rides || []).length) parts.push(rs.length + (rs.length === 1 ? ' ride' : ' rides'), Object.keys(sts).length + ' stations');
     $('#totals').innerHTML = '<b>' + fmt(mi) + ' mi</b><small>' + parts.join(' · ') + '</small>';
@@ -1434,7 +1583,7 @@
     $('#f-year').onchange = function () { F.year = this.value; refresh(); };
     $('#f-airline').onchange = function () { F.airline = this.value; refresh(); };
     // Flights / Trains / Both (only when there are rides)
-    $('#f-mode').hidden = !(D.rides || []).length;
+    $('#f-mode').hidden = !(D.rides || []).length && !D.metros.length;
     document.querySelectorAll('#f-mode button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.v === mode));
       b.onclick = function () { setMode(b.dataset.v); };
@@ -1514,7 +1663,7 @@
     try { k = window.TrainSprite && TrainSprite.kind ? TrainSprite.kind(r.vehicle) : null; } catch (e) { k = null; }
     return k === 'bus' || k === 'train' ? k : (r.service === 'bus' ? 'bus' : 'train');
   }
-  function rideKinds() { var k = dict(); (D && D.rides || []).forEach(function (r) { k[vehKind(r)] = 1; }); return k; }
+  function rideKinds() { var k = dict(); (D && D.rides || []).forEach(function (r) { k[vehKind(r)] = 1; }); if (D && D.metros && D.metros.length) k.train = 1; return k; }
 
   function renderTrips() {
     var box = $('#view-trips'), ls = filtered(), inF = new Set(ls), wrap = el('div', 'wrap');
@@ -1526,7 +1675,7 @@
     trips.forEach(function (t) { t.legs.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }); });
     trips.sort(function (a, b) { return a.legs[0].date < b.legs[0].date ? 1 : -1; });
     var rides = ridesFiltered();
-    if (!trips.length && !rides.length) wrap.appendChild(el('p', 'empty', 'No flights match the filters.'));
+    if (!trips.length && !rides.length && !D.metros.length) wrap.appendChild(el('p', 'empty', 'No flights match the filters.'));
     trips.forEach(function (t) {
       var mi = t.legs.reduce(function (s, l) { return s + l.miles; }, 0), a = t.legs[0].date, b = t.legs[t.legs.length - 1].date;
       var c = el('section', 'trip');
@@ -1546,6 +1695,7 @@
       wrap.appendChild(c);
     });
     if (rides.length) wrap.appendChild(ridesSection(rides));
+    if (D.metros.length) wrap.appendChild(metrosSection());
     box.innerHTML = ''; box.appendChild(wrap);
   }
   // Trips: "Trains & buses", one card per year, newest first
@@ -1574,6 +1724,34 @@
       sec.appendChild(c);
     });
     return sec;
+  }
+  // Trips: "Metros", one card per city: a row per line (colour, name, operator, its trains); a row opens the system
+  function metrosSection() {
+    var sec = el('section', 'metros-sec');
+    sec.appendChild(el('h2', 'sec-h', 'Metros'));
+    D.metros.forEach(function (sy) {
+      var c = el('section', 'trip metro-city');
+      c.appendChild(el('h3', null, esc(sy.city)));
+      c.appendChild(el('div', 'meta', plural(sy.lines.length, 'line', 'lines') + ' · ' + plural(metroVehicles([sy]).length, 'train type', 'train types') + (sy.country ? ' · ' + esc(sy.country) : '')));
+      sy.lines.forEach(function (l) {
+        var row = el('button', 'metro-line',
+          '<span class="sw sq" style="background:' + l.color + '"></span><b>' + esc(l.name) + '</b><span class="mut op">' + esc(l.operator) + '</span>' +
+          '<span class="tps"></span><span class="vs mut">' + esc(l.vehicles.join(' · ')) + '</span>');
+        l.vehicles.forEach(function (v) { var im = trainImg(v, 'sprite-xs', isPhone() ? 60 : 72, 18); if (im) { im.title = v; row.querySelector('.tps').appendChild(im); } });
+        row.setAttribute('aria-label', l.name + ', ' + l.operator + ', ' + sy.city + (l.vehicles.length ? ': ' + l.vehicles.join(', ') : ''));
+        row.onclick = function () { openMetro(sy, l); };
+        c.appendChild(row);
+      });
+      sec.appendChild(c);
+    });
+    return sec;
+  }
+  function openMetro(sy, l) {
+    location.hash = 'globe';
+    setView('globe');
+    if (mode === 'flights') setMode('both');
+    var r = metroRoutes().filter(function (q) { return q.line === l; })[0] || { metro: true, key: 'metro-line', sys: sy, line: l };
+    selectMetro(r);
   }
   function openRide(x) {
     location.hash = 'globe';
@@ -1829,10 +2007,15 @@
   function depotRides(kind) { return ridesFiltered().filter(function (r) { return vehKind(r) === kind; }); }
   function renderYard() {
     var box = $('#view-railyard'), rs = depotRides('train'), wrap = el('div', 'wrap');
-    if (!rs.length) { box.innerHTML = '<div class="wrap"><p class="empty">No train rides match the filters.</p></div>'; return; }
-    var byV = groupLegs(rs, function (x) { return x.vehicle; }), ops = groupLegs(rs, function (x) { return x.operator; }).length;
-    wrap.innerHTML = '<div class="hgr-head"><h2>The rail yard</h2><p>' + byV.length + (byV.length === 1 ? ' train' : ' trains') + ' · ' + ops + (ops === 1 ? ' operator' : ' operators') +
-      ' · ' + rs.length + (rs.length === 1 ? ' ride' : ' rides') + ' · every train ridden, stabled one per road</p></div>';
+    // metro trains (no filters, no counts): stabled after the ride trains; one ridden on a ride too keeps its ride road
+    var mv = metroVehicles(D.metros), mlines = dict(); mv.forEach(function (q) { mlines[q.key] = q.lines; });
+    if (!rs.length && !mv.length) { box.innerHTML = '<div class="wrap"><p class="empty">No train rides match the filters.</p></div>'; return; }
+    var byV = groupLegs(rs, function (x) { return x.vehicle; }), ops = groupLegs(rs, function (x) { return x.operator; }).length, inRides = dict();
+    byV.forEach(function (g) { inRides[g.key] = 1; });
+    mv = mv.filter(function (q) { return !inRides[q.key]; });
+    var head = rs.length ? [byV.length + (byV.length === 1 ? ' train' : ' trains') + ' · ' + ops + (ops === 1 ? ' operator' : ' operators') + ' · ' + rs.length + (rs.length === 1 ? ' ride' : ' rides')] : [];
+    if (mv.length) head.push(plural(mv.length, 'metro train', 'metro trains'));
+    wrap.innerHTML = '<div class="hgr-head"><h2>The rail yard</h2><p>' + head.join(' · ') + ' · every train ridden, stabled one per road</p></div>';
     var yard = el('div', 'yard');
     yard.innerHTML = '<div class="yard-back" aria-hidden="true"><div class="shed"><span class="shed-sign">Depot</span><i></i><i></i><i></i><i></i></div></div>';
     var imgs = [], roads = el('div', 'roads'), maxW = Math.max(120, Math.min(innerWidth - (isPhone() ? 24 : 40), 1000) - 84); // fallback only: the fit measures the road
@@ -1846,7 +2029,20 @@
       if (im) imgs.push(im);
       ln.appendChild(im || el('span', 'nosprite', esc(g.key)));
       fig.appendChild(ln);
-      fig.insertAdjacentHTML('beforeend', '<figcaption><b class="vn">' + esc(g.key) + ' <span class="cnt">×' + g.n + '</span></b><span class="meta">' + opChips(g) + '</span></figcaption>');
+      fig.insertAdjacentHTML('beforeend', '<figcaption><b class="vn">' + esc(g.key) + ' <span class="cnt">×' + g.n + '</span></b><span class="meta">' + opChips(g) + (own(mlines, g.key) ? lineChips(mlines[g.key]) : '') + '</span></figcaption>');
+      roads.appendChild(fig);
+    });
+    mv.forEach(function (q, i) {
+      var fig = el('figure', 'road metro');
+      fig.setAttribute('data-vehicle', q.key); fig.setAttribute('data-metro', '');
+      fig.title = q.key + '\n' + q.lines.map(function (l) { return l.name; }).join(', ');
+      fig.innerHTML = '<div class="board" aria-hidden="true"><span>' + (byV.length + i + 1) + '</span></div>';
+      var ln = el('div', 'line'), im = trainImg(q.key, 'whole', maxW, 200);
+      ln.setAttribute('data-wires', '');
+      if (im) imgs.push(im);
+      ln.appendChild(im || el('span', 'nosprite', esc(q.key)));
+      fig.appendChild(ln);
+      fig.insertAdjacentHTML('beforeend', '<figcaption><b class="vn">' + esc(q.key) + '</b><span class="meta">' + lineChips(q.lines) + '</span></figcaption>');
       roads.appendChild(fig);
     });
     yard.appendChild(roads);
@@ -1886,6 +2082,7 @@
     if (!ls.length) {
       box.innerHTML = '<div class="wrap"><p class="empty">No flights match the filters.</p></div>';
       if (rides.length) box.firstChild.appendChild(rideStats(rides));
+      if (D.metros.length) box.firstChild.appendChild(metroStats());
       return;
     }
     var tot = { n: ls.length, mi: ls.reduce(function (s, l) { return s + l.miles; }, 0) }, aps = dict();
@@ -1956,6 +2153,7 @@
       '<div class="card"><h3>Flights by year</h3>' + leg + stackedYears(ls, function () { return 1; }, 'flights') + '</div>';
     wrap.appendChild(ch);
     if (rides.length) wrap.appendChild(rideStats(rides));
+    if (D.metros.length) wrap.appendChild(metroStats());
     box.innerHTML = ''; box.appendChild(wrap);
   }
 
@@ -2044,6 +2242,35 @@
     return out;
   }
 
+  // Stats: "Metros": counts (no distances) and a card per city with its lines and their trains
+  function metroStats() {
+    var out = el('section', 'metro-stats'), sys = D.metros, nl = sys.reduce(function (n, sy) { return n + sy.lines.length; }, 0), nv = metroVehicles(sys).length;
+    var tile = function (v, k, cls) { return '<div class="tile ' + cls + '"><b>' + v + '</b><span>' + k + '</span></div>'; };
+    out.innerHTML = '<div class="stat-head"><h2 class="sec-h">Metros</h2></div>' +
+      '<div class="tiles tiles3">' + tile(sys.length, sys.length === 1 ? 'city system' : 'city systems', 't-msys') + tile(nl, nl === 1 ? 'line' : 'lines', 't-mlines') +
+      tile(nv, nv === 1 ? 'train type' : 'train types', 't-mtypes') + '</div>';
+    var sec = el('section', 'sec', '<h3>By city</h3><p class="sub">Lines ridden and the trains on them; not counted in any distance</p>'), list = el('div', 'slist');
+    sys.forEach(function (sy) {
+      var row = el('div', 'srow mcity');
+      row.innerHTML = '<div class="nm">' + esc(sy.city) + (sy.country ? ' <small class="mut">' + esc(sy.country) + '</small>' : '') + '</div>' +
+        '<div class="tot">' + plural(sy.lines.length, 'line', 'lines') + ' · ' + plural(metroVehicles([sy]).length, 'train type', 'train types') + '</div>';
+      sy.lines.forEach(function (l) {
+        var ml = el('div', 'mrow', '<div class="meta"><span class="ch"><i style="background:' + l.color + '"></i><b>' + esc(l.name) + '</b></span><span>' + esc(l.operator) + '</span></div>');
+        var fl = el('div', 'fleet');
+        l.vehicles.forEach(function (v) {
+          var it = el('span'), im = trainImg(v, null, 90, 20); it.title = v;
+          if (im) it.appendChild(im);
+          it.insertAdjacentHTML('beforeend', '<small>' + esc(v) + '</small>');
+          fl.appendChild(it);
+        });
+        ml.appendChild(fl); row.appendChild(ml);
+      });
+      list.appendChild(row);
+    });
+    sec.appendChild(list); out.appendChild(sec);
+    return out;
+  }
+
   document.addEventListener('mousemove', function (e) {
     var t = e.target.closest && e.target.closest('[data-tip]');
     if (t) showTip(e.clientX, e.clientY, t.getAttribute('data-tip')); else if (view !== 'globe') hideTip();
@@ -2084,6 +2311,18 @@
     out.rides = (Array.isArray(data.rides) ? data.rides : []).filter(function (r) {
       return isObj(r) && isDate(r.date) && own(out.stations, r.from) && own(out.stations, r.to);
     }).map(function (r) { return strs(r, ['train', 'operator', 'service', 'vehicle', 'from', 'to', 'status', 'path']); });
+    // metros: systems -> lines (text as strings, colour a #hex or grey, path only when it is in paths) -> train names
+    var str = function (v) { return v == null ? '' : String(v); };
+    out.metros = (Array.isArray(data.metros) ? data.metros : []).filter(isObj).map(function (sy) {
+      var lines = (Array.isArray(sy.lines) ? sy.lines : []).filter(isObj).map(function (l) {
+        return { id: str(l.id), name: str(l.name), operator: str(l.operator),
+          color: typeof l.color === 'string' && /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(l.color) ? l.color : '#8a919c',
+          path: typeof l.path === 'string' && own(out.paths, l.path) ? l.path : null,
+          vehicles: (Array.isArray(l.vehicles) ? l.vehicles : []).filter(function (v) { return typeof v === 'string' && v; })
+            .filter(function (v, i, a) { return a.indexOf(v) === i; }) };
+      }).filter(function (l) { return l.name; });
+      return { id: str(sy.id), city: str(sy.city), country: str(sy.country), lines: lines };
+    }).filter(function (sy) { return sy.city && sy.lines.length; });
     out.trips = (Array.isArray(data.trips) ? data.trips : []).filter(isObj).map(function (t) {
       var ls = (Array.isArray(t.legs) ? t.legs : []).filter(function (i) { return Number.isInteger(i) && i >= 0 && idx[i] != null; });
       return { name: String(t.name == null ? '' : t.name), legs: ls.map(function (i) { return idx[i]; }) };
@@ -2157,6 +2396,7 @@
     get sprites() { var n = 0; if (scene) scene.traverse(function (o) { if (o.isSprite) n++; }); return n; },
     get model() { return !!model; }, get flyer() { return !!flyer; },
     get rides() { return rideGroup ? rideGroup.children.length : 0; }, get arcs() { return arcGroup ? arcGroup.children.length : 0; },
+    get metros() { return metroObjs.length; }, get flatMetros() { return flatMetroN; },
     get mode() { return mode; },
     get cam() { return { lat: cam.lat, lon: cam.lon, dist: cam.dist, near: camera ? camera.near : null, arcR: arcR, built: builtDist, anim: !!anim } },
     get detail() { return detail ? { on: detail.mesh.visible, T: detail.T, rad: detail.rad, box: detail.box } : null; },
@@ -2168,7 +2408,7 @@
     flatScreen: function (key) { var f = flatRoutes.filter(function (q) { return q.r.key === key; })[0]; return f ? f.pts : []; },
     // screen points along a route (by key) on the globe, for tests to click on
     routeScreen: function (key) {
-      var o = rideObjs.concat(arcObjs).filter(function (q) { return q.route.key === key; })[0];
+      var o = rideObjs.concat(metroObjs, arcObjs).filter(function (q) { return q.route.key === key; })[0];
       if (!o) return [];
       return o.pts.map(function (p) { var v = p.clone().project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, p.clone().normalize().dot(camera.position) > 1 ? 1 : 0]; });
     },
