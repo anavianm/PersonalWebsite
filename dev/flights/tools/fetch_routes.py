@@ -34,7 +34,8 @@ RAW = HERE / "routes.raw.json"  # unsimplified paths (git-ignored), so the toler
 # one mapped track segment is longer than GAP_M (a stitch across disconnected pieces), it is at most MAX_RATIO x the straight line, and it never comes back
 # near a spot it passed more than 3 km earlier (loops, wrong-way pieces; station throats are exempt)
 SNAP_M, GAP_M = 1000, 5000
-MAX_RATIO = {"rail": 1.5, "bus": 1.6}  # rail: Tokyo-Iiyama via Nagano is a real 1.41
+MAX_RATIO = {"rail": 1.5, "bus": 1.6, "metro": 8}  # rail: Tokyo-Iiyama via Nagano is a real 1.41;
+# metro: whole lines can be U-shaped (NYC M: Forest Hills-Middle Village via Manhattan is a real 7.65)
 
 # which OSM route relations carry each rail ride: matched on the ride's train name (first match wins), else operator
 RAIL_LINES = [
@@ -198,7 +199,7 @@ def check_stored(have, st, todo):
             st = dict(st, A=metros[key]["termini"][0], B=metros[key]["termini"][1])
         else:
             a, b = key.split("|")[0].split("-")
-        kind = "bus" if key in todo and todo[key]["service"] == "bus" else "rail"
+        kind = "metro" if key.startswith("metro:") else "bus" if key in todo and todo[key]["service"] == "bus" else "rail"
         dense = [p[0]]
         for u, v in zip(p, p[1:]):
             n_ = max(1, int(hav(u, v) // 100))
@@ -253,7 +254,7 @@ def main():
                 time.sleep(2)
             except Exception as e:  # noqa: BLE001
                 print(f"FAIL {key}: {e}"); continue
-            bad = problems(raw, A, B, "rail", seg)
+            bad = problems(raw, A, B, "metro", seg)
             if bad:
                 print(f"REFUSED {key}: " + "; ".join(bad)); continue
             raws[key] = [[round(q[0], 6), round(q[1], 6)] for q in raw]
