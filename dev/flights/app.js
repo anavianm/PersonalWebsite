@@ -952,7 +952,8 @@
   }
   function kv(rows) { return '<dl class="kv">' + rows.filter(function (r) { return r[1] != null && r[1] !== ''; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>'; }
   // several legs/rides on one route: buttons for up to 4, else one dropdown (a button per leg grew too tall and pushed the details out of view)
-  function legPicker(list, cur, label, pick) {
+  function legPicker(list, cur, label, pick, noun, aria) { // noun: what the list holds ('trip' by default); aria: the dropdown's label
+    noun = noun || 'trip';
     var pl = $('#p-legs'); pl.innerHTML = '';
     if (list.length < 2) return;
     if (list.length <= 4) {  // a few: one button each
@@ -965,14 +966,14 @@
       return;
     }
     var sel = el('select');
-    sel.setAttribute('aria-label', 'Choose a trip on this route (' + list.length + ')');
+    sel.setAttribute('aria-label', (aria || 'Choose a trip on this route') + ' (' + list.length + ')');
     list.forEach(function (x, i) {
       var o = document.createElement('option');
       o.value = String(i); o.textContent = label(x); o.selected = x === cur;
       sel.appendChild(o);
     });
     sel.onchange = function () { pick(list[+sel.value]); };
-    var n = el('span', 'p-legs-n', String(list.length) + ' trips');
+    var n = el('span', 'p-legs-n', String(list.length) + ' ' + noun + 's');
     pl.appendChild(sel); pl.appendChild(n);
   }
   function renderPanel(ls) {
@@ -1111,7 +1112,8 @@
     $('#p-title').textContent = sy.city;
     $('#p-sub').innerHTML = '<span class="sw sq" style="background:' + l.color + '"></span>Metro · ' + plural(sy.lines.length, 'line', 'lines') +
       ' · ' + plural(metroVehicles([sy]).length, 'train type', 'train types') + (sy.country ? ' · ' + esc(sy.country) : '');
-    legPicker(sy.lines, l, function (y) { return y.name; }, function (y) { selMetro = { metro: true, key: r.key, sys: sy, line: y }; selArc = selMetro; renderMetroPanel(); });
+    legPicker(sy.lines, l, function (y) { return y.name; }, function (y) { selMetro = { metro: true, key: r.key, sys: sy, line: y }; selArc = selMetro; renderMetroPanel(); },
+      'line', 'Choose a line of this system');
     var body = $('#p-body');
     body.innerHTML = '<p class="note">Lines and trains ridden over the years; no dates or distances.</p>';
     sy.lines.forEach(function (y) {
@@ -1750,7 +1752,7 @@
     location.hash = 'globe';
     setView('globe');
     if (mode === 'flights') setMode('both');
-    var r = metroRoutes().filter(function (q) { return q.line === l; })[0] || { metro: true, key: 'metro-line', sys: sy, line: l };
+    var r = metroRoutes().filter(function (q) { return q.line === l; })[0] || { metro: true, key: 'metro:' + l.id, sys: sy, line: l };
     selectMetro(r);
   }
   function openRide(x) {

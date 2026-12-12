@@ -40,6 +40,10 @@ METRO_VEH = ["Testville 100 series", "Shared 300 series", "Blue 9 series"]
 DATA = {**BASE_DATA, "metros": METROS, "paths": {"metro:tv-red": RED_PATH}}
 NOMETRO = {**BASE_DATA, "paths": {"metro:tv-red": RED_PATH}}  # path present but no metros key: nothing drawn
 P = '<img src=x onerror="window.__pwned=1">'
+# five-line system (the panel's line picker turns into a dropdown past 4); only the first line has a path
+MANY = {**BASE_DATA, "paths": {"metro:ml-0": RED_PATH}, "metros": [{"id": "manyville", "city": "Manyville", "country": "IT", "lines": [
+    {"id": f"ml-{i}", "name": f"Line {i}", "operator": "Many Transit", "color": "#3a7d44", "vehicles": [f"Many {i}00 series"],
+     **({"path": "metro:ml-0"} if i == 0 else {})} for i in range(5)]}]}
 XSS = {**BASE_DATA, "paths": {"metro:x": RED_PATH}, "metros": [
     {"id": P, "city": P, "country": P, "lines": [
         {"id": P, "name": P, "operator": P, "color": "red;background:url(https://example.invalid/x)", "path": "metro:x", "vehicles": [P, "__proto__", 7]},
@@ -58,7 +62,7 @@ assert "<script>" + app in html
 html = html.replace("<script>" + app, STUB + "<script>" + app, 1)
 
 SITE = pathlib.Path(tempfile.mkdtemp())
-for sub, data in (("", DATA), ("nometro", NOMETRO), ("xss", XSS)):
+for sub, data in (("", DATA), ("nometro", NOMETRO), ("xss", XSS), ("many", MANY)):
     (SITE / sub).mkdir(exist_ok=True)
     (SITE / sub / "index.html").write_text(html)
     (SITE / sub / "data.json").write_text(json.dumps(data))
@@ -239,6 +243,20 @@ with sync_playwright() as p:
     pg.evaluate("location.hash='trips'"); pg.wait_for_selector(".metros-sec")
     pg.evaluate("document.querySelector('.metros-sec').scrollIntoView()"); shot(pg, "metro-trips-phone.png")
     check("phone: no page errors", not errs, errs[:3])
+    pg.close()
+
+    # ---- five lines: the picker is a dropdown of lines, not trips; unmapped lines get their own key ----
+    pg, errs = new_page(b, "many", mode="trains")
+    go(pg, "trips", ".metro-line")
+    pg.locator(".metro-line", has_text="Line 3").click(); pg.wait_for_function("!document.querySelector('#panel').hidden", timeout=5000)
+    lab, n = pg.get_attribute("#p-legs select", "aria-label") or "", pg.locator("#p-legs .p-legs-n").inner_text()
+    check("5 lines: picker says lines, not trips", n == "5 lines" and "line" in lab and "trip" not in lab.lower() and "trip" not in n, [lab, n])
+    check("5 lines: dropdown has every line, current selected", pg.evaluate("[...document.querySelectorAll('#p-legs option')].map(o => o.textContent)") == [f"Line {i}" for i in range(5)]
+          and pg.evaluate("document.querySelector('#p-legs select').selectedOptions[0].textContent") == "Line 3")
+    check("unmapped line: own key", pg.evaluate("__flightsDebug.selKey") == "metro:ml-3", pg.evaluate("__flightsDebug.selKey"))
+    pg.select_option("#p-legs select", label="Line 1"); pg.wait_for_timeout(200)
+    check("5 lines: picking another line puts it on the platform", pg.locator("#slot .stn-sign").inner_text() == "Line 1")
+    check("5 lines: no page errors", not errs, errs[:3])
     pg.close()
 
     # ---- xss / malformed ----
