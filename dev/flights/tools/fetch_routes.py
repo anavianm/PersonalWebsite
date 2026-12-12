@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Fetch the real paths of the train and bus rides into routes.json (git-ignored).
 
-  python3 dev/flights/tools/fetch_routes.py [--force] [--only KEY] [--check] [--resimplify]
+  python3 dev/flights/tools/fetch_routes.py [--force] [--only KEY] [--check] [--resimplify] [--metros]
+
+--metros fetches the metro lines in metros.json instead (git-ignored): each line's whole track, terminus to terminus,
+from the OSM route relations named like its osm_name, stored as "metro:<line id>" (same graph path and checks as rail).
 
 --check only re-validates the stored paths (no network) and exits 1 if any fails.
 --resimplify re-simplifies the unsimplified copies kept in routes.raw.json (git-ignored; no network).
@@ -68,7 +71,7 @@ def overpass_ways(name_re, a, b):
     s, w = min(a[0], b[0]) - 0.3, min(a[1], b[1]) - 0.3
     n, e = max(a[0], b[0]) + 0.3, max(a[1], b[1]) + 0.3
     q = f"""[out:json][timeout:240];
-relation["route"~"^(train|railway|high_speed)$"]["name"~"{name_re}"]({s},{w},{n},{e});
+relation["route"~"^(train|railway|high_speed|subway|light_rail)$"]["name"~"{name_re}"]({s},{w},{n},{e});
 way(r)["railway"~"^(rail|light_rail|subway)$"];
 out geom;"""
     d = get_json(OVERPASS, urllib.parse.urlencode({"data": q}).encode())
@@ -176,11 +179,25 @@ def problems(raw, A, B, kind, seg=None):
     return bad
 
 
+def metro_lines():
+    """{"metro:<line id>": line} from metros.json (git-ignored; empty without it)."""
+    mp = HERE / "metros.json"
+    if not mp.exists():
+        return {}
+    return {f"metro:{ln['id']}": ln for s in json.loads(mp.read_text())["systems"] for ln in s["lines"]}
+
+
 def check_stored(have, st, todo):
     """Re-check stored (simplified) paths: ends at the stations, length ratio, no doubling back."""
-    n = 0
+    n, metros = 0, metro_lines()
     for key, p in have.items():
-        a, b = key.split("|")[0].split("-")
+        if key.startswith("metro:"):
+            if key not in metros:
+                continue  # a line since removed from metros.json: not shown, nothing to check
+            a, b = "A", "B"
+            st = dict(st, A=metros[key]["termini"][0], B=metros[key]["termini"][1])
+        else:
+            a, b = key.split("|")[0].split("-")
         kind = "bus" if key in todo and todo[key]["service"] == "bus" else "rail"
         dense = [p[0]]
         for u, v in zip(p, p[1:]):
@@ -226,6 +243,25 @@ def main():
     if "--check" in sys.argv:
         sys.exit(1 if check_stored(have, st, todo) else 0)
     import re
+    if "--metros" in sys.argv:
+        for key, ln in metro_lines().items():
+            if (key in have and not force) or (only and key != only):
+                continue
+            A, B = tuple(ln["termini"][0]), tuple(ln["termini"][1])
+            try:
+                raw, snap, seg = rail_path(overpass_ways(ln["osm_name"], A, B), A, B)
+                time.sleep(2)
+            except Exception as e:  # noqa: BLE001
+                print(f"FAIL {key}: {e}"); continue
+            bad = problems(raw, A, B, "rail", seg)
+            if bad:
+                print(f"REFUSED {key}: " + "; ".join(bad)); continue
+            raws[key] = [[round(q[0], 6), round(q[1], 6)] for q in raw]
+            RAW.write_text(json.dumps(raws, separators=(",", ":")))
+            have[key], tol = simplify_path(raw)
+            print(f"{key}: {len(raw)} -> {len(have[key])} pts (tol {tol:.0f} m), snap {snap[0]:.0f} m / {snap[1]:.0f} m")
+            OUT.write_text(json.dumps(have, separators=(",", ":"), ensure_ascii=False))
+        return
     for key, r in todo.items():
         if (key in have and not force) or (only and key != only):
             continue
