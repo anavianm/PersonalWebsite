@@ -790,23 +790,166 @@
     }
   };
 
-  // 7050 series (a 2000 minor change of the 7000 series, 2 cars, 3 doors; moved from the Tenjin-Omuta/Amagi lines to
-  // the Kaizuka Line from Feb 2026 and repainted oxide yellow with a bon-red band to match the 600s). Through-type cab
-  // end with a panoramic windscreen, symmetrical. Drawn from the 7000-series front and the yellow Kaizuka scheme.
-  // Refs: https://ja.wikipedia.org/wiki/西鉄7000形電車   https://ja.wikipedia.org/wiki/西鉄貝塚線
-  V['Nishitetsu 7050 series'] = {
-    kind: 'train', colors: { primary: '#d8332f', secondary: '#e8c777' },
+  // ======================================================================================================
+  // Fukuoka round 2 (fk2): Fukuoka Subway 3000 / 3000A, Nishitetsu 7000, and the REPLACEMENT Nishitetsu 7050.
+  // Paste this whole block where the old "7050 series" block was (delete that old block: its comment starting
+  // "// 7050 series (a 2000 minor change ..." through the end of V['Nishitetsu 7050 series']). Everything here is
+  // lazy (draw() runs on first use), so ordering against the other metros code does not matter.
+  // Layouts (door/window/band columns) were measured on side panels rectified from the photos named in each
+  // comment: the panel is cut at the car's two vertical joints/corners and straightened with s = A(1/h0 - 1/h(x)).
+  // ======================================================================================================
+
+  // Shared builder for the four sets. o.sm / o.lm: second/lead car metres, o.h body rows, o.body fill, o.nose,
+  // o.lay: lead-car layout {win:[[x,w],..], door:[x,..], dw, cab:[x,w] (narrow cab-side door) or cabwin:[x,w]};
+  // the second car uses the same layout mirrored about its own length (both cars are the same body, joint ends
+  // face each other). o.paint(c, x0, len, T, B, mirrored) paints livery per car; o.front(c) the cab end.
+  var fk2_WIN = '#46586d', fk2_GR = '#5d6470', fk2_WHL = '#2a2d36', fk2_PAN = '#3a3f4a';
+  function fk2_mir(lay, len) {   // mirror a layout about a car of `len` px
+    var r = { dw: lay.dw, door: [], win: [] };
+    lay.door.forEach(function (x) { r.door.push(len - x - lay.dw); });
+    lay.win.forEach(function (w) { r.win.push([len - w[0] - w[1], w[1]]); });
+    if (lay.cab) r.cab = [len - lay.cab[0] - lay.cab[1], lay.cab[1]];
+    if (lay.cabwin) r.cabwin = [len - lay.cabwin[0] - lay.cabwin[1], lay.cabwin[1]];
+    return r;
+  }
+  function fk2_train(o) {
+    var hl = Math.round(o.sm * 4), ll = Math.round(o.lm * 4);
+    return twoCar({
+      second: o.sm, lead: o.lm, gap: fk2_GR, overhead: true,
+      hc: { h: o.h, fill: o.body }, lc: { h: o.h, fill: o.body, nose: o.nose },
+      paint: function (c) {
+        var P = c.P, T = c.T2, B = c.B2, xe = c.xe, hx = c.x1 + c.hl;
+        var cars = [[c.x1, hl, fk2_mir(o.lay, hl), true], [c.x2, ll, o.lay, false]];
+        P.paint(c.x1, T, xe - c.x1, 1, o.roof);
+        cars.forEach(function (k) {
+          var x0 = k[0], lay = k[2];
+          o.livery(c, x0, k[1], k[3]);                                  // body bands first; doors/windows over them
+          lay.win.forEach(function (w) { P.paint(x0 + w[0], T + o.wy, w[1], o.wh, o.glass || fk2_WIN); });
+          lay.door.forEach(function (x) {
+            P.paint(x0 + x, T + 2 - (o.doorUp || 0), lay.dw, B - T - 2 + (o.doorUp || 0), o.door);
+            P.paint(x0 + x + 1, T + o.wy, 1, o.wh, o.glass || fk2_WIN); P.paint(x0 + x + lay.dw - 2, T + o.wy, 1, o.wh, o.glass || fk2_WIN);
+          });
+          if (lay.cab) {   // narrow cab-side door with its own small window
+            P.paint(x0 + lay.cab[0], T + 2, lay.cab[1], B - T - 2, o.door);
+            P.paint(x0 + lay.cab[0] + 1, T + o.wy, lay.cab[1] - 2, o.wh, o.glass || fk2_WIN);
+          }
+          if (lay.cabwin) P.paint(x0 + lay.cabwin[0], T + o.wy, lay.cabwin[1], o.wh, o.glass || fk2_WIN);
+        });
+        P.paint(c.x1, B, xe - c.x1, 1, o.skirt);
+        if (o.after) o.after(c, cars);
+        o.front(c);
+        [c.x2 + o.bg[0], xe - o.bg[1], c.x1 + o.bg[1], hx - o.bg[0]].forEach(function (x) { bogie(P, x, B, fk2_WHL, fk2_GR, o.bgw); });
+        o.pantos(c).forEach(function (x) { panto(P, x, c.T1, fk2_PAN); });
+      }
+    });
+  }
+
+  // ---- Fukuoka Subway 3000 / 3000A (Nanakuma line, linear-motor, 4 cars, 3 door pairs per side, 16.5 m intermediate
+  // / 16.75 m cab cars, 3.145 m tall). Same body for both; 3000 (2005) has the dark-green window band, 3000A (2021-22
+  // batch) a sky-blue one. Both: silver-white lower body, lime roof-edge stripe that wraps round the cab front.
+  // Door/window columns from the rectified lead car of the 3000A photo (cars are identical in the 3000 photo):
+  // doors at 9/30/51 px (5.25 m pitch), windows 2-5, 17-25, 38-46, cab-side 60-61.
+  var fk2_S_LAY = { dw: 5, door: [9, 30, 51], win: [[2, 4], [17, 9], [38, 9]], cabwin: [60, 2] };
+  var fk2_S_NOSE = { len: 5, top: [[0, 3.2], [1, 2.2], [2, 1.5], [3, 0.9], [5, 0]], bot: [[0, 8], [3, 9]] };
+  function fk2_subway(o) {
+    return fk2_train({
+      sm: 16.5, lm: 16.75, h: 10, body: o.low, roof: '#b9bec6', skirt: '#6a7282', door: o.low, glass: '#2b3a4a',
+      wy: 2, wh: 4, bg: [11, 12], bgw: 8,
+      nose: fk2_S_NOSE, lay: fk2_S_LAY,
+      livery: function (c, x0, len) {
+        var P = c.P, T = c.T2;
+        P.paint(x0, T + 1, len, 1, o.lime);                          // lime roof-edge stripe
+        P.paint(x0, T + 2, len, 4, o.up);                            // window band
+        P.paint(x0, T + 8, len, 1, o.line);                          // light-blue line low on the body
+      },
+      after: function (c, cars) {   // sliding door edges in the band colour so the leaves read as pairs
+        var P = c.P, T = c.T2;
+        cars.forEach(function (k) { k[2].door.forEach(function (x) {
+          P.paint(k[0] + x, T + 2, 1, 4, o.up); P.paint(k[0] + x + 4, T + 2, 1, 4, o.up);
+          P.paint(k[0] + x + 2, T + 2, 1, 7, o.seam);
+        }); });
+      },
+      front: function (c) {
+        var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+        P.paint(xe - 4, T + 1, 2, 8, o.lime);                        // lime A-pillar wrap
+        P.paint(xe - 2, T + 2, 2, 5, '#1b2434');                     // windscreen
+        P.paint(xe - 2, T + 7, 2, 1, o.lime);
+        P.paint(xe - 1, T + 5, 1, 1, '#ffe9a8');                     // headlight
+        P.paint(xe - 3, T + 8, 3, 1, o.chin);                        // front lower band
+      },
+      pantos: function (c) { return [c.x2 + 54]; }
+    });
+  }
+  // Photos (traced): https://commons.wikimedia.org/wiki/File:Fukuoka_City_Subway_3000A_Series_at_Hashimoto_Depot.jpg
+  //   (SuFlyer, CC0, 4 Jan 2023: full train, lead car rectified; used for the layout and the 3000A livery) and
+  //   https://commons.wikimedia.org/wiki/File:Fukuokasubway-3000.jpg (Rsa, CC BY-SA 3.0, 13 Aug 2009; 3000 livery).
+  V['Fukuoka Subway 3000 series'] = {
+    kind: 'train', colors: { primary: '#5a8570', secondary: '#dcdacb' },
     draw: function () {
-      var YL = '#e8c777', RD = '#d8332f';
-      return nishi({
-        second: 19.5, lead: 19.5, fill: YL, roof: '#b8bcc3', skirt: '#8e949c', door: '#a98334', doors: 3,
-        nose: { len: 3, top: [[0, 2], [1, 1], [2, 0.4], [3, 0]], bot: [[0, 13], [1, 13]] },
-        bands: function (c) { c.P.paint(c.x1, c.T2 + 8, c.xe - c.x1, 2, RD); },
-        front: function (c) {
-          var P = c.P, T = c.T2, xe = c.xe;
-          P.paint(xe - 3, T + 2, 3, 5, NW); P.paint(xe - 1, T + 9, 1, 1, NLAMP);
-        },
-        pantos: function (c) { return [c.x1 + 30, c.xe - 30]; }
+      return fk2_subway({ low: '#dcdacb', up: '#5a8570', lime: '#a8cf2a', line: '#9cc3d9', seam: '#9a9a90', chin: '#dcdacb' });
+    }
+  };
+  V['Fukuoka Subway 3000A series'] = {
+    kind: 'train', colors: { primary: '#4aa3d8', secondary: '#c4cad3' },
+    draw: function () {
+      return fk2_subway({ low: '#c4cad3', up: '#4aa3d8', lime: '#a8cf2a', line: '#6fa8d0', seam: '#8a9096', chin: '#6fa8d0' });
+    }
+  };
+
+  // ---- Nishitetsu 7000 series (2001, Kawasaki; 2-car 1M1T, 19.5 m cars, 4 door pairs per side). Ice-green body with a
+  // bon-red band that is cut at every door, through-type cab with a narrow cab-side door, two crossed pantographs on
+  // the motor car. Measured on the lead car of 7106F rectified from
+  // https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%97%A5%E6%9C%AC%E9%89%84%E9%81%937000%E5%BD%A27106F.jpg
+  // (ぬさく, CC0, 25 Mar 2025). Doors at 10/28/46/64 (4.5 m pitch), one window per bay, cab door at 73.
+  var fk2_7_LAY = { dw: 5, door: [10, 28, 46, 64], win: [[2, 5], [19, 6], [37, 6], [55, 6]], cab: [73, 3] };
+  var fk2_NOSE = { len: 3, top: [[0, 2], [1, 1], [2, 0.4], [3, 0]], bot: [[0, 13], [1, 13]] };
+  function fk2_nishi(o) {
+    return fk2_train({
+      sm: 19.5, lm: 19.5, h: 14, body: o.body, roof: o.roof, skirt: o.skirt, door: o.door, glass: fk2_WIN,
+      wy: 3, wh: 6, bg: [12, 12], bgw: 10, nose: fk2_NOSE, lay: o.lay,
+      livery: function (c, x0, len, mir) {
+        var P = c.P, T = c.T2, segs = o.band(len), RD = o.red;
+        (mir ? segs.map(function (s) { return [len - s[1], len - s[0]]; }) : segs).forEach(function (s) {
+          P.paint(x0 + s[0], T + 9, s[1] - s[0], 2, RD);
+        });
+        P.paint(x0, T + 12, len, 1, o.skirt);
+        if (o.logo) { var lx = mir ? len - o.logo - 2 : o.logo; P.paint(x0 + lx, T + 9, 2, 2, '#2a55a8'); }
+      },
+      after: function (c) { var P = c.P, T = c.T2; P.paint(c.x2 + 76, T + 9, 2, 2, o.red); },   // band runs on to the front
+      front: function (c) {
+        var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+        P.paint(xe - 2, T + 2, 2, 6, '#1d2430');                    // dark upper front panel / windscreen edge
+        P.paint(xe - 1, T + 9, 1, 1, '#ffd98a');                    // headlight
+        P.paint(xe - 5, B - 1, 5, 2, o.chin);                       // grey front skirt (scoop)
+      },
+      pantos: function (c) { return [c.x2 + 28, c.x2 + 66]; }
+    });
+  }
+  V['Nishitetsu 7000 series'] = {
+    kind: 'train', colors: { primary: '#d0202c', secondary: '#9fd4c4' },
+    draw: function () {
+      return fk2_nishi({
+        body: '#9fd4c4', roof: '#a6a9ae', skirt: '#7b8189', door: '#8fc4b3', red: '#d0202c', chin: '#b2b6bc', logo: 39,
+        lay: fk2_7_LAY,
+        // red band segments from the left of each car; gaps at the doors (4 doors) and the Nishitetsu logo
+        band: function (len) { return [[0, 10], [16, 28], [34, 38], [42, 46], [52, 64], [69, 76]]; }
+      });
+    }
+  };
+
+  // ---- Nishitetsu 7050 series (2003, Kawasaki; 7000 minor change: 3 door pairs per side, two windows per bay, 19.5 m cars,
+  // 2 cars, one-man cab). Since 27 Feb 2026 (7151F first) on the Kaizuka Line in OXIDE YELLOW with the bon-red band (to match
+  // the 600 series); drawn in that livery from 7152F, photographed 3 Oct 2026. Doors at 11/37/62 (6.4 m pitch), window pairs
+  // 20-25/27-32 and 45-50/53-58, single window 2-7 by the joint, narrow cab door at 72. Band cut at each door and logo.
+  // Photo (rectified lead car): https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E9%89%847050%E5%BD%A27152F.jpg
+  // (ぬさく, CC BY 4.0, 2026-10-03).
+  V['Nishitetsu 7050 series'] = {
+    kind: 'train', colors: { primary: '#c4122c', secondary: '#e2b96f' },
+    draw: function () {
+      return fk2_nishi({
+        body: '#e2b96f', roof: '#b8bcc3', skirt: '#8e949c', door: '#d4a85e', red: '#c4122c', chin: '#9ea2a8', logo: 50,
+        lay: { dw: 5, door: [11, 37, 62], win: [[2, 6], [20, 6], [27, 6], [45, 6], [53, 6]], cab: [72, 3] },
+        band: function (len) { return [[0, 11], [16, 37], [42, 48], [54, 62], [67, 76]]; }
       });
     }
   };

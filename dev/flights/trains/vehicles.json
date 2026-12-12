@@ -298,19 +298,28 @@
     "kind": "train",
     "model": "Nishitetsu 7050 series",
     "builder": "Kawasaki / Kinki Sharyo (7000 series minor change)",
-    "in_service": "2000 (on the Kaizuka Line from 2026)",
+    "in_service": "2003 (on the Kaizuka Line from 2026)",
     "max_kmh": null,
     "max_mph": null,
     "speed_note": null,
     "formation": 2,
     "car_length": "19.5 m",
     "seats": 130,
-    "power": "1,500 V DC overhead",
+    "power": "1500 V DC overhead",
     "gauge": "1,067 mm (narrow)",
     "sources": [
       "https://ja.wikipedia.org/wiki/西鉄7000形電車",
       "https://ja.wikipedia.org/wiki/西鉄貝塚線",
       "https://en.wikipedia.org/wiki/Nishitetsu_Kaizuka_Line"
+    ],
+    "sprite_refs": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E9%89%847050%E5%BD%A27152F.jpg",
+        "photographer": "ぬさく (Nusaku)",
+        "licence": "CC BY 4.0",
+        "date": "2026-10-03",
+        "use": "7152F in the 2026 Kaizuka Line oxide-yellow livery; lead car rectified"
+      }
     ]
   },
   "Nishitetsu 313 series": {
@@ -1106,6 +1115,101 @@
     "sprite_refs": [
       "https://www.nycsubway.org/perl/show?161266 (sprite door/window columns traced from this side-on car 101: David-Paul Gerber, nycsubway.org; photographer's copyright, trace reference only)",
       "https://www.nycsubway.org/perl/show?160770 (livery reference: John Dooley)"
+    ]
+  },
+  "Fukuoka Subway 3000 series": {
+    "kind": "train",
+    "model": "Fukuoka City Subway 3000 series (Nanakuma Line, linear motor)",
+    "builder": "Hitachi (Kasado Works)",
+    "in_service": "2005",
+    "max_kmh": 70,
+    "max_mph": 43,
+    "speed_note": "maximum service speed on the Nanakuma Line",
+    "formation": 4,
+    "car_length": "16.75 m (cab cars), 16.5 m (intermediate)",
+    "seats": null,
+    "power": "1500 V DC overhead",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/福岡市交通局3000系電車",
+      "https://en.wikipedia.org/wiki/Fukuoka_Subway_3000_series"
+    ],
+    "sprite_refs": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Fukuokasubway-3000.jpg",
+        "photographer": "Rsa",
+        "licence": "CC BY-SA 3.0",
+        "date": "2009-08-13",
+        "use": "3000 livery and cab (3/4 view of the lead car)"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Fukuoka_city_subway_emu3000.jpg",
+        "photographer": "武1102",
+        "licence": "CC BY-SA 4.0",
+        "date": "2015-10-04",
+        "use": "front view: lime wrap, striped band, white chin"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Fukuoka_City_Subway_3000A_Series_at_Hashimoto_Depot.jpg",
+        "photographer": "SuFlyer",
+        "licence": "CC0",
+        "date": "2023-01-04",
+        "use": "door/window columns (identical body), rectified"
+      }
+    ]
+  },
+  "Fukuoka Subway 3000A series": {
+    "kind": "train",
+    "model": "Fukuoka City Subway 3000A series (Nanakuma Line, linear motor)",
+    "builder": "Hitachi (Kasado Works)",
+    "in_service": "2022 (built from 2021)",
+    "max_kmh": 70,
+    "max_mph": 43,
+    "speed_note": "maximum service speed on the Nanakuma Line",
+    "formation": 4,
+    "car_length": "16.75 m (cab cars), 16.5 m (intermediate)",
+    "seats": null,
+    "power": "1500 V DC overhead",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/福岡市交通局3000系電車",
+      "https://en.wikipedia.org/wiki/Fukuoka_Subway_3000_series"
+    ],
+    "sprite_refs": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Fukuoka_City_Subway_3000A_Series_at_Hashimoto_Depot.jpg",
+        "photographer": "SuFlyer",
+        "licence": "CC0",
+        "date": "2023-01-04",
+        "use": "full train, both cars rectified; sky-blue band livery and layout"
+      }
+    ]
+  },
+  "Nishitetsu 7000 series": {
+    "kind": "train",
+    "model": "Nishitetsu 7000 series",
+    "builder": "Kawasaki Heavy Industries",
+    "in_service": "2001",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": "maximum operating speed; design 120 km/h",
+    "formation": 2,
+    "car_length": "19.5 m",
+    "seats": 84,
+    "power": "1500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄7000形電車",
+      "https://en.wikipedia.org/wiki/Nishitetsu_Tenjin_Omuta_Line"
+    ],
+    "sprite_refs": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%97%A5%E6%9C%AC%E9%89%84%E9%81%937000%E5%BD%A27106F.jpg",
+        "photographer": "ぬさく (Nusaku)",
+        "licence": "CC0",
+        "date": "2025-03-25",
+        "use": "lead car 7106 rectified: doors, windows, band"
+      }
     ]
   }
 }
