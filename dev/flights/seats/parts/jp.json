@@ -1,0 +1,2099 @@
+{
+ "configs": {
+  "nh-735-dom": {
+   "type": "Boeing 737-500",
+   "airline": "ANA",
+   "name": "ANA 737-500 domestic (2-class, 126 seats, est.)",
+   "years": "2000-2018",
+   "seats": 126,
+   "source": "Estimated from airline/SeatGuru-style layout knowledge; row numbers approximate; ANA retired 737-500 mid-2010s",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        1,
+        2
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 38,
+       "seat": "recliner",
+       "seat_width": 18
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 45,
+       "door": false
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        3,
+        12
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        13,
+        21
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ],
+     "bassinet": null
+    }
+   ],
+   "bassinet": [
+    3
+   ]
+  },
+  "nh-737-700-dom": {
+   "type": "Boeing 737-700",
+   "airline": "ANA",
+   "name": "ANA 737-700 domestic (2-class, 120 seats)",
+   "years": "2006-",
+   "seats": 120,
+   "source": "Estimated from airline/SeatGuru-style layout knowledge; row numbers approximate",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        1,
+        2
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 38,
+       "seat": "recliner",
+       "seat_width": 18
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 45,
+       "door": false
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        3,
+        10
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        11,
+        20
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    3
+   ]
+  },
+  "nh-744-int-2000": {
+   "type": "Boeing 747-400",
+   "airline": "ANA",
+   "name": "ANA 747-400 international (F/J/Y + upper-deck J, 440 seats, approximate)",
+   "years": "2000-2004",
+   "seats": 440,
+   "source": "Approximate; ANA 747-400 international cabin split not verified from a source",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 0,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        3
+       ],
+       "layout": "A-DG-K",
+       "pitch": 85,
+       "seat": "flat"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        5,
+        10
+       ],
+       "layout": "AB-DEF-JK",
+       "pitch": 42
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        30,
+        46
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 31
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        47,
+        62
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 31
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    },
+    {
+     "name": "Upper deck",
+     "no_cockpit": true,
+     "offset_m": 9,
+     "length_m": 24,
+     "width_m": 4.9,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "stairs",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        }
+       ],
+       "depth_in": 70
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        11,
+        24
+       ],
+       "layout": "AC-HK",
+       "pitch": 43,
+       "seat": "flat"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 45
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    30,
+    47
+   ],
+   "note": "Upper deck J drawn; main-deck split unverified."
+  },
+  "nh-77w-int-2005": {
+   "type": "Boeing 777-300ER",
+   "airline": "ANA",
+   "name": "ANA 777-300ER international 4-class (2005-2013, approximate, ~307 seats)",
+   "years": "2005-2013",
+   "seats": 307,
+   "source": "Approximate: ANA 77W first (8)/business (49, 1-2-1)/economy 3-4-3; total drawn to fill cabin, published total unverified",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6.5,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        2
+       ],
+       "layout": "A-DG-K",
+       "pitch": 85,
+       "seat": "suite",
+       "seat_width": 34
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        5,
+        16
+       ],
+       "layout": "A-DG-K",
+       "pitch": 78,
+       "seat": "flat",
+       "seat_width": 34
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        17,
+        17
+       ],
+       "layout": "A-DG-K",
+       "pitch": 78,
+       "row_layout": {
+        "17": "...-D.-..."
+       },
+       "seat": "flat",
+       "seat_width": 34
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        20,
+        44
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    20
+   ]
+  },
+  "nh-77w-int-2013": {
+   "type": "Boeing 777-300ER",
+   "airline": "ANA",
+   "name": "ANA 777-300ER 4-class older product (8F/68J/24W/112Y, 212 seats)",
+   "years": "2013-2018",
+   "seats": 212,
+   "source": "aerolopa.com seat map pages (current layout, checked 2026-12); aerolopa nh-77w-2: F rows 1-2 1-2-1, J rows 5-21 1-2-1, W rows 25-27 2-4-2, Y rows 30-42",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6.5,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        2
+       ],
+       "layout": "A-DG-K",
+       "pitch": 85,
+       "seat": "suite",
+       "seat_width": 34
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        5,
+        21
+       ],
+       "layout": "A-DG-K",
+       "pitch": 68,
+       "seat": "flat",
+       "seat_width": 34
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        25,
+        27
+       ],
+       "layout": "AB-DEFG-JK",
+       "pitch": 38
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        30,
+        41
+       ],
+       "layout": "AB-DEFG-HJK",
+       "pitch": 32
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        42,
+        42
+       ],
+       "layout": "AB-DEFG-HJK",
+       "pitch": 32,
+       "row_layout": {
+        "42": "...-DEFG-..."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    30
+   ]
+  },
+  "nh-77w-dom": {
+   "type": "Boeing 777-300ER",
+   "airline": "ANA",
+   "name": "ANA 777 domestic 2-class (514 seats; actually 777-300, uncertain)",
+   "years": "2018-",
+   "seats": 514,
+   "source": "ANA domestic 777-300 (514 seats) reconstructed; ANA has no domestic -300ER, may have been the -300",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6.5,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        1,
+        3
+       ],
+       "layout": "AB-DEF-JK",
+       "pitch": 38
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        5,
+        26
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 31
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        27,
+        40
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 31
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        41,
+        53
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 31
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        54,
+        54
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 31,
+       "row_layout": {
+        "54": "...-DEF-..."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    5
+   ]
+  },
+  "nh-789-dom": {
+   "type": "Boeing 787-9",
+   "airline": "ANA",
+   "name": "ANA 787-9 domestic (395 seats: 18 Premium + 377 Y)",
+   "years": "2018-",
+   "seats": 395,
+   "source": "ANA seat map page (395-seat version): Premium 18, Y rows to 48; row 46-47 2-3-2, row 48 3 seats",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        1,
+        3
+       ],
+       "layout": "AC-DG-HK",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        6,
+        25
+       ],
+       "layout": "ABC-DFG-HJK",
+       "pitch": 31
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        26,
+        45
+       ],
+       "layout": "ABC-DFG-HJK",
+       "pitch": 31
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        46,
+        47
+       ],
+       "layout": "AC-DFG-HK",
+       "pitch": 31
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        48,
+        48
+       ],
+       "layout": "...-DFG-...",
+       "pitch": 31
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    6
+   ]
+  },
+  "jl-359-dom": {
+   "type": "Airbus A350-900",
+   "airline": "Japan Airlines",
+   "name": "JAL A350-900 domestic (F/J/Y, 369 seats)",
+   "years": "2019-",
+   "seats": 369,
+   "source": "JAL fleet page (369 seats: 12 First / 94 Class J / 263 Y), row numbers approximate",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        3
+       ],
+       "layout": "AC-HK",
+       "pitch": 85,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        8,
+        18
+       ],
+       "layout": "AC-DEFG-HK",
+       "pitch": 40
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        19,
+        19
+       ],
+       "layout": "AC-DEFG-HK",
+       "pitch": 40,
+       "row_layout": {
+        "19": "AC-DG-HK"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        24,
+        52
+       ],
+       "layout": "ABC-DEG-HJK",
+       "pitch": 31
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        53,
+        53
+       ],
+       "layout": "ABC-DEG-HJK",
+       "pitch": 31,
+       "row_layout": {
+        "53": "...-D.G-..."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    24
+   ]
+  },
+  "jl-738-dom": {
+   "type": "Boeing 737-800",
+   "airline": "Japan Airlines",
+   "name": "JAL 737-800 domestic older (144 seats, 20J/124Y, est.)",
+   "years": "2017-2019",
+   "seats": 144,
+   "source": "Older 144-seat layout not verified; J 2-3 rows 1-4 as aerolopa current",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        4
+       ],
+       "layout": "A.C-DEF",
+       "pitch": 42,
+       "seat": "recliner",
+       "seat_width": 18
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 45,
+       "door": false
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        15,
+        22
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        23,
+        34
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        35,
+        35
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31,
+       "row_layout": {
+        "35": ".BC-DE."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    15
+   ]
+  },
+  "jl-77w-int-2013": {
+   "type": "Boeing 777-300ER",
+   "airline": "Japan Airlines",
+   "name": "JAL 777-300ER 4-class (8F/49J/40W/147Y, 244 seats)",
+   "years": "2013-2019",
+   "seats": 244,
+   "source": "aerolopa jl-77w-w84 + seatmaps.com + Wikipedia (counts); abreast and rows from aerolopa: F 1-2-1 rows 1-2, J 2-3-2 rows 5-12, W 2-4-2 rows 17-21",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6.5,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        2
+       ],
+       "layout": "A-DG-K",
+       "pitch": 85,
+       "seat": "suite",
+       "seat_width": 34
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        5,
+        11
+       ],
+       "layout": "AC-DEG-HK",
+       "pitch": 78,
+       "seat": "flat",
+       "seat_width": 26
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        17,
+        21
+       ],
+       "layout": "AC-DEFG-HK",
+       "pitch": 40
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        23,
+        29
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        30,
+        36
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        37,
+        37
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32,
+       "row_layout": {
+        "37": ".BC-DEF-HJ."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    23
+   ],
+   "note": "Counts verified; row numbers of Y/exact J row range uncertain (aerolopa gives Y rows 23-57)."
+  },
+  "jl-789-int": {
+   "type": "Boeing 787-9",
+   "airline": "Japan Airlines",
+   "name": "JAL 787-9 international (J44/W35/Y116, 195 seats)",
+   "years": "2027-",
+   "seats": 195,
+   "source": "JAL fleet page (195 seats), approximate rows",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        11
+       ],
+       "layout": "A-DG-K",
+       "pitch": 80,
+       "seat": "flat",
+       "seat_width": 34
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        20,
+        24
+       ],
+       "layout": "AC-DEG-HK",
+       "pitch": 40
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        35,
+        46
+       ],
+       "layout": "ABC-DEF-HJK",
+       "pitch": 31
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        47,
+        47
+       ],
+       "layout": "ABC-DEF-HJK",
+       "pitch": 31,
+       "row_layout": {
+        "47": ".BC-DEF-HJK"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    20,
+    35
+   ]
+  },
+  "gk-320-2013": {
+   "type": "Airbus A320",
+   "airline": "Jetstar Japan",
+   "name": "Jetstar Japan A320 (180 seats, all economy)",
+   "years": "2012-",
+   "seats": 180,
+   "source": "Fleet pages, 3-3 all-economy",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        1,
+        14
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        15,
+        30
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    1
+   ]
+  },
+  "mm-320": {
+   "type": "Airbus A320",
+   "airline": "Peach",
+   "name": "Peach A320 (180 seats, all economy)",
+   "years": "2012-",
+   "seats": 180,
+   "source": "Peach fleet page 3-3 all-economy",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        1,
+        14
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        15,
+        30
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    1
+   ]
+  },
+  "zg-788": {
+   "type": "Boeing 787-8",
+   "airline": "ZIPAIR",
+   "name": "ZIPAIR 787-8 (J18/Y272, 290 seats)",
+   "years": "2022-",
+   "seats": 290,
+   "source": "aerolopa zg-788: J rows 1-5 1-2-1; Y rows 18-57 3-3-3 letters ABC DEG HJK (seatmaps review quote); row gaps unknown",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        4
+       ],
+       "layout": "A-DG-K",
+       "pitch": 75,
+       "seat": "flat",
+       "seat_width": 34
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        5,
+        5
+       ],
+       "layout": "A-DG-K",
+       "pitch": 75,
+       "row_layout": {
+        "5": "...-DG-..."
+       },
+       "seat": "flat",
+       "seat_width": 34
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        18,
+        32
+       ],
+       "layout": "ABC-DEG-HJK",
+       "pitch": 31
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        40,
+        54
+       ],
+       "layout": "ABC-DEG-HJK",
+       "pitch": 31
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        57,
+        57
+       ],
+       "layout": "ABC-DEG-HJK",
+       "pitch": 31,
+       "row_layout": {
+        "57": "...-D.G-..."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    18
+   ]
+  },
+  "nh-77w-int-2019": {
+   "type": "Boeing 777-300ER",
+   "airline": "ANA",
+   "name": "ANA 777-300ER 'The Suite/The Room' (8F/64J/24W/116Y, 212 seats)",
+   "years": "2019-",
+   "seats": 212,
+   "source": "aerolopa.com seat map pages (current layout, checked 2026-12); aerolopa nh-77w-1: F rows 1-2, J rows 5-20 1-2-1, W rows 25-27, Y rows 30-42",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6.5,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        2
+       ],
+       "layout": "A-DG-K",
+       "pitch": 85,
+       "seat": "suite",
+       "seat_width": 34
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        5,
+        20
+       ],
+       "layout": "A-DG-K",
+       "pitch": 70,
+       "seat": "flat",
+       "seat_width": 34
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        25,
+        27
+       ],
+       "layout": "AB-DEFG-JK",
+       "pitch": 38
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        30,
+        41
+       ],
+       "layout": "AB-DEFG-HJK",
+       "pitch": 32
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        42,
+        42
+       ],
+       "layout": "AB-DEFG-HJK",
+       "pitch": 32,
+       "row_layout": {
+        "42": ".B-DEFG-HJK"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    30
+   ]
+  },
+  "jl-738-dom-165": {
+   "type": "Boeing 737-800",
+   "airline": "Japan Airlines",
+   "name": "JAL 737-800 domestic (165 seats, 20J/145Y)",
+   "years": "2019-",
+   "seats": 165,
+   "source": "aerolopa jl-738-v32 / seatmaps.com / Wikipedia: J rows 1-4 2-3, Y rows 15-39 3-3, exit rows 22-23",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 55,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        4
+       ],
+       "layout": "A.C-DEF",
+       "pitch": 42,
+       "seat": "recliner",
+       "seat_width": 18
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 45,
+       "door": false
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        15,
+        21
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        22,
+        23
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 34
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        24,
+        38
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        39,
+        39
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31,
+       "row_layout": {
+        "39": "...-D.."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 58,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "bassinet": [
+    15
+   ]
+  }
+ },
+ "use": {
+  "ANA|Boeing 737-500": [
+   {
+    "config": "nh-735-dom",
+    "from": "2000-01-01",
+    "to": ""
+   }
+  ],
+  "ANA|Boeing 737-700": [
+   {
+    "config": "nh-737-700-dom",
+    "from": "2006-01-01",
+    "to": ""
+   }
+  ],
+  "ANA|Boeing 747-400": [
+   {
+    "config": "nh-744-int-2000",
+    "from": "2000-01-01",
+    "to": "2004-12-31"
+   }
+  ],
+  "ANA|Boeing 777-300ER": [
+   {
+    "config": "nh-77w-int-2005",
+    "from": "2005-01-01",
+    "to": "2013-12-31"
+   },
+   {
+    "config": "nh-77w-int-2013",
+    "from": "2014-01-01",
+    "to": "2018-12-31"
+   },
+   {
+    "config": "nh-77w-int-2019",
+    "from": "2014-01-01",
+    "to": ""
+   },
+   {
+    "config": "nh-77w-dom",
+    "from": "2018-01-01",
+    "to": ""
+   },
+   {
+    "config": "nh-77w-int-2013",
+    "from": "2018-01-01",
+    "to": ""
+   }
+  ],
+  "ANA|Boeing 787-9": [
+   {
+    "config": "nh-789-dom",
+    "from": "2014-01-01",
+    "to": ""
+   }
+  ],
+  "Japan Airlines|Airbus A350-900": [
+   {
+    "config": "jl-359-dom",
+    "from": "2019-09-01",
+    "to": ""
+   }
+  ],
+  "Japan Airlines|Boeing 737-800": [
+   {
+    "config": "jl-738-dom",
+    "from": "2010-01-01",
+    "to": "2019-12-31"
+   },
+   {
+    "config": "jl-738-dom-165",
+    "from": "2018-01-01",
+    "to": ""
+   }
+  ],
+  "Japan Airlines|Boeing 777-300ER": [
+   {
+    "config": "jl-77w-int-2013",
+    "from": "2013-01-01",
+    "to": "2019-12-31"
+   }
+  ],
+  "Japan Airlines|Boeing 787-9": [
+   {
+    "config": "jl-789-int",
+    "from": "2016-01-01",
+    "to": ""
+   }
+  ],
+  "Jetstar Japan|Airbus A320": [
+   {
+    "config": "gk-320-2013",
+    "from": "2012-01-01",
+    "to": ""
+   }
+  ],
+  "Peach|Airbus A320": [
+   {
+    "config": "mm-320",
+    "from": "2012-01-01",
+    "to": ""
+   }
+  ],
+  "ZIPAIR|Boeing 787-8": [
+   {
+    "config": "zg-788",
+    "from": "2020-01-01",
+    "to": ""
+   }
+  ]
+ }
+}

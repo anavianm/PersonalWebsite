@@ -1,0 +1,1012 @@
+{
+ "configs": {
+  "as-739-2025": {
+   "type": "Boeing 737-900",
+   "airline": "Alaska",
+   "name": "Alaska 737-900ER (2-class, 178 seats)",
+   "years": "2017-",
+   "seats": 178,
+   "source": "alaskaair.com 737-900ER page: F rows 1-4 (A C | D F), main rows 6-34 (162 seats), exit rows 16-17; page says 42 Premium seats rows 6-9, seatmaps.com says 24 - drawn as rows 6-9 premium; last rows partial approximate",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 40
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        4
+       ],
+       "layout": "AC-DF",
+       "pitch": 37,
+       "seat": "recliner",
+       "seat_width": 24
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 60
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        6,
+        9
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        10,
+        15
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31,
+       "skip": [
+        13
+       ]
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        16,
+        17
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 32
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        18,
+        32
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        33,
+        33
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31,
+       "row_layout": {
+        "33": "A.C-D.F"
+       }
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        34,
+        34
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31,
+       "row_layout": {
+        "34": "..C-D.."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 65
+      }
+     ]
+    }
+   ]
+  },
+  "b6-220-300": {
+   "type": "Airbus A220-300",
+   "airline": "JetBlue",
+   "name": "JetBlue A220-300 (140 seats, all economy 2-3)",
+   "years": "2021-",
+   "seats": 140,
+   "source": "JetBlue/seatmaps.com: 140 seats (EvenMore 35in, core 32in), exit row 12; seat letters assumed A C | D E F",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.0,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 60
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        1,
+        4
+       ],
+       "layout": "AC-DEF",
+       "pitch": 35
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        5,
+        11
+       ],
+       "layout": "AC-DEF",
+       "pitch": 32
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        12,
+        12
+       ],
+       "layout": "AC-DEF",
+       "pitch": 32
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        13,
+        28
+       ],
+       "layout": "AC-DEF",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 65
+      }
+     ]
+    }
+   ]
+  },
+  "b6-321-mint": {
+   "type": "Airbus A321",
+   "airline": "JetBlue",
+   "name": "JetBlue A321 ceo with Mint (159 seats)",
+   "years": "2014-",
+   "seats": 159,
+   "source": "seatmaps.com: 16 Mint (60in), 30 EMS, 113 core; JetBlue exit rows 6 and 18; row split approximate",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 40
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        5
+       ],
+       "layout": "AB-DE",
+       "pitch": 60,
+       "seat": "flat",
+       "seat_width": 30,
+       "row_layout": {
+        "1": ".A.-.D.",
+        "3": ".A.-.D."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 60
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        6,
+        10
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        11,
+        29
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 32,
+       "row_layout": {
+        "29": "ABC-DE."
+       }
+      },
+      {
+       "exit": true
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 65
+      },
+      {
+       "door": true
+      }
+     ]
+    }
+   ]
+  },
+  "b6-321neo-mint": {
+   "type": "Airbus A321",
+   "airline": "JetBlue",
+   "name": "JetBlue A321neo with Mint (160 seats)",
+   "years": "2014-",
+   "seats": 160,
+   "source": "seatmaps.com: 16 Mint, 42 EMS, 102 core; JetBlue exit rows 13-14; row split approximate",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 40
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        5
+       ],
+       "layout": "AB-DE",
+       "pitch": 76,
+       "seat": "flat",
+       "seat_width": 30,
+       "row_layout": {
+        "1": ".A.-.D.",
+        "3": ".A.-.D."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 60
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        6,
+        12
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        13,
+        29
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 32,
+       "row_layout": {}
+      },
+      {
+       "exit": true
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 65
+      }
+     ]
+    }
+   ]
+  },
+  "b6-321-core-classic": {
+   "type": "Airbus A321",
+   "airline": "JetBlue",
+   "name": "JetBlue A321 ceo non-Mint (200 seats)",
+   "years": "2011-",
+   "seats": 200,
+   "source": "JetBlue exit rows page (rows 9,10,22,23); 200 seats incl ~30-42 Even More Space; row/EMS split approximate",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 40
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        1,
+        8
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 32
+      },
+      {
+       "exit": true
+      },
+      {
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        9,
+        10
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        11,
+        21
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 32
+      },
+      {
+       "exit": true
+      },
+      {
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        22,
+        23
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        24,
+        34
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 32,
+       "row_layout": {
+        "34": "..C-D.."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 65
+      }
+     ]
+    }
+   ]
+  },
+  "b6-321-core-neo": {
+   "type": "Airbus A321",
+   "airline": "JetBlue",
+   "name": "JetBlue A321neo non-Mint (200 seats)",
+   "years": "2011-",
+   "seats": 200,
+   "source": "JetBlue exit rows page (rows 16,17,24,25); 200 seats incl ~30-42 Even More Space; row/EMS split approximate",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 40
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        1,
+        15
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 32
+      },
+      {
+       "exit": true
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        16,
+        17
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        18,
+        23
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 32
+      },
+      {
+       "exit": true
+      },
+      {
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        24,
+        25
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        26,
+        34
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 32,
+       "row_layout": {
+        "34": "..C-D.."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 65
+      }
+     ]
+    }
+   ]
+  },
+  "b6-e190": {
+   "type": "Embraer E190",
+   "airline": "JetBlue",
+   "name": "JetBlue E190 (100 seats, 2-2)",
+   "years": "2005-",
+   "seats": 100,
+   "source": "seatmaps/flightseatmap/seat.guru: 100 seats 2-2 letters A B | C D, rows 1-25, exit rows 11-12",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 3.8,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "closet",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 60
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        1,
+        3
+       ],
+       "layout": "AB-CD",
+       "pitch": 38
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        4,
+        10
+       ],
+       "layout": "AB-CD",
+       "pitch": 32
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        11,
+        12
+       ],
+       "layout": "AB-CD",
+       "pitch": 38
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        13,
+        25
+       ],
+       "layout": "AB-CD",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 64
+      }
+     ]
+    }
+   ],
+   "note": "Pitch: Even More Space ~38 in (rows 1-3, 11-12), core 32 in."
+  },
+  "wn-7m8": {
+   "type": "Boeing 737 MAX 8",
+   "airline": "Southwest",
+   "name": "Southwest 737 MAX 8 (175 seats, open seating)",
+   "years": "2017-",
+   "seats": 175,
+   "source": "aeroLOPA: 175 seats, rows 1-30, 3-3, exit row 14 (letters A-C D-F assumed); row 30 drawn partial to match 175",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 40
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        1,
+        13
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 32
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        14,
+        15
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 34
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        16,
+        29
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 32
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        30,
+        30
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31,
+       "row_layout": {
+        "30": "...-.E."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 65
+      }
+     ]
+    }
+   ]
+  },
+  "ha-717": {
+   "type": "Boeing 717",
+   "airline": "Hawaiian",
+   "name": "Hawaiian 717-200 (128 seats: 8 first, 120 main)",
+   "years": "2002-",
+   "seats": 128,
+   "source": "Hawaiian fleet/Wikipedia seat totals; letters and exit rows approximate (not confirmable from pages)",
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 3.8,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 60
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        2
+       ],
+       "layout": "AC-DF",
+       "pitch": 38,
+       "seat": "recliner",
+       "seat_width": 22
+      },
+      {
+       "block": [
+        {
+         "kind": "closet",
+         "pos": "L"
+        }
+       ],
+       "depth_in": 28
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        3,
+        12
+       ],
+       "layout": "AB-DEF",
+       "pitch": 31,
+       "seat_width": 17
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        13,
+        14
+       ],
+       "layout": "AB-DEF",
+       "pitch": 31,
+       "seat_width": 17
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        15,
+        26
+       ],
+       "layout": "AB-DEF",
+       "pitch": 31,
+       "seat_width": 17
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 65
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "use": {
+  "Alaska|Boeing 737-900": [
+   {
+    "config": "as-739-2025",
+    "from": "",
+    "to": ""
+   }
+  ],
+  "Hawaiian|Boeing 717": [
+   {
+    "config": "ha-717",
+    "from": "",
+    "to": ""
+   }
+  ],
+  "JetBlue|Airbus A220-300": [
+   {
+    "config": "b6-220-300",
+    "from": "",
+    "to": ""
+   }
+  ],
+  "JetBlue|Embraer E190": [
+   {
+    "config": "b6-e190",
+    "from": "",
+    "to": ""
+   }
+  ],
+  "Southwest|Boeing 737 MAX 8": [
+   {
+    "config": "wn-7m8",
+    "from": "",
+    "to": ""
+   }
+  ],
+  "JetBlue|Airbus A321": [
+   {
+    "config": "b6-321-mint",
+    "from": "2024-01-01",
+    "to": ""
+   },
+   {
+    "config": "b6-321neo-mint",
+    "from": "2024-01-01",
+    "to": ""
+   },
+   {
+    "config": "b6-321-core-classic",
+    "from": "2024-01-01",
+    "to": ""
+   },
+   {
+    "config": "b6-321-core-neo",
+    "from": "2024-01-01",
+    "to": ""
+   }
+  ]
+ }
+}

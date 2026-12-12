@@ -887,7 +887,14 @@
         ['Engines', s.engines && esc(s.engines)], ['Cruise', s.cruise_mach && 'Mach ' + s.cruise_mach]]);
       if (s.note) html += '<p class="note">' + esc(s.note) + '</p>';
     } else html += '<p class="note">Aircraft type not known; a generic narrow-body is shown.</p>';
+    var cfg = seatCfg(l);
+    if (l.seat || cfg) {
+      html += '<h3>Seat</h3>' + kv([['Seat', l.seat ? '<b>' + esc(l.seat) + '</b>' + (l.cabin ? ' · ' + CABIN[l.cabin] : '') : 'not known'],
+        ['Source', l.seat_conf && SEAT_CONF[l.seat_conf]], ['Cabin layout', cfg && esc(cfg.name || '')]]);
+      if (cfg) html += '<div class="p-seatmap" id="p-seatmap"></div><p class="note"><a href="#seats" data-cfg="' + esc(cfgId(cfg)) + '" id="p-seat-link">All my seats on this layout →</a></p>';
+    }
     $('#p-body').innerHTML = html;
+    if (cfg) mountPanelSeat(cfg, l);
     buildModel(l);
   }
 
@@ -1451,11 +1458,12 @@
   }
 
   // ---------- views ----------
-  var PAGES = ['trips', 'stats', 'hangar', 'railyard', 'busdepot'], DEPOTS = { hangar: 'Hangar', railyard: 'Rail yard', busdepot: 'Bus depot' };
+  var PAGES = ['trips', 'stats', 'hangar', 'seats', 'railyard', 'busdepot'], DEPOTS = { hangar: 'Hangar', seats: 'Seat maps', railyard: 'Rail yard', busdepot: 'Bus depot' };
   function renderPage() {
     if (view === 'trips') renderTrips();
     if (view === 'stats') renderStats();
     if (view === 'hangar') renderHangar();
+    if (view === 'seats') renderSeats();
     if (view === 'railyard') renderYard();
     if (view === 'busdepot') renderDepot();
   }
@@ -1635,6 +1643,95 @@
       Math.max(1, f * 100).toFixed(1) + '%' + (color ? ';background:' + color : '') + '"></i></div>';
   }
   function totalsText(g, unit) { return '<b>' + g.n + '</b> ' + (unit || 'flight') + (g.n === 1 ? '' : 's') + ' · <b>' + fmt(g.mi) + '</b> mi'; }
+
+  // ---------- seat maps: pixel cabin plans at true scale (seats/seatmap.js, layouts in seats/seatmaps.json) ----------
+  var SM = window.SEATMAPS || { configs: {}, use: {} }, CABIN = { F: 'First', J: 'Business', W: 'Premium economy', Y: 'Economy' };
+  var SEAT_CONF = { confirmed: 'Boarding pass or check-in', assigned: 'Picked at booking', estimated: 'Estimated (from memory)' };
+  if (window.SeatMap && window.AIRCRAFT) SeatMap.aircraft = window.AIRCRAFT;
+  if (window.SeatMap && SM.cabins) SeatMap.cabins = SM.cabins;
+  function seatCfg(l) { return window.SeatMap && l.aircraft !== 'Unknown' ? SeatMap.pick(SM, l.airline, l.aircraft, l.date, l.seat) : null; }
+  function cfgId(cfg) { for (var k in SM.configs) if (SM.configs[k] === cfg) return k; return ''; }
+  // the map as a canvas; rot: nose right (turned 90° clockwise) instead of nose up. Returns {canvas, map, toMap(x, y)}
+  function seatCanvas(cfg, mine, rot) {
+    var m = SeatMap.draw(cfg, { mine: mine, dark: isDark() }), c = m.canvas;
+    if (!rot) return { canvas: c, map: m, toMap: function (x, y) { return [x, y]; } };
+    var r = document.createElement('canvas'); r.width = c.height; r.height = c.width;
+    var g = r.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(c.height, 0); g.rotate(Math.PI / 2); g.drawImage(c, 0, 0);
+    return { canvas: r, map: m, toMap: function (x, y) { return [y, c.height - x]; } };
+  }
+  function seatTip(cv, sc, k, info) {
+    cv.addEventListener('mousemove', function (e) {
+      var b = cv.getBoundingClientRect(), p = sc.toMap((e.clientX - b.left) / k, (e.clientY - b.top) / k), s = sc.map.hit(p[0], p[1]);
+      if (!s) { hideTip(); return; }
+      showTip(e.clientX, e.clientY, '<b>' + esc(s.id) + '</b> · ' + CABIN[s.cabin] + (s.deck && sc.map.fit.length > 1 ? ' · ' + esc(s.deck) : '') + info(s));
+    });
+    cv.addEventListener('mouseleave', hideTip);
+  }
+  // panel: a nose-right strip of the cabin at 2x, scrolled so my seat is in view
+  function mountPanelSeat(cfg, l) {
+    var box = $('#p-seatmap'), k = 2, sc = seatCanvas(cfg, l.seat ? [l.seat] : [], true), cv = sc.canvas;
+    cv.className = 'seatmap'; cv.style.width = cv.width * k + 'px';
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', 'Seat map of ' + (cfg.name || l.aircraft) + (l.seat ? ', seat ' + l.seat + ' highlighted' : ''));
+    box.appendChild(cv);
+    seatTip(cv, sc, k, function () { return ''; });
+    var s = l.seat && sc.map.find(l.seat);
+    if (s) requestAnimationFrame(function () { box.scrollLeft = (sc.canvas.width - s.y - s.h / 2) * k - box.clientWidth / 2; });
+    else if (l.seat) box.insertAdjacentHTML('afterend', '<p class="note">Seat ' + esc(l.seat) + ' is not on this layout (the aircraft may have had another cabin)</p>');
+    $('#p-seat-link').addEventListener('click', function () { seatFocus = cfgId(cfg); });
+  }
+  var seatFocus = '', seatZoom = +(localStorage.getItem('flights-seat-zoom') || 1);
+  // Seat maps page: one nose-up plan per cabin layout flown, all at the same scale (1 px = 3 in at 1x), my seats lit
+  function renderSeats() {
+    var box = $('#view-seats'), wrap = el('div', 'wrap'), ls = filtered().filter(function (l) { return l.status === 'flown' || l.seat; });
+    var by = dict(), order = [], nSeat = 0, noMap = 0;
+    ls.forEach(function (l) {
+      var cfg = seatCfg(l);
+      if (!cfg) { noMap++; return; }
+      var id = cfgId(cfg);
+      if (!by[id]) { by[id] = { cfg: cfg, legs: [] }; order.push(id); }
+      by[id].legs.push(l);
+      if (l.seat) nSeat++;
+    });
+    order.sort(function (a, b) {
+      var A = by[a], B = by[b];
+      return A.cfg.airline < B.cfg.airline ? -1 : A.cfg.airline > B.cfg.airline ? 1 : lengthOf(B.cfg.type) - lengthOf(A.cfg.type);
+    });
+    wrap.innerHTML = '<div class="hgr-head seat-head"><div><h2>Seat maps</h2><p>' + nSeat + ' seats on ' + order.length + ' cabin layouts · all drawn to the same scale' +
+      (noMap ? ' · ' + noMap + ' flight' + (noMap === 1 ? '' : 's') + ' without a layout' : '') + '</p></div>' +
+      '<div class="seg" role="group" aria-label="Zoom">' + [1, 2, 3].map(function (z) { return '<button data-z="' + z + '" aria-pressed="' + (z === seatZoom) + '">' + z + '×</button>'; }).join('') + '</div></div>' +
+      '<p class="seat-key"><i class="k-mine"></i>my seat · seats in each airline\'s own cabin colours</p>';
+    var grid = el('div', 'seat-grid');
+    order.forEach(function (id) {
+      var g = by[id], cfg = g.cfg, mine = [], col = colorOf[g.legs[0].airline];
+      g.legs.forEach(function (l) { if (l.seat) mine.push({ seat: l.seat, leg: l }); });
+      var sc = seatCanvas(cfg, mine, false), cv = sc.canvas, fig = el('figure', 'seat-card');
+      fig.id = 'seat-' + id; fig.style.setProperty('--al', col);
+      fig.innerHTML = '<figcaption><b>' + esc(cfg.airline) + '</b><span>' + esc(shortType(cfg.type)) + '</span><small>' + esc(cfg.name || '') + '</small></figcaption>';
+      cv.className = 'seatmap'; cv.style.width = cv.width * seatZoom + 'px';
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Seat map: ' + (cfg.name || cfg.type) + (mine.length ? '; my seats ' + mine.map(function (m) { return m.seat; }).join(', ') : ''));
+      var cabs = [];
+      cfg.decks.forEach(function (d) { d.sections.forEach(function (x) { if (x.cabin && CABIN[x.cabin] && cabs.indexOf(x.cabin) < 0) cabs.push(x.cabin); }); });
+      fig.insertAdjacentHTML('beforeend', '<p class="seat-cabs">' + 'FJWY'.split('').filter(function (c) { return cabs.indexOf(c) >= 0; }).map(function (c) {
+        return '<span><i style="background:' + sc.map.colors[c][0] + '"></i>' + CABIN[c] + '</span>'; }).join('') + '</p>');
+      var pic = el('div', 'seat-pic'); pic.appendChild(cv); fig.appendChild(pic);
+      seatTip(cv, sc, seatZoom, function (s) {
+        return s.mine.length ? '<br>' + s.mine.map(function (m) { return esc(m.leg.flight) + ' · ' + fdate(m.leg.date) + (m.leg.seat_conf === 'estimated' ? ' (est.)' : ''); }).join('<br>') : '';
+      });
+      var list = g.legs.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (l) {
+        return '<li><span class="st' + (l.seat ? '' : ' none') + '">' + (l.seat ? esc(l.seat) : '–') + '</span>' + esc(l.flight) + ' ' + esc(l.from) + '→' + esc(l.to) +
+          '<small>' + fdate(l.date) + (l.seat_conf === 'estimated' ? ' · est.' : l.seat_conf === 'assigned' ? ' · booked' : '') + '</small></li>';
+      }).join('');
+      fig.insertAdjacentHTML('beforeend', '<ul class="seat-legs">' + list + '</ul>');
+      grid.appendChild(fig);
+    });
+    wrap.appendChild(grid);
+    box.innerHTML = ''; box.appendChild(wrap);
+    wrap.querySelectorAll('.seg button').forEach(function (b) {
+      b.addEventListener('click', function () { seatZoom = +b.dataset.z; localStorage.setItem('flights-seat-zoom', seatZoom); renderSeats(); });
+    });
+    if (seatFocus) { var f = document.getElementById('seat-' + seatFocus); seatFocus = ''; if (f) { f.classList.add('focus'); f.scrollIntoView({ block: 'start' }); } }
+  }
 
   // the hangar page: one parking stand per airline x type flown, all at the same scale
   function renderHangar() {
@@ -1977,7 +2074,12 @@
     src.forEach(function (l, i) {
       if (!isObj(l) || !isDate(l.date) || !own(out.airports, l.from) || !own(out.airports, l.to)) return;
       idx[i] = out.legs.length;
-      out.legs.push(strs(l, ['flight', 'airline', 'from', 'to', 'aircraft', 'status', 'livery']));
+      var cl = strs(l, ['flight', 'airline', 'from', 'to', 'aircraft', 'status', 'livery']);
+      // seat: row number + letter only (it is placed on a map by both); confidence from a fixed list
+      if (typeof cl.seat === 'string' && /^\d{1,3}[A-Z]$/.test(cl.seat)) cl.seat = cl.seat.replace(/^0+/, ''); else delete cl.seat;
+      if (!cl.seat || ['confirmed', 'assigned', 'estimated'].indexOf(cl.seat_conf) < 0) delete cl.seat_conf;
+      if (!cl.seat || !/^[FJWY]$/.test(cl.cabin)) delete cl.cabin;
+      out.legs.push(cl);
     });
     out.rides = (Array.isArray(data.rides) ? data.rides : []).filter(function (r) {
       return isObj(r) && isDate(r.date) && own(out.stations, r.from) && own(out.stations, r.to);
@@ -2018,6 +2120,8 @@
     if (renderer && texCanvas) { drawWorld(texCanvas.getContext('2d'), texCanvas.width, texCanvas.height); globeTex.needsUpdate = true; styleArcs(); if (detail) updateDetail(true); }
     if (flyer) startFlyer();
     if (model && selLeg) buildModel(selLeg);
+    if (view === 'seats') renderSeats();
+    if (selLeg && !panel.hidden && $('#p-seatmap')) { $('#p-seatmap').innerHTML = ''; mountPanelSeat(seatCfg(selLeg), selLeg); }
     buildLegend();
     if (flat) drawFlat();
     renderPage();

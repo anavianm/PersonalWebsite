@@ -1,0 +1,2470 @@
+{
+ "configs": {
+  "ba-772-clubsuite": {
+   "type": "Boeing 777-200ER",
+   "airline": "British Airways",
+   "name": "BA 777-200ER Club Suite (48/40/184)",
+   "years": "2022-",
+   "seats": 272,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6.5,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        6
+       ],
+       "layout": "A-DG-K",
+       "pitch": 58,
+       "seat": "flat",
+       "seat_width": 40
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        8,
+        14
+       ],
+       "layout": "A-DG-K",
+       "pitch": 58,
+       "seat": "flat",
+       "seat_width": 40,
+       "skip": [
+        13
+       ]
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        15,
+        19
+       ],
+       "layout": "AC-DEFG-HK",
+       "pitch": 38
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        25,
+        31
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 31
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        32,
+        44
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 31,
+       "skip": [
+        38
+       ],
+       "row_layout": {
+        "44": "...-DEFG-..."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check (BA 777-200ER 77L page)",
+   "note": "Totals/cabin split/row ranges per aeroLOPA; 4 J seats removed in J rows 7-14 to match 48 (exact rows unknown); Y skip row and rear row seat removal are fitted to match 184; letters inferred"
+  },
+  "cx-333-33e": {
+   "type": "Airbus A330-300",
+   "airline": "Cathay Pacific",
+   "name": "CX A330-300 regional (39J/223Y)",
+   "years": "2018-",
+   "seats": 262,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        11,
+        21
+       ],
+       "layout": "A-DG-K",
+       "pitch": 60,
+       "seat": "flat",
+       "seat_width": 40,
+       "skip": [
+        13
+       ],
+       "row_layout": {
+        "21": "A-DG-."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        39,
+        50
+       ],
+       "layout": "AC-DEFG-HK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        59,
+        75
+       ],
+       "layout": "AC-DEFG-HK",
+       "pitch": 32,
+       "skip": [
+        60
+       ],
+       "row_layout": {
+        "75": "AC-DEFG-H."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check (CX 33E page); Cathay fleet page",
+   "note": "Cathay flew several A330-300 layouts in 2026 (33A 50/230, 33B 42/265, 33E 39/223, 33J 28/265, 33K 39/21/191, 33P 24/293); 33E (13 aircraft, 262 seats) is the most common, so used here but tail unknown; skipped rows are fitted"
+  },
+  "cx-351": {
+   "type": "Airbus A350-1000",
+   "airline": "Cathay Pacific",
+   "name": "CX A350-1000 (46J/32W/256Y)",
+   "years": "2018-",
+   "seats": 334,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        11,
+        23
+       ],
+       "layout": "A-DG-K",
+       "pitch": 60,
+       "seat": "flat",
+       "seat_width": 40,
+       "skip": [
+        13
+       ],
+       "row_layout": {
+        "23": "A-..-K"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        30,
+        33
+       ],
+       "layout": "AC-DEFG-HK",
+       "pitch": 38
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        39,
+        52
+       ],
+       "layout": "ABC-DEG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        60,
+        73
+       ],
+       "layout": "ABC-DEG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        77,
+        77
+       ],
+       "layout": "ABC-DEG-HJK",
+       "pitch": 32,
+       "row_layout": {
+        "77": "AB.-...-.JK"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "Cathay Pacific fleet page (46/32/256 = 334), aeroLOPA 35J rows",
+   "note": "Cabin counts, row ranges, abreast verified; skipped row 13, partial rows 23 and 69, and mid-cabin gap 59-68 are fitted to the counts; economy letters (D,E,G) inferred from bassinet seats"
+  },
+  "ci-333-30j": {
+   "type": "Airbus A330-300",
+   "airline": "China Airlines",
+   "name": "CI A330-300 regional (30J/277Y)",
+   "years": "2008-2019",
+   "seats": 307,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        5
+       ],
+       "layout": "AB-DG-JK",
+       "pitch": 60,
+       "seat": "flat",
+       "seat_width": 28
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        7,
+        26
+       ],
+       "layout": "AB-DEFG-JK",
+       "pitch": 32,
+       "skip": [
+        13,
+        22,
+        23
+       ]
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        27,
+        44
+       ],
+       "layout": "AB-DEFG-JK",
+       "pitch": 32,
+       "row_layout": {
+        "44": "A.-DEFG-.K",
+        "43": "AB-DEFG-J."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA China Airlines A330-300 pages (333-1 / 333-2)",
+   "note": "Row ranges/counts from aeroLOPA (2026 pages); 2015 layout estimated: two A330-300 layouts (30J/277Y, 36J/277Y) exist and which flew is unknown; skipped economy rows fitted to 277"
+  },
+  "ci-333-36j": {
+   "type": "Airbus A330-300",
+   "airline": "China Airlines",
+   "name": "CI A330-300 regional (36J/277Y)",
+   "years": "2008-2019",
+   "seats": 313,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        6
+       ],
+       "layout": "AB-DG-JK",
+       "pitch": 60,
+       "seat": "flat",
+       "seat_width": 28
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        7,
+        26
+       ],
+       "layout": "AB-DEFG-JK",
+       "pitch": 32,
+       "skip": [
+        13,
+        22,
+        23
+       ]
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        27,
+        44
+       ],
+       "layout": "AB-DEFG-JK",
+       "pitch": 32,
+       "row_layout": {
+        "44": "A.-DEFG-.K",
+        "43": "AB-DEFG-J."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA China Airlines A330-300 pages (333-1 / 333-2)",
+   "note": "Row ranges/counts from aeroLOPA (2026 pages); 2015 layout estimated: two A330-300 layouts (30J/277Y, 36J/277Y) exist and which flew is unknown; skipped economy rows fitted to 277"
+  },
+  "ci-359": {
+   "type": "Airbus A350-900",
+   "airline": "China Airlines",
+   "name": "CI A350-900 (32J/31W/243Y)",
+   "years": "2016-",
+   "seats": 306,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        10,
+        18
+       ],
+       "layout": "A-DG-K",
+       "pitch": 72,
+       "seat": "flat",
+       "seat_width": 40,
+       "skip": [
+        13
+       ]
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        30,
+        34
+       ],
+       "layout": "AC-DEG-HK",
+       "pitch": 38,
+       "row_layout": {
+        "34": "..-DEG-.."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        40,
+        54
+       ],
+       "layout": "ABC-DEG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        60,
+        71
+       ],
+       "layout": "ABC-DEG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check (CI 359 page, 15 aircraft)",
+   "note": "Counts, rows, abreast verified (J 10-18 1-2-1 32; W 30-34 2-3-2 31; Y 40-75 3-3-3 243); skipped row 13 and mid-cabin gap fitted; middle-block letters inferred; other layouts exist for B-18919 (300) and B-18920 (331)"
+  },
+  "ci-77w": {
+   "type": "Boeing 777-300ER",
+   "airline": "China Airlines",
+   "name": "CI 777-300ER (40J/62W/256Y)",
+   "years": "2015-",
+   "seats": 358,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6.5,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        10,
+        12
+       ],
+       "layout": "A-DG-K",
+       "pitch": 76,
+       "seat": "flat",
+       "seat_width": 44
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        17,
+        23
+       ],
+       "layout": "A-DG-K",
+       "pitch": 76,
+       "seat": "flat",
+       "seat_width": 44
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        30,
+        37
+       ],
+       "layout": "AC-DEFG-HK",
+       "pitch": 38,
+       "row_layout": {
+        "37": "A.-DEFG-.K"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        40,
+        52
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        60,
+        72
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32,
+       "row_layout": {
+        "72": "..C-DEFG-H.."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check (CI 77W page: single layout, 10 aircraft); Business Traveller 2014 launch: 40/62/256",
+   "note": "Counts and abreast verified: 40J (1-2-1, rows 10-23), 62W (2-4-2, 30-37), 256Y (3-4-3, 40-72); China Airlines says one layout across all 777-300ER (delivered 2014-15); row gaps within cabins are fitted"
+  },
+  "jl-788-sky-suite": {
+   "type": "Boeing 787-8",
+   "airline": "Japan Airlines",
+   "name": "JAL 787-8 international (30J/156Y)",
+   "years": "2013-2023",
+   "seats": 186,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        8
+       ],
+       "layout": "A-DG-K",
+       "pitch": 60,
+       "seat": "flat",
+       "seat_width": 40,
+       "row_layout": {
+        "8": "A-..-K"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        9,
+        28
+       ],
+       "layout": "AC-DEGH-JK",
+       "pitch": 34,
+       "row_layout": {
+        "28": "..-DEGH-.."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "JAL official 787-8 seat map page (30 SKY SUITE seats rows 1-8, 156 SKY WIDER), seatmaps.com V.1 186 seats",
+   "note": "JAL 787-8 international layout (another 206-seat 30J/176Y layout also existed; unsure which flew). Economy rows/letters inferred; only counts and J row range verified"
+  },
+  "br-77b": {
+   "type": "Boeing 777-300ER",
+   "airline": "EVA Air",
+   "name": "EVA 777-300ER (39J/56W/258Y)",
+   "years": "2015-",
+   "seats": 353,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6.5,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        11
+       ],
+       "layout": "A-DG-K",
+       "pitch": 76,
+       "seat": "flat",
+       "seat_width": 44,
+       "skip": [
+        4
+       ],
+       "row_layout": {
+        "11": "A-DG-."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        20,
+        26
+       ],
+       "layout": "AC-DEFG-HK",
+       "pitch": 38
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        45,
+        59
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        62,
+        73
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32,
+       "skip": [
+        63
+       ],
+       "row_layout": {
+        "73": "AB.-DEFG-.JK"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check (EVA 77B page: 353 seats, 10 aircraft)",
+   "note": "Counts and abreast verified for the 77B layout; skipped rows and partial rows fitted to counts; EVA also flew a 323-seat 77M layout (38/64/221) and a 333-seat variant"
+  },
+  "br-77m": {
+   "type": "Boeing 777-300ER",
+   "airline": "EVA Air",
+   "name": "EVA 777-300ER 77M (38J/64W/221Y)",
+   "years": "2012-",
+   "seats": 323,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6.5,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        11
+       ],
+       "layout": "A-DG-K",
+       "pitch": 76,
+       "seat": "flat",
+       "seat_width": 44,
+       "skip": [
+        4
+       ],
+       "row_layout": {
+        "11": "A-..-K"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        20,
+        27
+       ],
+       "layout": "AC-DEFG-HK",
+       "pitch": 38
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        45,
+        57
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        62,
+        72
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32,
+       "skip": [
+        63
+       ],
+       "row_layout": {
+        "72": "...-DEFG-...",
+        "71": "AB.-DEFG-.JK",
+        "70": "ABC-DEFG-HJ."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check (EVA 77M page: 323 seats, 12 aircraft)",
+   "note": "Older 777-300ER layout; page lists economy as 3-3-3 but drawn 3-4-3 (777 is 10-abreast); fitted"
+  },
+  "br-78x": {
+   "type": "Boeing 787-10",
+   "airline": "EVA Air",
+   "name": "EVA 787-10 (34J/308Y)",
+   "years": "2019-",
+   "seats": 342,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        10
+       ],
+       "layout": "A-DG-K",
+       "pitch": 76,
+       "seat": "flat",
+       "seat_width": 44,
+       "skip": [
+        4
+       ],
+       "row_layout": {
+        "10": "A-..-K"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        20,
+        38
+       ],
+       "layout": "ABC-DEF-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        44,
+        59
+       ],
+       "layout": "ABC-DEF-HJK",
+       "pitch": 32,
+       "row_layout": {
+        "59": "AB.-...-..."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check (EVA 78X page: 342 seats)",
+   "note": "Counts and abreast verified (J rows 1-10 1-2-1, Y rows 20-59 3-3-3); skipped row 4 and partial rows fitted; no premium economy on 787-10; lavatory forward of row 20"
+  },
+  "ke-388": {
+   "type": "Airbus A380-800",
+   "airline": "Korean Air",
+   "name": "KE A380-800 (12F/94J/301Y)",
+   "years": "2011-",
+   "seats": 407,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 0,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "bar",
+         "pos": "L"
+        },
+        {
+         "kind": "stairs",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 70,
+       "door": true
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        3
+       ],
+       "layout": "A-DE-K",
+       "pitch": 83,
+       "seat": "suite",
+       "seat_width": 48
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        28,
+        43
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        44,
+        59
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32,
+       "skip": [
+        44
+       ],
+       "row_layout": {
+        "59": "...-DEFG-...",
+        "58": "AB.-DEFG-.JK",
+        "57": "ABC-DEFG-HJ."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    },
+    {
+     "name": "Upper deck",
+     "no_cockpit": true,
+     "offset_m": 14,
+     "length_m": 42,
+     "width_m": 6.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "stairs",
+         "pos": "C"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 60
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        7,
+        10
+       ],
+       "layout": "AB-DE-GH",
+       "pitch": 74,
+       "seat": "flat",
+       "seat_width": 26
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        11,
+        23
+       ],
+       "layout": "AB-DE-GH",
+       "pitch": 74,
+       "seat": "flat",
+       "seat_width": 26,
+       "skip": [
+        13
+       ],
+       "row_layout": {
+        "12": "..-DE-GH"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check (KE 388 page: 313 main + 94 upper); Business Traveller 2011",
+   "note": "Verified: 12 F rows 1-3 1-2-1, Prestige 94 on upper deck rows 7-23 2-2-2, Y 301 rows 28-59 3-4-3; skipped rows/partial rear rows and upper-deck skip fitted to counts; letters inferred; upper-deck dimensions approximate"
+  },
+  "ke-77w-291": {
+   "type": "Boeing 777-300ER",
+   "airline": "Korean Air",
+   "name": "KE 777-300ER Kosmo Suites (8F/56J/227Y)",
+   "years": "2012-",
+   "seats": 291,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6.5,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        2
+       ],
+       "layout": "A-DG-K",
+       "pitch": 83,
+       "seat": "suite",
+       "seat_width": 48
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        7,
+        8
+       ],
+       "layout": "AC-DEG-HK",
+       "pitch": 74,
+       "seat": "flat",
+       "seat_width": 24
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        10,
+        15
+       ],
+       "layout": "AC-DEG-HK",
+       "pitch": 74,
+       "seat": "flat",
+       "seat_width": 24
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        28,
+        40
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        41,
+        53
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32,
+       "skip": [
+        41,
+        42,
+        43
+       ],
+       "row_layout": {
+        "53": "ABC-DEFG-..."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check (KE 77W-2 page: 291 seats, 10 aircraft); Business Traveller (two Prestige rows after F, six after galley)",
+   "note": "Verified counts, rows (F 1-2, J 7-15 minus row 9, Y 28-53) and abreast; Y skipped rows and rear row fitted; Prestige letters inferred"
+  },
+  "ke-77w-277": {
+   "type": "Boeing 777-300ER",
+   "airline": "Korean Air",
+   "name": "KE 777-300ER Prestige Suites (8F/42J/227Y)",
+   "years": "2018-",
+   "seats": 277,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 6.5,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        2
+       ],
+       "layout": "A-DG-K",
+       "pitch": 83,
+       "seat": "suite",
+       "seat_width": 48
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        7,
+        14
+       ],
+       "layout": "AC-DG-HK",
+       "pitch": 74,
+       "seat": "flat",
+       "seat_width": 26,
+       "skip": [
+        13
+       ]
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        28,
+        40
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 42
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        41,
+        53
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 32,
+       "skip": [
+        41,
+        42,
+        43
+       ],
+       "row_layout": {
+        "53": "ABC-DEFG-..."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 56,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check (KE 77W-1 page: 277 seats, 14 aircraft)",
+   "note": "Verified counts/rows/abreast; fitted skips; letters inferred"
+  },
+  "ke-738": {
+   "type": "Boeing 737-800",
+   "airline": "Korean Air",
+   "name": "KE 737-800 (12J/126Y)",
+   "years": "2010-",
+   "seats": 138,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 40,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        7,
+        9
+       ],
+       "layout": "AC-DF",
+       "pitch": 50,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        }
+       ],
+       "depth_in": 36
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        28,
+        35
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 30,
+       "skip": [
+        43,
+        44
+       ]
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        36,
+        50
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 30,
+       "skip": [
+        43,
+        44
+       ]
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 44,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check",
+   "note": "Counts, rows (J 7-9, Y 28-50), exit rows 34-35, abreast per aeroLOPA; two skipped rows fitted to 126"
+  },
+  "ke-739": {
+   "type": "Boeing 737-900",
+   "airline": "Korean Air",
+   "name": "KE 737-900 (8J/180Y)",
+   "years": "2010-",
+   "seats": 188,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 40,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        7,
+        8
+       ],
+       "layout": "AC-DF",
+       "pitch": 50,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        }
+       ],
+       "depth_in": 36
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        28,
+        39
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 30
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        40,
+        57
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 30
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 44,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check",
+   "note": "Counts, rows (J 7-8, Y 28-57), exit rows 39-40, abreast per aeroLOPA"
+  },
+  "ke-7m8": {
+   "type": "Boeing 737 MAX 8",
+   "airline": "Korean Air",
+   "name": "KE 737 MAX 8 (8J/150Y)",
+   "years": "2022-",
+   "seats": 158,
+   "decks": [
+    {
+     "name": "Main deck",
+     "cockpit_m": 4.2,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 40,
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        7,
+        8
+       ],
+       "layout": "AC-DF",
+       "pitch": 50,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        }
+       ],
+       "depth_in": 36
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        28,
+        35
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 30
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        36,
+        52
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 30
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "depth_in": 44,
+       "door": true
+      }
+     ]
+    }
+   ],
+   "source": "aeroLOPA (cabin counts, row ranges, abreast), Wikipedia/seatmaps.com cross-check (KE 7M8-2 page: 158 seats)",
+   "note": "Counts, rows (J 7-8, Y 28-52), exit rows 36-37, abreast verified; an older 146-seat (8J/138Y) layout also exists"
+  }
+ },
+ "use": {
+  "British Airways|Boeing 777-200ER": [
+   {
+    "config": "ba-772-clubsuite",
+    "from": "2022-01-01",
+    "to": ""
+   }
+  ],
+  "Cathay Pacific|Airbus A330-300": [
+   {
+    "config": "cx-333-33e",
+    "from": "2018-01-01",
+    "to": ""
+   }
+  ],
+  "Cathay Pacific|Airbus A350-1000": [
+   {
+    "config": "cx-351",
+    "from": "2018-06-01",
+    "to": ""
+   }
+  ],
+  "China Airlines|Airbus A330-300": [
+   {
+    "config": "ci-333-36j",
+    "from": "2008-01-01",
+    "to": ""
+   },
+   {
+    "config": "ci-333-30j",
+    "from": "2008-01-01",
+    "to": ""
+   }
+  ],
+  "China Airlines|Airbus A350-900": [
+   {
+    "config": "ci-359",
+    "from": "2016-01-01",
+    "to": ""
+   }
+  ],
+  "China Airlines|Boeing 777-300ER": [
+   {
+    "config": "ci-77w",
+    "from": "2015-01-01",
+    "to": ""
+   }
+  ],
+  "EVA Air|Boeing 777-300ER": [
+   {
+    "config": "br-77b",
+    "from": "2015-01-01",
+    "to": ""
+   },
+   {
+    "config": "br-77m",
+    "from": "2012-01-01",
+    "to": ""
+   }
+  ],
+  "EVA Air|Boeing 787-10": [
+   {
+    "config": "br-78x",
+    "from": "2019-01-01",
+    "to": ""
+   }
+  ],
+  "Korean Air|Airbus A380-800": [
+   {
+    "config": "ke-388",
+    "from": "2011-01-01",
+    "to": ""
+   }
+  ],
+  "Korean Air|Boeing 777-300ER": [
+   {
+    "config": "ke-77w-277",
+    "from": "2018-01-01",
+    "to": ""
+   },
+   {
+    "config": "ke-77w-291",
+    "from": "2012-01-01",
+    "to": ""
+   }
+  ],
+  "Korean Air|Boeing 737 (variant n/a)": [
+   {
+    "config": "ke-739",
+    "from": "2010-01-01",
+    "to": ""
+   },
+   {
+    "config": "ke-738",
+    "from": "2010-01-01",
+    "to": ""
+   }
+  ],
+  "Korean Air|Boeing 737 MAX 8": [
+   {
+    "config": "ke-7m8",
+    "from": "2022-01-01",
+    "to": ""
+   }
+  ],
+  "Japan Airlines|Boeing 787-8": [
+   {
+    "config": "jl-788-sky-suite",
+    "from": "2019-01-01",
+    "to": "2019-12-31"
+   }
+  ]
+ }
+}

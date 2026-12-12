@@ -44,6 +44,9 @@ def build_data():
         "date": r["date"], "flight": r["flight"], "airline": r["airline"], "from": r["from"], "to": r["to"],
         "aircraft": r["aircraft"] or "Unknown", "status": r["status"], "miles": gc_miles(r["from"], r["to"]),
         **({"est": True} if r.get("est") else {}), **({"livery": r["livery"]} if r.get("livery") else {}),
+        # seat flown (private like the rest of the leg): row+letter, cabin F/J/W/Y, confirmed|assigned|estimated
+        **({"seat": r["seat"].lstrip("0"), "seat_conf": r.get("seat_conf") or "assigned", **({"cabin": r["cabin"]} if r.get("cabin") else {})}
+           if r.get("seat") else {}),
     } for r in rows]
     key = {f'{l["date"]} {l["flight"]}': i for i, l in enumerate(legs)}
     trips = []
@@ -181,6 +184,10 @@ def build_page(baked=True, private_liveries=True):
         # public specs per train / bus type (trains/vehicles.json), shown in the ride panel and Stats
         "/*__VEHICLES__*/": ("window.VEHICLES=" + js_json(_read_json(HERE / "trains" / "vehicles.json"), separators=(",", ":")) + ";"
                              if (HERE / "trains" / "vehicles.json").exists() else ""),
+        # cabin layouts per airline x type (public facts) and their pixel renderer (window.SEATMAPS, window.SeatMap)
+        "/*__SEATMAPS__*/": ("window.SEATMAPS=" + js_json(_read_json(HERE / "seats" / "seatmaps.json"), separators=(",", ":")) + ";"
+                             if (HERE / "seats" / "seatmaps.json").exists() else ""),
+        "/*__SEATMAP__*/": (HERE / "seats" / "seatmap.js").read_text() if (HERE / "seats" / "seatmap.js").exists() else "",
         "/*__APP__*/": (HERE / "app.js").read_text(),
     }
     html = (HERE / "template.html").read_text()

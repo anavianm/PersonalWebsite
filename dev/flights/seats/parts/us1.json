@@ -1,0 +1,1960 @@
+{
+ "configs": {
+  "aa-772-3cl": {
+   "type": "Boeing 777-200ER",
+   "airline": "American",
+   "name": "American 777-200ER 3-class (273 seats)",
+   "years": "2018-",
+   "seats": 273,
+   "source": "SeatMaps.com/SeatGuru/airportoverview seat counts 37J/24W/212Y; row split approximated",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      26,
+      38
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        9
+       ],
+       "layout": "A-DG-L",
+       "pitch": 60,
+       "seat_width": 36,
+       "seat": "flat"
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        10,
+        10
+       ],
+       "layout": "A-..-.",
+       "pitch": 60,
+       "seat": "flat"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        12,
+        14
+       ],
+       "layout": "AB-DEFG-JK",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        17,
+        23
+       ],
+       "layout": "ABC-DEFG-JKL",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        24,
+        38
+       ],
+       "layout": "ABC-DEFG-JKL",
+       "pitch": 31,
+       "seat": "recliner",
+       "row_layout": {
+        "36": ".BC-DEFG-JK.",
+        "37": ".BC-DEFG-JK.",
+        "38": ".B.-DEFG-.K."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Row numbers/letters for 777-200ER approximated; check seat on airline map. Business 37 = 9 full rows + 1 seat on row 10 (drawn). Economy letters ABC-DEFG-JKL (L window) per seat actually flown (35L)."
+  },
+  "dl-32n-2022": {
+   "type": "Airbus A321neo",
+   "airline": "Delta",
+   "name": "Delta A321neo (194 seats)",
+   "years": "2018-",
+   "seats": 194,
+   "source": "Delta aircraft page seat counts 20F/42C+/132M; rows approximated",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      17,
+      26
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        5
+       ],
+       "layout": "AC-DF",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        8,
+        15
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31,
+       "seat": "recliner",
+       "skip": [
+        13
+       ]
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        16,
+        37
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31,
+       "seat": "recliner"
+      },
+      {
+       "exit": true
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Delta skips row 13; exit-row location approximated."
+  },
+  "dl-339-2019": {
+   "type": "Airbus A330-900",
+   "airline": "Delta",
+   "name": "Delta A330-900neo (281 seats)",
+   "years": "2019-",
+   "seats": 281,
+   "source": "Delta aircraft page: 29 Delta One / 28 Premium Select / 56 Comfort+ / 168 Main; abreast inferred from armrest-letter lists",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      40,
+      50
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "closet",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        7
+       ],
+       "layout": "A-DG-K",
+       "pitch": 60,
+       "seat_width": 36,
+       "seat": "suite"
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        8,
+        8
+       ],
+       "layout": "A-..-.",
+       "pitch": 60,
+       "seat": "suite"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        20,
+        23
+       ],
+       "layout": "AB-DFG-HJ",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        30,
+        36
+       ],
+       "layout": "AB-CDFG-HJ",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 40
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        37,
+        58
+       ],
+       "layout": "AB-CDFG-HJ",
+       "pitch": 31,
+       "seat": "recliner",
+       "skip": [
+        42
+       ]
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Delta One seat letters and premium select abreast inferred; row 42 skipped per Delta page. Delta One row 8 drawn as a single seat to make 29. Letters AB-CDFG-HJ from bassinet labels (30A/B,30C,30G,30H/J)."
+  },
+  "dl-359-306": {
+   "type": "Airbus A350-900",
+   "airline": "Delta",
+   "name": "Delta A350-900 (306 seats)",
+   "years": "2017-",
+   "seats": 306,
+   "source": "Delta aircraft page: 32 Delta One / 48 Premium Select / 36 Comfort+ / 190 Main (movable-armrest row lists)",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      38,
+      48
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "closet",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        9
+       ],
+       "layout": "A-DG-K",
+       "pitch": 60,
+       "seat_width": 36,
+       "seat": "suite",
+       "row_layout": {
+        "1": "A-..-K",
+        "9": "A-..-K"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        21,
+        26
+       ],
+       "layout": "AB-DEFG-HK",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        30,
+        33
+       ],
+       "layout": "ABC-DEF-GHK",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        34,
+        56
+       ],
+       "layout": "ABC-DEF-GHK",
+       "pitch": 31,
+       "seat": "recliner",
+       "skip": [
+        40
+       ],
+       "row_layout": {
+        "56": "...-.E.-..."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Row split approximated; Delta One 32 seats drawn as 9 rows with rows 1 and 9 missing center seats; main cabin last row drawn as 1 seat to match 190. A 275-seat reconfigured A350 (40 One/40 PS/36 C+/159 M) exists from later; not drawn."
+  },
+  "dl-752-75g": {
+   "type": "Boeing 757-200",
+   "airline": "Delta",
+   "name": "Delta 757-200 domestic (193 seats, 75G)",
+   "years": "2012-",
+   "seats": 193,
+   "source": "seat.guru/airportoverview 75G: 20F/53C+/120M; row numbers approximated",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      20,
+      28
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        5
+       ],
+       "layout": "AC-DF",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": false,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        7,
+        15
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35,
+       "seat": "recliner",
+       "row_layout": {
+        "15": "AB.-DEF"
+       }
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        16,
+        35
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Delta has several domestic 757 sub-fleets (168/180/193/199); 75G drawn as most typical. Row numbers approximated."
+  },
+  "dl-752-75s": {
+   "type": "Boeing 757-200",
+   "airline": "Delta",
+   "name": "Delta 757-200 transcon Delta One (168 seats, 75S)",
+   "years": "2014-",
+   "seats": 168,
+   "source": "seatcompare/Delta aircraft page 75S: 16 Delta One/44 C+/108 Main",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      18,
+      26
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        4
+       ],
+       "layout": "AC-DF",
+       "pitch": 60,
+       "seat": "flat"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": false,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        7,
+        13
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        14,
+        14
+       ],
+       "layout": "AB.-...",
+       "pitch": 35
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        15,
+        32
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Delta One abreast (2-2) and row numbers approximated"
+  },
+  "aa-e45-pdt": {
+   "type": "Embraer ERJ-145",
+   "airline": "Piedmont (American Eagle)",
+   "name": "American Eagle ERJ-145 (50 seats)",
+   "years": "2010-",
+   "seats": 50,
+   "source": "airline fleet page: 50 seats (9 First / 41 Main); 1-2 layout; rows approximated",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      8,
+      11
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "closet",
+         "pos": "C"
+        }
+       ],
+       "door": true,
+       "depth_in": 40
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        3
+       ],
+       "layout": "A-CD",
+       "pitch": 36,
+       "seat": "recliner",
+       "seat_width": 18
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        4,
+        16
+       ],
+       "layout": "A-CD",
+       "pitch": 35,
+       "seat": "recliner",
+       "seat_width": 18
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        17,
+        17
+       ],
+       "layout": "A-C.",
+       "pitch": 35,
+       "seat_width": 18
+      },
+      {
+       "exit": true
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "1-2 abreast; seat letters (A | C D) assumed."
+  },
+  "dl-e75-rpa": {
+   "type": "Embraer 170/175",
+   "airline": "Republic (Delta Connection)",
+   "name": "Delta Connection E175 (76 seats)",
+   "years": "2015-",
+   "seats": 76,
+   "source": "Delta fleet page: 12 First / 20 Comfort+ / 44 Main",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      10,
+      13
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "closet",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 40
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        3
+       ],
+       "layout": "AC-DF",
+       "pitch": 36,
+       "seat": "recliner",
+       "seat_width": 18
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        4,
+        8
+       ],
+       "layout": "AC-DF",
+       "pitch": 35,
+       "seat": "recliner",
+       "seat_width": 18
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        9,
+        19
+       ],
+       "layout": "AC-DF",
+       "pitch": 35,
+       "seat": "recliner",
+       "seat_width": 18
+      },
+      {
+       "exit": true
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "2-2 layout; E170 (72-seat) variants not drawn."
+  },
+  "ua-319-126": {
+   "type": "Airbus A319",
+   "airline": "United",
+   "name": "United A319 (126 seats)",
+   "years": "2013-",
+   "seats": 126,
+   "source": "United aircraft page/seatcompare: 12 First / 36 Economy Plus / 78 Economy; rows approximated",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      12,
+      18
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        3
+       ],
+       "layout": "AB-EF",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": false,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        7,
+        12
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        23,
+        35
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 30,
+       "seat": "recliner"
+      },
+      {
+       "exit": true
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "United's A319 page lists First 1-3, Economy Plus from row 7, Economy to row 35 (12 + 114 seats). 78 Economy seats drawn as rows 23-35."
+  },
+  "ua-32n-200": {
+   "type": "Airbus A321neo",
+   "airline": "United",
+   "name": "United A321neo (200 seats)",
+   "years": "2018-",
+   "seats": 200,
+   "source": "United aircraft page: 20 First / 57 Economy Plus / 123 Economy; rows approximated",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      20,
+      28
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        5
+       ],
+       "layout": "AB-EF",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": false,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        8,
+        16
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        17,
+        17
+       ],
+       "layout": "...-DEF",
+       "pitch": 35
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        18,
+        38
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31,
+       "seat": "recliner",
+       "row_layout": {
+        "38": "...-DEF"
+       }
+      },
+      {
+       "exit": true
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Row split approximated (Economy Plus 57 per United; last row drawn partial to match 200). A First letters A B | E F assumed."
+  },
+  "ua-7m9-179": {
+   "type": "Boeing 737 MAX 9",
+   "airline": "United",
+   "name": "United 737 MAX 9 (179 seats)",
+   "years": "2018-",
+   "seats": 179,
+   "source": "United aircraft page: 20 First / 54 Economy Plus / 105 Economy; rows approximated",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      18,
+      26
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        5
+       ],
+       "layout": "AB-EF",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": false,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        7,
+        15
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        16,
+        33
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31,
+       "seat": "recliner",
+       "row_layout": {
+        "33": "...-DEF"
+       }
+      },
+      {
+       "exit": true
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Row split approximated; seat letters in First assumed A B | E F."
+  },
+  "ua-739-179": {
+   "type": "Boeing 737-900",
+   "airline": "United",
+   "name": "United 737-900/900ER (179 seats)",
+   "years": "2013-",
+   "seats": 179,
+   "source": "United aircraft page: 20 First / 51 Economy Plus / 108 Economy; rows approximated",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      18,
+      26
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        5
+       ],
+       "layout": "AB-EF",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": false,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        7,
+        15
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35,
+       "seat": "recliner",
+       "row_layout": {
+        "15": "ABC-..."
+       }
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        16,
+        33
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 31,
+       "seat": "recliner"
+      },
+      {
+       "exit": true
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Row split approximated; letters in First assumed."
+  },
+  "ua-77w-366": {
+   "type": "Boeing 777-300ER",
+   "airline": "United",
+   "name": "United 777-300ER Polaris, no Premium Plus (366 seats)",
+   "years": "2016-2019",
+   "seats": 366,
+   "source": "United/TPG/OMAAT: 60 Polaris + 306 Economy (incl Economy Plus); rows approximated",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      28,
+      42
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        15
+       ],
+       "layout": "A-DG-K",
+       "pitch": 60,
+       "seat_width": 36,
+       "seat": "flat"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        20,
+        31
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        32,
+        50
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 31,
+       "seat": "recliner",
+       "row_layout": {
+        "50": "..C-DEFG-H.."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Economy Plus rows approximated"
+  },
+  "ua-77w-350": {
+   "type": "Boeing 777-300ER",
+   "airline": "United",
+   "name": "United 777-300ER Polaris + Premium Plus (350 seats)",
+   "years": "2019-",
+   "seats": 350,
+   "source": "United aircraft page/SeatGuru: 60 Polaris / 24 Premium Plus / 266 Economy (62 Economy Plus)",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      28,
+      42
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        15
+       ],
+       "layout": "A-DG-K",
+       "pitch": 60,
+       "seat_width": 36,
+       "seat": "flat"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        20,
+        22
+       ],
+       "layout": "AB-DEFG-JK",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        30,
+        36
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        37,
+        56
+       ],
+       "layout": "ABC-DEFG-HJK",
+       "pitch": 31,
+       "seat": "recliner",
+       "row_layout": {
+        "56": "..C-DEFG-H.."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Row numbers approximated"
+  },
+  "ua-789-257": {
+   "type": "Boeing 787-9",
+   "airline": "United",
+   "name": "United 787-9 Polaris + Premium Plus (257 seats)",
+   "years": "2019-",
+   "seats": 257,
+   "source": "United aircraft page/seatcompare: 48 Polaris / 21 Premium Plus / 188 Economy; rows approximated",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      30,
+      40
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        12
+       ],
+       "layout": "A-DF-L",
+       "pitch": 60,
+       "seat_width": 36,
+       "seat": "flat"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        20,
+        22
+       ],
+       "layout": "AC-DEF-JL",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        31,
+        37
+       ],
+       "layout": "ABC-DEF-JKL",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        38,
+        51
+       ],
+       "layout": "ABC-DEF-JKL",
+       "pitch": 31,
+       "seat": "recliner",
+       "row_layout": {
+        "51": ".BC-DEF-JKL"
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Polaris A-DF-L / Y ABC-DEF-JKL lettering per seat-selection guides; row numbers approximated. 222-seat Elevated version not drawn."
+  },
+  "ua-320-150": {
+   "type": "Airbus A320",
+   "airline": "United",
+   "name": "United A320 (150 seats: 12F/42 Economy Plus/96Y)",
+   "years": "2013-",
+   "seats": 150,
+   "source": "united.com A320 page (12/138 seats, economy rows to 38); seatmaps.com 12F/42E+/96Y. Exact E+ rows inferred.",
+   "decks": [
+    {
+     "name": "Main deck",
+     "wing": [
+      12,
+      18
+     ],
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        3
+       ],
+       "layout": "AB-EF",
+       "pitch": 38,
+       "seat": "recliner"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": false,
+       "depth_in": 55
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        7,
+        13
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 35,
+       "seat": "recliner"
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        23,
+        38
+       ],
+       "layout": "ABC-DEF",
+       "pitch": 30,
+       "seat": "recliner"
+      },
+      {
+       "exit": true
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "R"
+        }
+       ],
+       "door": true,
+       "depth_in": 55
+      }
+     ]
+    }
+   ],
+   "note": "Economy Plus rows 7-13 and Economy rows 23-38 inferred from totals and United's row-38 maximum"
+  }
+ },
+ "use": {
+  "American|Boeing 777-200ER": [
+   {
+    "config": "aa-772-3cl",
+    "from": "2018-01-01",
+    "to": ""
+   }
+  ],
+  "Delta|Airbus A321neo": [
+   {
+    "config": "dl-32n-2022",
+    "from": "2018-01-01",
+    "to": ""
+   }
+  ],
+  "Delta|Airbus A330-900": [
+   {
+    "config": "dl-339-2019",
+    "from": "2019-01-01",
+    "to": ""
+   }
+  ],
+  "Delta|Airbus A350-900": [
+   {
+    "config": "dl-359-306",
+    "from": "2017-01-01",
+    "to": ""
+   }
+  ],
+  "Delta|Boeing 757-200": [
+   {
+    "config": "dl-752-75g",
+    "from": "2012-01-01",
+    "to": ""
+   },
+   {
+    "config": "dl-752-75s",
+    "from": "2014-01-01",
+    "to": ""
+   }
+  ],
+  "Piedmont (American Eagle)|Embraer ERJ-145": [
+   {
+    "config": "aa-e45-pdt",
+    "from": "2010-01-01",
+    "to": ""
+   }
+  ],
+  "Republic (Delta Connection)|Embraer 170/175": [
+   {
+    "config": "dl-e75-rpa",
+    "from": "2015-01-01",
+    "to": ""
+   }
+  ],
+  "United|Airbus A319": [
+   {
+    "config": "ua-319-126",
+    "from": "2013-01-01",
+    "to": ""
+   }
+  ],
+  "United|Airbus A321neo": [
+   {
+    "config": "ua-32n-200",
+    "from": "2018-01-01",
+    "to": ""
+   }
+  ],
+  "United|Boeing 737 MAX 9": [
+   {
+    "config": "ua-7m9-179",
+    "from": "2018-01-01",
+    "to": ""
+   }
+  ],
+  "United|Boeing 737-900": [
+   {
+    "config": "ua-739-179",
+    "from": "2013-01-01",
+    "to": ""
+   }
+  ],
+  "United|Boeing 777-300ER": [
+   {
+    "config": "ua-77w-366",
+    "from": "2016-01-01",
+    "to": "2019-06-30"
+   },
+   {
+    "config": "ua-77w-350",
+    "from": "2019-07-01",
+    "to": ""
+   }
+  ],
+  "United|Boeing 787-9": [
+   {
+    "config": "ua-789-257",
+    "from": "2019-01-01",
+    "to": ""
+   }
+  ],
+  "United|Airbus A320": [
+   {
+    "config": "ua-320-150",
+    "from": "2013-01-01",
+    "to": ""
+   }
+  ]
+ }
+}

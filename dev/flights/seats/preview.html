@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>seat maps</title>
+<style>body{font:12px system-ui;background:#e9edf2;margin:16px}figure{display:inline-block;vertical-align:top;margin:0 16px 16px 0;background:#fff;padding:8px}
+canvas{image-rendering:pixelated;display:block}figcaption{max-width:260px}</style>
+<div id="out"></div><script src="seatmap.js"></script><script>
+var Q=new URLSearchParams(location.search), file=Q.get('f')||'seatmaps.json', S=+(Q.get('s')||3), only=Q.get('only');
+Promise.all([fetch(file).then(r=>r.json()),fetch('_aircraft.json').then(r=>r.json()),fetch('cabins.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,A,C])=>{SeatMap.aircraft=A;SeatMap.cabins=C;Object.keys(D.configs).filter(k=>!only||k===only).forEach(k=>{var c=D.configs[k];
+ var r=SeatMap.draw(c,{mine:(Q.get('mine')||'').split(',').filter(Boolean),dark:Q.get('dark')=='1'});
+ r.canvas.style.width=r.canvas.width*S+'px';var f=document.createElement('figure');f.appendChild(r.canvas);
+ var n=r.seats.length;f.insertAdjacentHTML('beforeend','<figcaption><b>'+k+'</b> '+(c.name||'')+'<br>'+n+' seats drawn'+(c.seats?' / '+c.seats+' listed':'')+(c.seats&&c.seats!==n?' <b style=color:red>MISMATCH</b>':'')+'<br>fit: '+r.fit.map(f=>f.deck+' '+(f.fit_m>0?'+':'')+f.fit_m+' m'+(f.sourced?'':' (rough)')+(Math.abs(f.fit_m)>1.5?' <b style=color:red>OFF</b>':'')+(f.squeezed?' <b style=color:red>SQUEEZED</b>':'')).join(', ')+(r.outside.length?'<br><b style=color:red>OUTSIDE HULL: '+r.outside.join(' ')+'</b>':'')+(r.unplaced.length?'<br><b style=color:red>not on map: '+r.unplaced.map(u=>u.seat).join(' ')+'</b>':'')+'</figcaption>');
+ out.appendChild(f);});document.title='done';}).catch(e=>{document.title='done';document.body.insertAdjacentHTML('beforeend','<figcaption>ERROR '+e+' '+e.stack+'</figcaption>')});
+</script>

@@ -1,0 +1,184 @@
+{
+ "_about": "Published cabin lengths (m), for checking seat-map layouts. Only Airbus's own figures are used for the fit check; secondary-source and derived numbers are kept as unverified_cabin_m.",
+ "Boeing 717": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "not found",
+  "unverified_cabin_m": null
+ },
+ "Boeing 737-500": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "derived: Boeing 737-700 cabin 24.13 m + fuselage length difference (-2.6 m)",
+  "unverified_cabin_m": 21.53
+ },
+ "Boeing 737-700": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "AeroCorner spec table (secondary): cabin length 79 ft 2 in",
+  "unverified_cabin_m": 24.13
+ },
+ "Boeing 737-800": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "AeroCorner spec table (secondary): cabin length 98 ft 4 in",
+  "unverified_cabin_m": 29.97
+ },
+ "Boeing 737-900": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "derived: Boeing 737-800 cabin 29.97 m + fuselage length difference (+2.6 m)",
+  "unverified_cabin_m": 32.57
+ },
+ "Boeing 737 MAX 8": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "derived: Boeing 737-800 cabin 29.97 m + fuselage length difference (+0.0 m)",
+  "unverified_cabin_m": 29.97
+ },
+ "Boeing 737 MAX 9": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "derived: Boeing 737-800 cabin 29.97 m + fuselage length difference (+2.7 m)",
+  "unverified_cabin_m": 32.67
+ },
+ "Boeing 757-200": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "AeroCorner spec table (secondary): cabin length 125 ft 8 in",
+  "unverified_cabin_m": 38.3
+ },
+ "Boeing 777-200ER": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "AeroCorner spec table (secondary): cabin length 161 ft 1 in",
+  "unverified_cabin_m": 49.1
+ },
+ "Boeing 777-300ER": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "AeroCorner spec table (secondary): cabin length 194 ft 4 in",
+  "unverified_cabin_m": 59.24
+ },
+ "Boeing 787-8": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "derived: Boeing 787-9 cabin 56.0 m + fuselage length difference (-6.1 m)",
+  "unverified_cabin_m": 49.9
+ },
+ "Boeing 787-9": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "AeroCorner spec table (secondary): cabin length 183 ft 9 in",
+  "unverified_cabin_m": 56.0
+ },
+ "Boeing 787-10": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "derived: Boeing 787-9 cabin 56.0 m + fuselage length difference (+5.5 m)",
+  "unverified_cabin_m": 61.5
+ },
+ "Boeing 747-400": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "AeroCorner spec table (secondary): cabin length main cabin 187 ft 0 in; upper deck not found",
+  "unverified_cabin_m": 57.0
+ },
+ "Airbus A220-300": {
+  "cabin_m": 27.5,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "Airbus A220-300 page, Dimensions: cabin length 27.5 m (90ft 3in)"
+ },
+ "Airbus A319": {
+  "cabin_m": 23.78,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "Airbus A319 spec page (via search result): cabin length"
+ },
+ "Airbus A320": {
+  "cabin_m": 27.51,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "Airbus A320 spec page (via search result): cabin length"
+ },
+ "Airbus A321": {
+  "cabin_m": 34.44,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "Airbus A321 spec page (via search result): cabin length"
+ },
+ "Airbus A321neo": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "Same fuselage as A321ceo; Airbus A321 page cabin length (neo page not fetched)",
+  "unverified_cabin_m": 34.44
+ },
+ "Airbus A330-300": {
+  "cabin_m": 50.36,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "Airbus A330-300 page, Dimensions: cabin length"
+ },
+ "Airbus A330-900": {
+  "cabin_m": 50.36,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "Airbus A330-900 page, Dimensions: cabin length"
+ },
+ "Airbus A350-900": {
+  "cabin_m": 51.04,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "Airbus A350-900 page, Dimensions: cabin length"
+ },
+ "Airbus A350-1000": {
+  "cabin_m": 58.03,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "Airbus A350-1000 page, Dimensions: cabin length"
+ },
+ "Airbus A380-800": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "AeroCorner/Airbus facts: cabin length 49.90 m (single figure, both decks); upper deck usable 44.93 m per Wikipedia seat-configurations (via search)",
+  "unverified_cabin_m": 49.9
+ },
+ "Embraer ERJ-145": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "AeroCorner spec table (secondary): cabin length 54 ft 1 in (Amelia fact sheet gives 16.34 m)",
+  "unverified_cabin_m": 16.49
+ },
+ "Embraer 170/175": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "AeroCorner/Airport Technology (E175): cabin length 69 ft 7 in",
+  "unverified_cabin_m": 21.2
+ },
+ "Embraer E190": {
+  "cabin_m": null,
+  "upper_cabin_m": null,
+  "cockpit_m": null,
+  "source": "AeroCorner spec table (secondary): cabin length 84 ft 6 in",
+  "unverified_cabin_m": 25.76
+ }
+}

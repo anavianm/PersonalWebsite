@@ -1,0 +1,249 @@
+{
+ "configs": {
+  "t-789": {
+   "type": "Boeing 787-9",
+   "airline": "Test",
+   "name": "test 787-9",
+   "decks": [
+    {
+     "name": "Main deck",
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "closet",
+         "pos": "R"
+        }
+       ],
+       "door": true
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        1,
+        6
+       ],
+       "layout": "A-DG-K",
+       "pitch": 60,
+       "seat": "flat"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true
+      },
+      {
+       "cabin": "W",
+       "rows": [
+        7,
+        9
+       ],
+       "layout": "AB-DEF-JK",
+       "pitch": 38
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        }
+       ],
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        17,
+        30
+       ],
+       "layout": "ABC-DEF-HJK",
+       "pitch": 31,
+       "skip": []
+      },
+      {
+       "exit": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        31,
+        44
+       ],
+       "layout": "ABC-DEF-HJK",
+       "pitch": 31,
+       "row_layout": {
+        "44": ".BC-DEF-HJ."
+       }
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true
+      }
+     ]
+    }
+   ]
+  },
+  "t-380": {
+   "type": "Airbus A380-800",
+   "airline": "Test",
+   "name": "test A380",
+   "decks": [
+    {
+     "name": "Main deck",
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "stairs",
+         "pos": "C"
+        },
+        {
+         "kind": "galley",
+         "pos": "L"
+        }
+       ],
+       "door": true
+      },
+      {
+       "cabin": "F",
+       "rows": [
+        1,
+        3
+       ],
+       "layout": "A-EF-K",
+       "seat": "suite"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        28,
+        40
+       ],
+       "layout": "ABC-DEFG-HJK"
+      },
+      {
+       "block": [
+        {
+         "kind": "galley",
+         "pos": "C"
+        }
+       ],
+       "door": true
+      },
+      {
+       "cabin": "Y",
+       "rows": [
+        41,
+        60
+       ],
+       "layout": "ABC-DEFG-HJK"
+      },
+      {
+       "block": [
+        {
+         "kind": "lav",
+         "pos": "L"
+        },
+        {
+         "kind": "galley",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "R"
+        }
+       ],
+       "door": true
+      }
+     ]
+    },
+    {
+     "name": "Upper deck",
+     "no_cockpit": true,
+     "offset": 20,
+     "sections": [
+      {
+       "block": [
+        {
+         "kind": "stairs",
+         "pos": "C"
+        }
+       ]
+      },
+      {
+       "cabin": "J",
+       "rows": [
+        7,
+        26
+       ],
+       "layout": "A-DE-K",
+       "seat": "flat"
+      },
+      {
+       "block": [
+        {
+         "kind": "stairs",
+         "pos": "C"
+        },
+        {
+         "kind": "lav",
+         "pos": "L"
+        }
+       ]
+      }
+     ],
+     "offset_m": 7,
+     "length_m": 50,
+     "width_m": 5.9
+    }
+   ]
+  }
+ },
+ "use": {}
+}
