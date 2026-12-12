@@ -1,74 +1,1215 @@
 {
   "_about": "Public specs for each vehicle in TrainSprite.list(), shown in the ride panel and in Stats. Speeds are maximum service speeds; 'formation' is the usual train length on the line ridden. null = not stated by the sources. Generic entries (Train, Bus, Coach bus) have no specs.",
   "Shinkansen N700": {
-    "kind": "train", "model": "N700 series Shinkansen (N700A / N700S)",
+    "kind": "train",
+    "model": "N700 series Shinkansen (N700A / N700S)",
     "builder": "Hitachi, Kawasaki Heavy Industries, Kinki Sharyo, Nippon Sharyo",
-    "in_service": "2007", "max_kmh": 300, "max_mph": 186, "speed_note": "285 km/h (177 mph) on the Tōkaidō Shinkansen, 300 km/h on the San'yō",
-    "formation": 16, "car_length": "25 m (end cars 27.35 m)", "seats": 1323,
-    "power": "25 kV 60 Hz AC overhead", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/N700_Series_Shinkansen", "https://ja.wikipedia.org/wiki/新幹線N700系電車"]
+    "in_service": "2007",
+    "max_kmh": 300,
+    "max_mph": 186,
+    "speed_note": "285 km/h (177 mph) on the Tōkaidō Shinkansen, 300 km/h on the San'yō",
+    "formation": 16,
+    "car_length": "25 m (end cars 27.35 m)",
+    "seats": 1323,
+    "power": "25 kV 60 Hz AC overhead",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/N700_Series_Shinkansen",
+      "https://ja.wikipedia.org/wiki/新幹線N700系電車"
+    ]
   },
   "Shinkansen E7": {
-    "kind": "train", "model": "E7 series Shinkansen",
+    "kind": "train",
+    "model": "E7 series Shinkansen",
     "builder": "Hitachi, Kawasaki, J-TREC",
-    "in_service": "2014", "max_kmh": 275, "max_mph": 171, "speed_note": "275 km/h on the Jōetsu Shinkansen (since 2023), 260 km/h (160 mph) on the Hokuriku",
-    "formation": 12, "car_length": "25 m (end cars 26 m)", "seats": 934,
-    "power": "25 kV 50/60 Hz AC overhead", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/E7_series"]
+    "in_service": "2014",
+    "max_kmh": 275,
+    "max_mph": 171,
+    "speed_note": "275 km/h on the Jōetsu Shinkansen (since 2023), 260 km/h (160 mph) on the Hokuriku",
+    "formation": 12,
+    "car_length": "25 m (end cars 26 m)",
+    "seats": 934,
+    "power": "25 kV 50/60 Hz AC overhead",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/E7_series"
+    ]
   },
   "Amtrak Northeast Regional": {
-    "kind": "train", "model": "Siemens ACS-64 locomotive + Amfleet I cars",
+    "kind": "train",
+    "model": "Siemens ACS-64 locomotive + Amfleet I cars",
     "builder": "Siemens (ACS-64), Budd (Amfleet I)",
-    "in_service": "1975 (Amfleet I), 2014 (ACS-64)", "max_kmh": 201, "max_mph": 125, "speed_note": null,
-    "formation": "1 locomotive + 9–11 cars (business, café, 7–9 coaches)", "car_length": "26.01 m (Amfleet I), locomotive 20.32 m", "seats": "72 per coach, 62 per business car",
-    "power": "12 kV 25 Hz / 12.5 kV 60 Hz / 25 kV 60 Hz AC overhead", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/Siemens_ACS-64", "https://en.wikipedia.org/wiki/Amfleet", "https://en.wikipedia.org/wiki/Northeast_Regional"]
+    "in_service": "1975 (Amfleet I), 2014 (ACS-64)",
+    "max_kmh": 201,
+    "max_mph": 125,
+    "speed_note": null,
+    "formation": "1 locomotive + 9–11 cars (business, café, 7–9 coaches)",
+    "car_length": "26.01 m (Amfleet I), locomotive 20.32 m",
+    "seats": "72 per coach, 62 per business car",
+    "power": "12 kV 25 Hz / 12.5 kV 60 Hz / 25 kV 60 Hz AC overhead",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Siemens_ACS-64",
+      "https://en.wikipedia.org/wiki/Amfleet",
+      "https://en.wikipedia.org/wiki/Northeast_Regional"
+    ]
   },
   "NJ Transit Multilevel": {
-    "kind": "train", "model": "Bombardier MultiLevel Coach",
+    "kind": "train",
+    "model": "Bombardier MultiLevel Coach",
     "builder": "Bombardier (Alstom since 2021)",
-    "in_service": "2006", "max_kmh": 177, "max_mph": 110, "speed_note": null,
-    "formation": null, "car_length": "25.91 m", "seats": "127–142 per car",
-    "power": "Locomotive-hauled; 12 kV 25 Hz AC overhead on the Northeast Corridor", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/Bombardier_MultiLevel_Coach"]
+    "in_service": "2006",
+    "max_kmh": 177,
+    "max_mph": 110,
+    "speed_note": null,
+    "formation": null,
+    "car_length": "25.91 m",
+    "seats": "127–142 per car",
+    "power": "Locomotive-hauled; 12 kV 25 Hz AC overhead on the Northeast Corridor",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Bombardier_MultiLevel_Coach"
+    ]
   },
   "LIRR M7": {
-    "kind": "train", "model": "Bombardier M7 EMU",
+    "kind": "train",
+    "model": "Bombardier M7 EMU",
     "builder": "Bombardier",
-    "in_service": "2002", "max_kmh": 129, "max_mph": 80, "speed_note": "designed for 100 mph (161 km/h)",
-    "formation": "married pairs", "car_length": "25.91 m", "seats": "101–110 per car",
-    "power": "750 V DC third rail", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/M7_(railcar)"]
+    "in_service": "2002",
+    "max_kmh": 129,
+    "max_mph": 80,
+    "speed_note": "designed for 100 mph (161 km/h)",
+    "formation": "married pairs",
+    "car_length": "25.91 m",
+    "seats": "101–110 per car",
+    "power": "750 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/M7_(railcar)"
+    ]
   },
   "Heathrow Express Class 387": {
-    "kind": "train", "model": "British Rail Class 387/1 Electrostar",
+    "kind": "train",
+    "model": "British Rail Class 387/1 Electrostar",
     "builder": "Bombardier, Derby",
-    "in_service": "2020 (Heathrow Express)", "max_kmh": 177, "max_mph": 110, "speed_note": null,
-    "formation": 4, "car_length": "20.39 m", "seats": null,
-    "power": "25 kV 50 Hz AC overhead (750 V DC third-rail capable)", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/British_Rail_Class_387", "https://en.wikipedia.org/wiki/Heathrow_Express"]
+    "in_service": "2020 (Heathrow Express)",
+    "max_kmh": 177,
+    "max_mph": 110,
+    "speed_note": null,
+    "formation": 4,
+    "car_length": "20.39 m",
+    "seats": null,
+    "power": "25 kV 50 Hz AC overhead (750 V DC third-rail capable)",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/British_Rail_Class_387",
+      "https://en.wikipedia.org/wiki/Heathrow_Express"
+    ]
   },
   "Greyhound coach": {
-    "kind": "bus", "model": "MCI D4505", "maker": "Motor Coach Industries",
-    "in_service": "2005", "length": "45 ft (13.7 m)", "seats": "50–61", "axles": 3,
-    "sources": ["https://en.wikipedia.org/wiki/MCI_D-Series"]
+    "kind": "bus",
+    "model": "MCI D4505",
+    "maker": "Motor Coach Industries",
+    "in_service": "2005",
+    "length": "45 ft (13.7 m)",
+    "seats": "50–61",
+    "axles": 3,
+    "sources": [
+      "https://en.wikipedia.org/wiki/MCI_D-Series"
+    ]
   },
   "FlixBus coach": {
-    "kind": "bus", "model": "45 ft motorcoach (varies by FlixBus partner; MCI J4500 class)", "maker": "varies by partner",
-    "in_service": null, "length": "45 ft (13.7 m)", "seats": "up to 60", "axles": 3,
-    "sources": ["https://en.wikipedia.org/wiki/MCI_J-Series"]
+    "kind": "bus",
+    "model": "45 ft motorcoach (varies by FlixBus partner; MCI J4500 class)",
+    "maker": "varies by partner",
+    "in_service": null,
+    "length": "45 ft (13.7 m)",
+    "seats": "up to 60",
+    "axles": 3,
+    "sources": [
+      "https://en.wikipedia.org/wiki/MCI_J-Series"
+    ]
   },
   "CoachRun coach": {
-    "kind": "bus", "model": "45 ft motorcoach (partner operators; MCI J4500 class)", "maker": "varies by partner",
-    "in_service": null, "length": "45 ft (13.7 m)", "seats": "up to 60", "axles": 3,
-    "sources": ["https://en.wikipedia.org/wiki/MCI_J-Series"]
+    "kind": "bus",
+    "model": "45 ft motorcoach (partner operators; MCI J4500 class)",
+    "maker": "varies by partner",
+    "in_service": null,
+    "length": "45 ft (13.7 m)",
+    "seats": "up to 60",
+    "axles": 3,
+    "sources": [
+      "https://en.wikipedia.org/wiki/MCI_J-Series"
+    ]
   },
   "Highway bus (Nishitetsu)": {
-    "kind": "bus", "model": "Hino S'elega high-decker", "maker": "Hino Motors (J-Bus)",
-    "in_service": "1990", "length": "12 m", "seats": null, "axles": null,
-    "sources": ["https://en.wikipedia.org/wiki/Hino_S%27elega"]
+    "kind": "bus",
+    "model": "Hino S'elega high-decker",
+    "maker": "Hino Motors (J-Bus)",
+    "in_service": "1990",
+    "length": "12 m",
+    "seats": null,
+    "axles": null,
+    "sources": [
+      "https://en.wikipedia.org/wiki/Hino_S%27elega"
+    ]
   },
-  "Coach bus": { "kind": "bus", "generic": true },
-  "Train": { "kind": "train", "generic": true },
-  "Bus": { "kind": "bus", "generic": true }
+  "Coach bus": {
+    "kind": "bus",
+    "generic": true
+  },
+  "Train": {
+    "kind": "train",
+    "generic": true
+  },
+  "Bus": {
+    "kind": "bus",
+    "generic": true
+  },
+  "Fukuoka Subway 1000N series": {
+    "kind": "train",
+    "model": "Fukuoka City Subway 1000N series (refurbished 1000 series)",
+    "builder": "Kawasaki / Hitachi / Kinki Sharyo",
+    "in_service": "1981 (refurbished as 1000N 1997-2004)",
+    "max_kmh": 90,
+    "max_mph": 56,
+    "speed_note": "service speed on the subway",
+    "formation": 6,
+    "car_length": "20.5 m (cab cars), 20 m (intermediate)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Fukuoka_Subway_1000_series",
+      "https://ja.wikipedia.org/wiki/福岡市交通局1000系電車"
+    ]
+  },
+  "Fukuoka Subway 2000N series": {
+    "kind": "train",
+    "model": "Fukuoka City Subway 2000N series (renewed 2000 series)",
+    "builder": "Kawasaki / Hitachi / Kinki Sharyo",
+    "in_service": "1993 (renewed as 2000N from 2021)",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": "design speed; lower in service",
+    "formation": 6,
+    "car_length": "20.5 m (cab cars), 20 m (intermediate)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Fukuoka_Subway_2000_series",
+      "https://ja.wikipedia.org/wiki/福岡市交通局2000系電車"
+    ]
+  },
+  "Fukuoka Subway 4000 series": {
+    "kind": "train",
+    "model": "Fukuoka City Subway 4000 series",
+    "builder": "Kawasaki Heavy Industries",
+    "in_service": "2024",
+    "max_kmh": 85,
+    "max_mph": 53,
+    "speed_note": "85 km/h on JR Chikuhi Line, 75 km/h on subway lines; design 110 km/h",
+    "formation": 6,
+    "car_length": "20.435 m (cab cars), 20 m (intermediate)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Fukuoka_Subway_4000_series",
+      "https://ja.wikipedia.org/wiki/福岡市交通局4000系電車"
+    ]
+  },
+  "JR Kyushu 303 series": {
+    "kind": "train",
+    "model": "JR Kyushu 303 series",
+    "builder": null,
+    "in_service": "2000",
+    "max_kmh": 85,
+    "max_mph": 53,
+    "speed_note": "service speed; design 110 km/h",
+    "formation": 6,
+    "car_length": "20.25 m (cab cars), 20 m (intermediate)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/303_series",
+      "https://ja.wikipedia.org/wiki/JR九州303系電車"
+    ]
+  },
+  "JR Kyushu 305 series": {
+    "kind": "train",
+    "model": "JR Kyushu 305 series",
+    "builder": "Hitachi (Kudamatsu)",
+    "in_service": "2015",
+    "max_kmh": 85,
+    "max_mph": 53,
+    "speed_note": "service speed; design 110 km/h",
+    "formation": 6,
+    "car_length": "20.25 m (cab cars), 20 m (intermediate)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/305_series",
+      "https://ja.wikipedia.org/wiki/JR九州305系電車"
+    ]
+  },
+  "JR Kyushu 103-1500 series": {
+    "kind": "train",
+    "model": "JNR/JR Kyushu 103-1500 series",
+    "builder": "Kawasaki / Hitachi",
+    "in_service": "1982",
+    "max_kmh": null,
+    "max_mph": null,
+    "speed_note": null,
+    "formation": 6,
+    "car_length": "20 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/103_series",
+      "https://ja.wikipedia.org/wiki/国鉄103系電車",
+      "https://jrrollingstock.travel.coocan.jp/Urban/103-1500~en.html"
+    ]
+  },
+  "Nishitetsu 600 series": {
+    "kind": "train",
+    "model": "Nishitetsu 600 series (2nd generation)",
+    "builder": "Nishi-Nippon Railroad / Kinki Sharyo",
+    "in_service": "1962",
+    "max_kmh": null,
+    "max_mph": null,
+    "speed_note": null,
+    "formation": 2,
+    "car_length": "about 19 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄貝塚線",
+      "https://trafficnews.jp/post/565424",
+      "https://en.wikipedia.org/wiki/Nishitetsu_Kaizuka_Line"
+    ]
+  },
+  "Nishitetsu 7050 series": {
+    "kind": "train",
+    "model": "Nishitetsu 7050 series",
+    "builder": "Kawasaki / Kinki Sharyo (7000 series minor change)",
+    "in_service": "2003 (on the Kaizuka Line from 2026)",
+    "max_kmh": null,
+    "max_mph": null,
+    "speed_note": null,
+    "formation": 2,
+    "car_length": "19.5 m",
+    "seats": 130,
+    "power": "1500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄7000形電車",
+      "https://ja.wikipedia.org/wiki/西鉄貝塚線",
+      "https://en.wikipedia.org/wiki/Nishitetsu_Kaizuka_Line"
+    ],
+    "sprite_refs": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E9%89%847050%E5%BD%A27152F.jpg",
+        "photographer": "ぬさく (Nusaku)",
+        "licence": "CC BY 4.0",
+        "date": "2026-10-03",
+        "use": "7152F in the 2026 Kaizuka Line oxide-yellow livery; lead car rectified"
+      }
+    ]
+  },
+  "Nishitetsu 313 series": {
+    "kind": "train",
+    "model": "Nishitetsu 313 series",
+    "builder": "Kinki Sharyo",
+    "in_service": "1952 (Kaizuka/Miyajidake Line 1977-2015)",
+    "max_kmh": null,
+    "max_mph": null,
+    "speed_note": null,
+    "formation": 2,
+    "car_length": "18 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄313形電車",
+      "https://ja.wikipedia.org/wiki/西鉄貝塚線"
+    ]
+  },
+  "Nishitetsu 5000 series": {
+    "kind": "train",
+    "model": "Nishitetsu 5000 series",
+    "builder": "Kinki Sharyo, Kawasaki and others",
+    "in_service": "1975",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": "3 or 4",
+    "car_length": "19.5 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄5000形電車"
+    ]
+  },
+  "Nishitetsu 6000 series": {
+    "kind": "train",
+    "model": "Nishitetsu 6000 / 6050 series",
+    "builder": "Kinki Sharyo, Kawasaki",
+    "in_service": "1993",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": "3 or 4",
+    "car_length": "19.5 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Nishitetsu_6000_series",
+      "https://ja.wikipedia.org/wiki/西鉄6000形電車"
+    ]
+  },
+  "Nishitetsu 3000 series": {
+    "kind": "train",
+    "model": "Nishitetsu 3000 series",
+    "builder": "Kinki Sharyo, Kawasaki",
+    "in_service": "2006",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": "2, 3 or 5",
+    "car_length": "19.5 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Nishitetsu_3000_series",
+      "https://ja.wikipedia.org/wiki/西鉄3000形電車"
+    ]
+  },
+  "Nishitetsu 9000 series": {
+    "kind": "train",
+    "model": "Nishitetsu 9000 series",
+    "builder": "Kawasaki Heavy Industries",
+    "in_service": "2017",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": "2 or 3",
+    "car_length": "19.5 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Nishitetsu_9000_series",
+      "https://ja.wikipedia.org/wiki/西鉄9000形電車"
+    ]
+  },
+  "Nishitetsu 8000 series Tabito": {
+    "kind": "train",
+    "model": "Nishitetsu 8000 series, 'Tabito' sightseeing set 8051",
+    "builder": "Kawasaki Heavy Industries",
+    "in_service": "1989 (Tabito 2014-2017)",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": 6,
+    "car_length": "19.5 m (end cars 19.7 m)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Nishitetsu_8000_series",
+      "https://ja.wikipedia.org/wiki/西鉄8000形電車"
+    ]
+  },
+  "Nishitetsu 3000 series Tabito": {
+    "kind": "train",
+    "model": "Nishitetsu 3000 series, 'Tabito' sightseeing set 3010F",
+    "builder": "Kinki Sharyo, Kawasaki",
+    "in_service": "2017",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": 5,
+    "car_length": "19.5 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄3000形電車",
+      "https://trafficnews.jp/post/78392",
+      "https://commons.wikimedia.org/wiki/File:Nishitetsu_EMU_3010F_Tabito.jpg"
+    ]
+  },
+  "NYC Subway R62": {
+    "kind": "train",
+    "model": "Kawasaki R62",
+    "builder": "Kawasaki Heavy Industries",
+    "in_service": "1985",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "typical IRT line speed limit 55 mph (89 km/h)",
+    "livery_note": "Unpainted stainless steel, dull and weathered, two thin white pinstripes, orange strip under the number plate (3 and 4 trains, later 1 train, 2000-2026)",
+    "formation": "fixed multi-car sets of married units",
+    "car_length": "15.65 m (51 ft 4 in)",
+    "seats": "about 40-44 per car (longitudinal benches)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R62_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?140255",
+      "https://www.nycsubway.org/perl/show?133140"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?140255 (car 1413, photo Brian Lee 2013; traced side photo, used as personal tracing reference only)",
+      "https://www.nycsubway.org/perl/show?133140 (car 1303, J. Dooley 2012; detail)"
+    ]
+  },
+  "NYC Subway R62A": {
+    "kind": "train",
+    "model": "Bombardier R62A",
+    "builder": "Bombardier Transportation",
+    "in_service": "1985",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "typical IRT line speed limit 55 mph (89 km/h)",
+    "livery_note": "Unpainted stainless steel, two white pinstripes, purple strip under the number plate (7 line; also 1, 6, S lines, 2000-2026)",
+    "formation": "fixed multi-car sets of married units",
+    "car_length": "15.65 m (51 ft 4 in)",
+    "seats": "about 40-44 per car (longitudinal benches)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R62A_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?100093",
+      "https://www.nycsubway.org/perl/show?91071"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?100093 (car 1983, Glenn L. Rowe 2009; traced cab car)",
+      "https://www.nycsubway.org/perl/show?91071 (car 2082, Glenn L. Rowe 2008; detail)"
+    ]
+  },
+  "NYC Subway R142": {
+    "kind": "train",
+    "model": "Bombardier R142",
+    "builder": "Bombardier Transportation",
+    "in_service": "2000",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "typical IRT line speed limit 55 mph (89 km/h)",
+    "livery_note": "Bright smooth stainless steel, two dark-maroon bars near the cab end of each car, red lower cab corners (2 and 5 trains, 2000-2026)",
+    "formation": "fixed multi-car sets of married units",
+    "car_length": "15.65 m (51 ft 4 in)",
+    "seats": "about 40-44 per car (longitudinal benches)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R142_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?131210",
+      "https://www.nycsubway.org/perl/show?83406"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?131210 (car 6525, J. Dooley 2011; traced side photo)",
+      "https://www.nycsubway.org/perl/show?83406 (6322/6323), /perl/show?83408 (6708/6709) (detail)"
+    ]
+  },
+  "NYC Subway R142A": {
+    "kind": "train",
+    "model": "Kawasaki R142A",
+    "builder": "Kawasaki Heavy Industries (Rail Car, Inc.)",
+    "in_service": "2000",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "typical IRT line speed limit 55 mph (89 km/h)",
+    "livery_note": "Stainless steel with grey-to-red gradient stripe pieces near the cab end, red lower cab corners (4, 6 and the 42nd Street Shuttle, 2000-2026)",
+    "formation": "fixed multi-car sets of married units",
+    "car_length": "15.65 m (51 ft 4 in)",
+    "seats": "about 40-44 per car (longitudinal benches)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R142A_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?130875",
+      "https://www.nycsubway.org/perl/show?128400"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?130875 (car 7507, J. Dooley 2012; traced)",
+      "https://www.nycsubway.org/perl/show?128400 (7506/7507; stripe detail)"
+    ]
+  },
+  "NYC Subway R188": {
+    "kind": "train",
+    "model": "Kawasaki R188 (R142A conversion)",
+    "builder": "Kawasaki Heavy Industries, converted by Kawasaki/Alstom",
+    "in_service": "2013",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "typical IRT line speed limit 55 mph (89 km/h)",
+    "livery_note": "Stainless steel with a single dark-red band near the cab end of each car, purple 7 bullet (7 line, 2013-2026)",
+    "formation": "fixed multi-car sets of married units",
+    "car_length": "15.65 m (51 ft 4 in)",
+    "seats": "about 40-44 per car (longitudinal benches)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R188_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?145636",
+      "https://www.nycsubway.org/perl/show?145630"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?145636 (car 7812, J. Dooley 2015; traced)",
+      "https://www.nycsubway.org/perl/show?145630 (7819), /perl/show?145638 (7815/7816) (stripe and end detail)"
+    ]
+  },
+  "NYC Subway R26": {
+    "kind": "train",
+    "model": "ACF R26 (IRT A Division)",
+    "builder": "American Car and Foundry",
+    "in_service": "1959 (passenger service to 2002)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "semi-married pairs",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "44 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red (mineral red, silver roof, black skirt), the look of its 2000-2002 service",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R26_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?131386",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r26.jpg",
+      "https://commons.wikimedia.org/wiki/File:MTA_NYC_Subway_ACF_R26_cars_7774-7775.jpg"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?131386 (sprite photo: R-26 7775, John Dooley, 2011)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r26.jpg (NYCT car datasheet, side elevation)",
+      "https://commons.wikimedia.org/wiki/File:MTA_NYC_Subway_ACF_R26_cars_7774-7775.jpg (sprite photo; Mtattrain, CC BY-SA 4.0)"
+    ]
+  },
+  "NYC Subway R28": {
+    "kind": "train",
+    "model": "ACF R28 (IRT A Division)",
+    "builder": "American Car and Foundry",
+    "in_service": "1960 (passenger service to 2002)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "semi-married pairs",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "44 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red; graffiti-covered car 7926 (2001) photographed, red/skirt colours from it and from clean 7924",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R28_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?12161",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r28.jpg",
+      "https://commons.wikimedia.org/wiki/File:NYC7926-2.jpeg"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?12161 (sprite photo: R-28 7926, J. Dresner, 2001)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r28.jpg (NYCT car datasheet)",
+      "https://commons.wikimedia.org/wiki/File:NYC7926-2.jpeg (sprite photo; JeremyA, CC BY-SA 4.0)"
+    ]
+  },
+  "NYC Subway R29": {
+    "kind": "train",
+    "model": "St. Louis R29 (IRT A Division)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1962 (passenger service to 2002)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "married pairs",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "44 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red, 2000-2002 look; no side-on red R29 photo found, strip is from R29s in tan primer (Commons) and the NYCT datasheet, red taken from sister cars",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R29/R99_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r29.jpg",
+      "https://commons.wikimedia.org/wiki/File:R29s_at_Concourse_Yard.jpg"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r29.jpg (NYCT car datasheet)",
+      "https://commons.wikimedia.org/wiki/File:R29s_at_Concourse_Yard.jpg (sprite photo; Tdorante10, CC BY-SA 4.0)"
+    ]
+  },
+  "NYC Subway R33": {
+    "kind": "train",
+    "model": "St. Louis R33 Main Line (IRT A Division)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1962 (passenger service to 2003)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "married pairs",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "45 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red, 1986-2003 (earlier schemes: MTA silver/blue, all white, Kale Green)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R33_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?37917",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r33.jpg",
+      "https://commons.wikimedia.org/wiki/File:NYC_Subway_R33_9075_on_display_at_Queens_Boro_Hall.jpg"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?37917 (sprite photo: R-33 8913, Mark W., 2003)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r33.jpg (NYCT car datasheet)",
+      "https://commons.wikimedia.org/wiki/File:NYC_Subway_R33_9075_on_display_at_Queens_Boro_Hall.jpg (sprite photo; Error46146 (en.wikipedia), CC BY 3.0)"
+    ]
+  },
+  "NYC Subway R33S": {
+    "kind": "train",
+    "model": "St. Louis R33S \"World's Fair\" (IRT A Division)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1963 (passenger service to 2003)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "single-unit cars (42nd St Shuttle)",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "44 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red from the mid-1980s overhaul to 2003 (delivered in turquoise Bluebird colours)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R33S_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?4054",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet036-r33wf.jpg",
+      "https://commons.wikimedia.org/wiki/File:R33WF.jpg"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?4054 (sprite photo: R-33 World's Fair 9327, Salaam Allah, 2002)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet036-r33wf.jpg (NYCT car drawing)",
+      "https://commons.wikimedia.org/wiki/File:R33WF.jpg (sprite photo; Pacific Coast Highway (en.wikipedia), public domain)"
+    ]
+  },
+  "NYC Subway R36": {
+    "kind": "train",
+    "model": "St. Louis R36 (IRT A Division)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1963 (passenger service to 2003)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "married pairs",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "44 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red (Flushing Line 7 until 2003); the 1964 World's Fair cars wore turquoise/white originally",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R36_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?4075",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r36wf.jpg",
+      "https://commons.wikimedia.org/wiki/File:R36_9586.jpg"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?4075 (sprite photo: R-36 World's Fair 9349, Paul Polischuk, 1999)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r36wf.jpg (NYCT car datasheet)",
+      "https://commons.wikimedia.org/wiki/File:R36_9586.jpg (sprite photo; Kidfly182, CC BY 4.0)"
+    ]
+  },
+  "NYC Subway R32": {
+    "kind": "train",
+    "model": "R32 (Budd 'Brightliner')",
+    "builder": "Budd Company",
+    "in_service": "1964 (retired from NYC Subway service January 2022)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "married pairs",
+    "car_length": "18.35 m (60 ft 2.5 in over anticlimbers)",
+    "seats": "50 per car",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted fully corrugated stainless steel, as in passenger service 2000-2022 (late overhauled cars; no stripe)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R32_(New_York_City_Subway_car)",
+      "https://commons.wikimedia.org/wiki/File:NYCT_8234_(7952157202).jpg",
+      "https://www.nycsubway.org/wiki/R-32_(Budd,_1964)"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:NYCT_8234_(7952157202).jpg (photo, MTA, CC BY 2.0)",
+      "NYCT drawing sheet-r32.jpg (door pitch 14'-7\", 60'-2.5\" over anticlimbers)",
+      "https://commons.wikimedia.org/wiki/File:NYCT_8234_(7952157202).jpg (full side of a car body, MTA, CC BY 2.0)"
+    ]
+  },
+  "NYC Subway R38": {
+    "kind": "train",
+    "model": "R38",
+    "builder": "St. Louis Car Company",
+    "in_service": "1966 (retired March 2009)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "married pairs",
+    "car_length": "18.35 m (60 ft 2.5 in over anticlimbers)",
+    "seats": "50 per car",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel with corrugated lower band, 1990s-2009 look with MTA roundel and flag",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R38_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/wiki/R-38_(St._Louis_Car)"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/wiki/R-38_(St._Louis_Car) side photo r38side.jpg (R-38 4118, full length, rectified) + NYCT drawing sheet-r38.jpg"
+    ]
+  },
+  "NYC Subway R40": {
+    "kind": "train",
+    "model": "R40 / R40A (slant-ended)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1968 (retired August 2009)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "married pairs",
+    "car_length": "18.35 m (60 ft 2.5 in over anticlimbers)",
+    "seats": "44 per car",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, slanted fibreglass cab ends ('Slants'), corrugated lower band",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R40_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/wiki/R-40_--_R-40M_(St._Louis_Car)",
+      "https://www.nycsubway.org/perl/show?5254"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?5254 (R40 4427 body, full length, rectified; photo credit on page) + NYCT drawing sheet-r40slant.jpg"
+    ]
+  },
+  "NYC Subway R40M": {
+    "kind": "train",
+    "model": "R40M (straight-ended R40A)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1969 (retired 2009)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "married pairs",
+    "car_length": "18.35 m (60 ft 2.5 in over anticlimbers)",
+    "seats": "44 per car",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, same body as the slant R40 but a flat cab end",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R40_(New_York_City_Subway_car)",
+      "https://commons.wikimedia.org/wiki/File:NYC_Subway_R40M_4539.jpg",
+      "https://www.nycsubway.org/wiki/R-40_--_R-40M_(St._Louis_Car)",
+      "https://commons.wikimedia.org/wiki/File:R40M_4511.jpg"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:NYC_Subway_R40M_4539.jpg (front)",
+      "https://commons.wikimedia.org/wiki/File:R40M_4511.jpg (R40M cab end, rectified) joined to the R40 body photo above; NYCT drawing sheet-r40m.jpg (same body/door layout as R42)"
+    ]
+  },
+  "NYC Subway R42": {
+    "kind": "train",
+    "model": "R42",
+    "builder": "St. Louis Car Company",
+    "in_service": "1969 (retired February 2020)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "married pairs",
+    "car_length": "18.35 m (60 ft 2.5 in over anticlimbers)",
+    "seats": "44 per car",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, corrugated lower band, 1990s-2020 look",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R42_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/wiki/R-42_(St._Louis_Car)",
+      "https://www.nycsubway.org/perl/show?144559"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?144559 (R42 4572 full length, J. Dooley, rectified) + NYCT drawing sheet-r42.jpg"
+    ]
+  },
+  "NYC Subway R44": {
+    "kind": "train",
+    "model": "R44",
+    "builder": "St. Louis Car Company",
+    "in_service": "1971 (NYC Subway service ended September 2010)",
+    "max_kmh": 97,
+    "max_mph": 60,
+    "speed_note": "service speed 55-60 mph (test 87.75 mph)",
+    "formation": "4-car sets (NYC Subway)",
+    "car_length": "22.8 m (74 ft 8.5 in over anticlimbers)",
+    "seats": "72 (A car) / 76 (B car)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel with fibreglass bonnet ends (NYC Subway 2000-2010)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R44_(New_York_City_Subway_car)",
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg",
+      "https://www.nycsubway.org/wiki/R-44_(St._Louis,_1971-1973)"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (side photo of the same type, Mtattrain, CC BY-SA 4.0)",
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (full length, Mtattrain, CC BY-SA 4.0, rectified) + NYCT drawing sheet-r44.jpg"
+    ]
+  },
+  "Staten Island Railway R44": {
+    "kind": "train",
+    "model": "R44 (Staten Island Railway)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1973 on the SIR (being replaced by R211S from 2024)",
+    "max_kmh": 97,
+    "max_mph": 60,
+    "speed_note": "service speed 55-60 mph",
+    "formation": "single cars (coupled into 2-6 car trains)",
+    "car_length": "22.8 m (74 ft 8.5 in over anticlimbers)",
+    "seats": "72 (A car) / 76 (B car)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Stainless steel with the Staten Island Railway blue stripe low on the side and a yellow bumper plate, as in service 2000-2024",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R44_(New_York_City_Subway_car)",
+      "https://en.wikipedia.org/wiki/Staten_Island_Railway",
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg",
+      "https://www.nycsubway.org/wiki/R-44_(St._Louis,_1971-1973)"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (photo, Mtattrain, CC BY-SA 4.0)",
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (full length, rectified); blue stripe from https://www.nycsubway.org/perl/show?5705 (SIR R44 side-on)"
+    ]
+  },
+  "NYC Subway R110B": {
+    "kind": "train",
+    "model": "R110B (prototype)",
+    "builder": "Bombardier Transportation",
+    "in_service": "1993 (retired November 2002)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "three-car sets",
+    "car_length": "20.4 m (67 ft)",
+    "seats": "54 (A car) / 50 (B car)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Smooth unpainted stainless steel (single prototype train, run 2000-2002 on the A/C)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R110B_(New_York_City_Subway_car)",
+      "https://commons.wikimedia.org/wiki/File:R110B_Car_3005.jpg",
+      "https://www.nycsubway.org/wiki/R-110_New_Technology_Test_Program",
+      "https://www.nycsubway.org/perl/show?41913"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:R110B_Car_3005.jpg (photo, TriStateGuy, CC BY 4.0)",
+      "https://www.nycsubway.org/perl/show?41913 (R110B 3005 full length, rectified; no exactly square-on full-length R110B photo exists) + NYCT drawing sheet-r110b.jpg"
+    ]
+  },
+  "NYC Subway R46": {
+    "kind": "train",
+    "model": "Pullman-Standard R46",
+    "builder": "Pullman-Standard, Chicago",
+    "in_service": "1975",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married pairs / 4-8 car sets",
+    "car_length": "22.86 m (75 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel with flutes and MTA bullseye (2000-2026 appearance; graffiti-era blue stripe long gone).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R46_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?133034"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?133034 (sprite traced from this photo: John Dooley, car 5524, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R68": {
+    "kind": "train",
+    "model": "Westinghouse-Amrail R68",
+    "builder": "Westinghouse-Amrail, Vandergrift PA",
+    "in_service": "1986",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married pairs / 8-car sets",
+    "car_length": "22.86 m (75 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel with flutes, weathered finish (2000-2026 appearance).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R68_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?130359"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?130359 (sprite traced from this photo: John Dooley, car 2722, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R68A": {
+    "kind": "train",
+    "model": "Kawasaki R68A",
+    "builder": "Kawasaki Heavy Industries, Yonkers",
+    "in_service": "1988",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married pairs / 8-car sets",
+    "car_length": "22.86 m (75 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel with flutes (2000-2026 appearance).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R68_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?158955"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?158955 (sprite traced from this photo: Matthew Tanglao, car 5182, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R143": {
+    "kind": "train",
+    "model": "Kawasaki R143",
+    "builder": "Kawasaki Heavy Industries, Lincoln NE / Yonkers",
+    "in_service": "2002",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married pairs / 8-car sets (L line)",
+    "car_length": "18.44 m (60 ft 6 in)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, black cab mask (2002-2026 appearance).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R143_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?80780"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?80780 (sprite traced from this photo: Glenn L. Rowe, car 8280, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R160": {
+    "kind": "train",
+    "model": "Alstom / Kawasaki R160",
+    "builder": "Alstom (Hornell NY) and Kawasaki (Yonkers)",
+    "in_service": "2006",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married pairs / 4-5 car sets",
+    "car_length": "18.44 m (60 ft 6 in)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, black cab mask (2006-2026 appearance).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R160_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?142465"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?142465 (sprite traced from this photo: Robert Mencher, car 9302, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R179": {
+    "kind": "train",
+    "model": "Bombardier R179",
+    "builder": "Bombardier Transportation, La Pocatiere QC",
+    "in_service": "2016",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "4 and 5 car sets",
+    "car_length": "18.44 m (60 ft 6 in)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, black cab mask (2016-2026 appearance).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R179_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?146837"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?146837 (sprite traced from this photo: Jose Garrido, car 3013, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R211": {
+    "kind": "train",
+    "model": "Kawasaki R211A",
+    "builder": "Kawasaki Rail Car, Yonkers",
+    "in_service": "2023 (March 10, 2023)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "5-car sets, closed gangways",
+    "car_length": "18.35 m (60.21 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Stainless steel body, blue-black cab end, blue panel around the cab-end door with a yellow diagonal edge; 4 extra-wide (58 in) door pairs per side.",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R211_(New_York_City_Subway_car)",
+      "https://antennadesign.com/work/transit/r211-subway-car",
+      "https://www.nycsubway.org/perl/show?159166"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?159166 (sprite door/window columns traced from this side-on photo: Marc A. Hermann / MTA, car 4060, via nycsubway.org; photographer's copyright, trace reference only)"
+    ]
+  },
+  "NYC Subway R211T": {
+    "kind": "train",
+    "model": "Kawasaki R211T",
+    "builder": "Kawasaki Rail Car, Yonkers",
+    "in_service": "2024 (February 1, 2024)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "5-car open-gangway sets",
+    "car_length": "18.35 m (60.21 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "As R211A (stainless, blue-black cab, blue cab-end door panel with yellow diagonal); open gangways between cars with yellow-framed car ends.",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R211_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?160309",
+      "https://www.nycsubway.org/perl/show?160590"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?160309 (sprite traced from this near side-on photo of a 5-car set, lead car 4049: John Dooley, nycsubway.org; photographer's copyright, trace reference only)",
+      "https://www.nycsubway.org/perl/show?160590 (yellow gangway-frame colouring)"
+    ]
+  },
+  "Staten Island Railway R211S": {
+    "kind": "train",
+    "model": "Kawasaki R211S",
+    "builder": "Kawasaki Rail Car, Yonkers",
+    "in_service": "2024 (October 8, 2024)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married sets (SIR)",
+    "car_length": "18.35 m (60.21 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Stainless body with a deeper SIR-blue cab end and door panel (yellow diagonal on the cab-end panel as on R211A).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R211_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?161266",
+      "https://www.nycsubway.org/perl/show?160770"
+    ],
+    "sprite_refs": [
+      "https://www.nycsubway.org/perl/show?161266 (sprite door/window columns traced from this side-on car 101: David-Paul Gerber, nycsubway.org; photographer's copyright, trace reference only)",
+      "https://www.nycsubway.org/perl/show?160770 (livery reference: John Dooley)"
+    ]
+  },
+  "Fukuoka Subway 3000 series": {
+    "kind": "train",
+    "model": "Fukuoka City Subway 3000 series (Nanakuma Line, linear motor)",
+    "builder": "Hitachi (Kasado Works)",
+    "in_service": "2005",
+    "max_kmh": 70,
+    "max_mph": 43,
+    "speed_note": "maximum service speed on the Nanakuma Line",
+    "formation": 4,
+    "car_length": "16.75 m (cab cars), 16.5 m (intermediate)",
+    "seats": null,
+    "power": "1500 V DC overhead",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/福岡市交通局3000系電車",
+      "https://en.wikipedia.org/wiki/Fukuoka_Subway_3000_series"
+    ],
+    "sprite_refs": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Fukuokasubway-3000.jpg",
+        "photographer": "Rsa",
+        "licence": "CC BY-SA 3.0",
+        "date": "2009-08-13",
+        "use": "3000 livery and cab (3/4 view of the lead car)"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Fukuoka_city_subway_emu3000.jpg",
+        "photographer": "武1102",
+        "licence": "CC BY-SA 4.0",
+        "date": "2015-10-04",
+        "use": "front view: lime wrap, striped band, white chin"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Fukuoka_City_Subway_3000A_Series_at_Hashimoto_Depot.jpg",
+        "photographer": "SuFlyer",
+        "licence": "CC0",
+        "date": "2023-01-04",
+        "use": "door/window columns (identical body), rectified"
+      }
+    ]
+  },
+  "Fukuoka Subway 3000A series": {
+    "kind": "train",
+    "model": "Fukuoka City Subway 3000A series (Nanakuma Line, linear motor)",
+    "builder": "Hitachi (Kasado Works)",
+    "in_service": "2022 (built from 2021)",
+    "max_kmh": 70,
+    "max_mph": 43,
+    "speed_note": "maximum service speed on the Nanakuma Line",
+    "formation": 4,
+    "car_length": "16.75 m (cab cars), 16.5 m (intermediate)",
+    "seats": null,
+    "power": "1500 V DC overhead",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/福岡市交通局3000系電車",
+      "https://en.wikipedia.org/wiki/Fukuoka_Subway_3000_series"
+    ],
+    "sprite_refs": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Fukuoka_City_Subway_3000A_Series_at_Hashimoto_Depot.jpg",
+        "photographer": "SuFlyer",
+        "licence": "CC0",
+        "date": "2023-01-04",
+        "use": "full train, both cars rectified; sky-blue band livery and layout"
+      }
+    ]
+  },
+  "Nishitetsu 7000 series": {
+    "kind": "train",
+    "model": "Nishitetsu 7000 series",
+    "builder": "Kawasaki Heavy Industries",
+    "in_service": "2001",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": "maximum operating speed; design 120 km/h",
+    "formation": 2,
+    "car_length": "19.5 m",
+    "seats": 84,
+    "power": "1500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄7000形電車",
+      "https://en.wikipedia.org/wiki/Nishitetsu_Tenjin_Omuta_Line"
+    ],
+    "sprite_refs": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%97%A5%E6%9C%AC%E9%89%84%E9%81%937000%E5%BD%A27106F.jpg",
+        "photographer": "ぬさく (Nusaku)",
+        "licence": "CC0",
+        "date": "2025-03-25",
+        "use": "lead car 7106 rectified: doors, windows, band"
+      }
+    ]
+  }
 }

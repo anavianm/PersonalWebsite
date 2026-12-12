@@ -784,7 +784,7 @@ with sync_playwright() as p:
         need = ("model", "builder", "in_service", "max_kmh", "max_mph", "formation", "car_length", "seats", "power", "gauge") if s_["kind"] == "train" else ("model", "maker", "length", "seats", "axles")
         if any(k not in s_ for k in need) or not s_.get("sources") or not all(u.startswith("https://") for u in s_["sources"]):
             bad.append(v)
-        if s_["kind"] == "train" and abs(s_["max_kmh"] / 1.609 - s_["max_mph"]) > 2:
+        if s_["kind"] == "train" and s_["max_kmh"] is not None and s_["max_mph"] is not None and abs(s_["max_kmh"] / 1.609 - s_["max_mph"]) > 2:
             bad.append(v + " (km/h vs mph)")
     check("b3 vehicles.json: every spec has its fields and https sources", not bad, bad)
     # give the synthetic vehicles specs when the data's own vehicles have none (fixture)

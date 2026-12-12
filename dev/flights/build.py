@@ -61,6 +61,9 @@ def build_data():
                 for c in sorted(used)}
     rides, stations, paths = build_ground()
     out = {"legs": legs, "trips": trips, "airports": airports, "rides": rides, "stations": stations, "paths": paths}
+    metros = build_metros(paths)
+    if metros:
+        out["metros"] = metros
     # finer coast and border lines round the rides (tools/fetch_detail.py; git-ignored: the boxes show where they are)
     if rides and (HERE / "detail.json").exists():
         out["detail"] = json.loads((HERE / "detail.json").read_text())["regions"]
@@ -97,6 +100,29 @@ def build_ground():
     used = {c for r in rides for c in (r["from"], r["to"])}
     stations = {c: {"lat": st[c][0], "lon": st[c][1], "name": st[c][2], "country": st[c][3]} for c in sorted(used)}
     return rides, stations, paths
+
+
+def build_metros(paths):
+    """Metro systems from the git-ignored metros.json: per city, the lines and trains ridden (no dates, no miles).
+    A line's whole track (tools/fetch_routes.py --metros, routes.json key "metro:<line id>") goes into paths."""
+    mp = HERE / "metros.json"
+    if not mp.exists():
+        return []
+    rp = HERE / "routes.json"
+    allp = json.loads(rp.read_text()) if rp.exists() else {}
+    out = []
+    for s in json.loads(mp.read_text())["systems"]:
+        lines = []
+        for ln in s["lines"]:
+            x = {k: ln.get(k) for k in ("id", "name", "operator", "color")}  # no colour: the page falls back to grey
+            k = f"metro:{ln['id']}"
+            if len(allp.get(k) or []) >= 2:
+                paths[k] = allp[k]
+                x["path"] = k
+            x["vehicles"] = list(ln["vehicles"])
+            lines.append(x)
+        out.append({"id": s["id"], "city": s["city"], "country": s["country"], "lines": lines})
+    return out
 
 
 def _hav_mi(p, q):
