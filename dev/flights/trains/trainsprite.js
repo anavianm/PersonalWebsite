@@ -962,6 +962,419 @@
     }
   };
 
+  // ---- NYC subway: adivnew ----
+  // ---- NYC subway, A division (IRT): R62, R62A, R142, R142A, R188. 600 V DC third rail, no pantograph. ----
+  // All five share the 51 ft 4 in (15.65 m = 63 px) car body of the IRT: three double-leaf door pairs per side
+  // (left columns 4/25/47 px on both cars), a big rounded window between each pair,
+  // a narrow end window, light-grey ribbed stainless, curved roof. Layout measured from rectified Commons photos
+  // (see the proof sheets); per-type paint (stripes, tone, cab end) is passed in.
+  function nyc_adivnew_train(o) {
+    var WIN = '#262c38', GR = '#5d6470', WHL = '#2a2d36', SEAM = o.seam || '#6a7078', BLK = '#15171d';
+    return twoCar({
+      second: 15.65, lead: 15.65, gap: GR, overhead: false,
+      hc: { h: 14, fill: o.body }, lc: { h: 14, fill: o.body, nose: o.nose },
+      paint: function (c) {
+        var P = c.P, T = c.T2, B = c.B2, xe = c.xe, hx = c.x1 + c.hl;
+        P.paint(c.x1, T, xe - c.x1, 1, o.roof);                                         // roof crown
+        P.paint(c.x1, B - 1, xe - c.x1, 2, o.skirt);                                    // lower skirt
+        function door(x) {                                                                 // x: left column of a 6 px pair
+          P.paint(x, T + 2, 6, 11, o.door);
+          P.paint(x + 2, T + 3, 1, 10, SEAM);                                             // centre meeting line
+          P.paint(x + 1, T + 3, 1, 5, WIN); P.paint(x + 4, T + 3, 1, 5, WIN);             // tall door panes
+          P.paint(x, T + 2, 1, 11, o.doorEdge); P.paint(x + 5, T + 2, 1, 11, o.doorEdge);
+        }
+        // both cars have the same side layout (measured from rectified side photos): door pairs at 4/25/47,
+        // big rounded windows at 15/36, number plate + globe, narrow end window at 58
+        [c.x1, c.x2].forEach(function (x0) {
+          (o.lines || []).forEach(function (r) { P.paint(x0, T + r, 63, 1, o.lineCol); });   // pinstripes (doors paint over)
+          [4, 25, 47].forEach(function (d) { door(x0 + d); });
+          [15, 36].forEach(function (d) { P.paint(x0 + d, T + 3, 8, 5, WIN); });
+          P.paint(x0 + 54, T + 3, 4, 1, BLK);                                              // car number plate
+          if (o.plate) P.paint(x0 + 54, T + 4, 4, 1, o.plate);                             // coloured strip under it (R62 family)
+          P.paint(x0 + 54, T + 6, 2, 2, o.globe || '#2f6fb7');                              // MTA globe
+          P.paint(x0 + 58, T + 3, 3, 5, WIN);                                              // end / cab-side window
+          if (o.bands) o.bands(P, x0, T);
+        });
+        P.paint(xe - 1, T + 2, 1, 7, WIN);                                                 // windscreen edge of the cab
+        o.cab(c);
+        [c.x2 + 9, xe - 10, c.x1 + 9, hx - 10].forEach(function (x) { bogie(P, x, B, WHL, GR); });
+      }
+    });
+  }
+  // R62 (Kawasaki, 1983-85; 1/3/4 lines in 2000-2026): dull, weathered stainless with two thin white pinstripes low on
+  // the sides, black car-number plate over an orange strip, round-topped cab with a tall rounded roof corner.
+  // Photo (traced): https://www.nycsubway.org/perl/show?140255 (car 1413, Brian Lee 2013; full side); also /perl/show?133140 (1303)
+  V['NYC Subway R62'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#ee352e', secondary: '#a3a6ab' },
+    draw: function () {
+      return nyc_adivnew_train({
+        body: '#8f9398', roof: '#767a81', skirt: '#646a72', door: '#858990', doorEdge: '#70757c',
+        lines: [9, 11], lineCol: '#c9ccd0', plate: '#e8742a',
+        nose: { len: 4, top: [[0, 5], [1, 2.8], [2, 1.4], [3, 0.5], [4, 0]], bot: [[0, 12], [1, 13]] },
+        cab: function (c) { var P = c.P, B = c.B2, xe = c.xe; P.paint(xe - 1, B - 4, 1, 1, '#d2323a'); P.paint(xe - 1, B - 2, 1, 1, '#f4e6b0'); }
+      });
+    }
+  };
+
+  // R62A (Bombardier, 1984-87; 1/6/7/S): the same body in a slightly lighter stainless, same pinstripes; number plate
+  // over a purple (7 line) strip and the purple route bullet at the cab-front edge. Rounded cab roof.
+  // Photo (traced): https://www.nycsubway.org/perl/show?100093 (car 1983, Glenn L. Rowe 2009; cab car); also /perl/show?91071 (2082)
+  V['NYC Subway R62A'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#b933ad', secondary: '#9a9da0' },
+    draw: function () {
+      return nyc_adivnew_train({
+        body: '#9a9da0', roof: '#7e8289', skirt: '#646a72', door: '#8e9298', doorEdge: '#767b82',
+        lines: [9, 11], lineCol: '#cdd0d3', plate: '#b933ad',
+        nose: { len: 4, top: [[0, 5], [1, 2.8], [2, 1.4], [3, 0.5], [4, 0]], bot: [[0, 12], [1, 13]] },
+        cab: function (c) { var P = c.P, T = c.T2, B = c.B2, xe = c.xe; P.paint(xe - 1, T + 4, 1, 3, '#b933ad'); P.paint(xe - 1, B - 4, 1, 1, '#d2323a'); P.paint(xe - 1, B - 2, 1, 1, '#f4e6b0'); }
+      });
+    }
+  };
+
+  // R142 (Bombardier, 2000-05; 2/5, a few on 4/6): bright smooth stainless, no pinstripes, two thin dark-maroon bars
+  // low on the sides near the cab-end of each car, red lower cab corners, boxier cab roof corner.
+  // Photo (traced): https://www.nycsubway.org/perl/show?131210 (car 6525, John Dooley 2011; full side); also /perl/show?83406-83408
+  V['NYC Subway R142'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#00933c', secondary: '#b6bbc0' },
+    draw: function () {
+      return nyc_adivnew_train({
+        body: '#b6bbc0', roof: '#9298a0', skirt: '#737981', door: '#a9aeb4', doorEdge: '#8b9097',
+        bands: function (P, x0, T) { P.paint(x0 + 37, T + 9, 10, 1, '#7a2b32'); P.paint(x0 + 52, T + 9, 7, 1, '#7a2b32'); },
+        nose: { len: 2, top: [[0, 2.5], [1, 1], [2, 0]], bot: [[0, 12], [1, 13]] },
+        cab: function (c) { var P = c.P, B = c.B2, xe = c.xe; P.paint(xe - 2, B - 5, 2, 4, '#a3252f'); P.paint(xe - 1, B - 4, 1, 1, '#ffe9a8'); }
+      });
+    }
+  };
+
+  // R142A (Kawasaki, 2000-05; 4/6 and the 42nd St shuttle): the same shape, but the stripe is a grey-to-red gradient
+  // piece (two per car side) instead of the plain maroon bar; slightly warmer stainless.
+  // Photo (traced): https://www.nycsubway.org/perl/show?130875 (car 7507, John Dooley 2012); also /perl/show?128400 (7506/7507)
+  V['NYC Subway R142A'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#00933c', secondary: '#b3b5b7' },
+    draw: function () {
+      return nyc_adivnew_train({
+        body: '#b3b5b7', roof: '#8e9298', skirt: '#70757d', door: '#a5a8ab', doorEdge: '#898d92',
+        bands: function (P, x0, T) {
+          P.paint(x0 + 35, T + 9, 4, 2, '#d3c9c6'); P.paint(x0 + 39, T + 9, 5, 2, '#b5322f');
+          P.paint(x0 + 50, T + 9, 4, 2, '#d3c9c6'); P.paint(x0 + 54, T + 9, 4, 2, '#b5322f');
+        },
+        nose: { len: 2, top: [[0, 2.5], [1, 1], [2, 0]], bot: [[0, 12], [1, 13]] },
+        cab: function (c) { var P = c.P, B = c.B2, xe = c.xe; P.paint(xe - 2, B - 5, 2, 4, '#a3252f'); P.paint(xe - 1, B - 4, 1, 1, '#ffe9a8'); }
+      });
+    }
+  };
+
+  // R188 (Kawasaki, 7 line, 2013-; rebuilt R142A with CBTC): R142A body, but a single dark-red band near
+  // the cab end of each car, warmer sand-coloured stainless, purple 7 bullet at the cab-front edge.
+  // Photo (traced): https://www.nycsubway.org/perl/show?145636 (car 7812, J. Dooley 2015); also /perl/show?145630 (7819), 145638 (7815/7816)
+  V['NYC Subway R188'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#b933ad', secondary: '#a9a7a3' },
+    draw: function () {
+      return nyc_adivnew_train({
+        body: '#a9a7a3', roof: '#88868a', skirt: '#6c6e74', door: '#9d9b98', doorEdge: '#83827f',
+        bands: function (P, x0, T) { P.paint(x0 + 47, T + 9, 11, 2, '#8a2a33'); },
+        nose: { len: 2, top: [[0, 2.5], [1, 1], [2, 0]], bot: [[0, 12], [1, 13]] },
+        cab: function (c) { var P = c.P, T = c.T2, B = c.B2, xe = c.xe; P.paint(xe - 2, B - 5, 2, 4, '#a3252f'); P.paint(xe - 1, B - 4, 1, 1, '#ffe9a8'); P.paint(xe - 1, T + 4, 1, 3, '#b933ad'); }
+      });
+    }
+  };
+
+  // ---- NYC subway: adivold ----
+  // ---- NYC subway, A Division (IRT) cars retired 2001-2013: R26 R28 R29 R33 R33S R36 ----
+  // 51 ft (15.54 m = 62 px) cars, third rail (600 V DC, no pantograph). Right-hand side view, cab at the right;
+  // the second car is the married-pair partner turned the other way (cab at the far left). Feature columns are px
+  // from a car's rear end, measured on the NYCT side-elevation datasheets (nycsubway.org) and checked against rectified
+  // photos (see nyc-sprites-adivold-report.md).
+  // o: body/door/seam/roof/roof2/skirt colours; doors [x0] (5 px wide: door, glass, seam, glass, door); wins [[x, w]]
+  // windows from row o.wy (height o.wh); signs x (destination boards); cabwin x (two stacked panes at the cab end);
+  // plate [x, row]; logo [x, size, row]; front(c) paints the cab end of the lead car.
+  function nyc_adivold_train(o) {
+    var GR = '#5d6470', WHL = '#2a2d36', WIN = '#262c38', BLK = '#22252c', WH = '#e8e6df';
+    return twoCar({
+      second: 15.54, lead: 15.54, gap: GR, overhead: false,
+      hc: { h: 12, fill: o.body },
+      lc: { h: 12, fill: o.body, nose: { len: 3, top: [[0, 1.5], [1, 0.8], [3, 0]], bot: [[0, 11], [1, 11]] } },
+      paint: function (c) {
+        var P = c.P, T = c.T2, B = c.B2, xe = c.xe, L = c.ll;
+        [{ x0: c.x2, mir: false }, { x0: c.x1, mir: true }].forEach(function (car) {
+          var X = function (a, w) { return car.mir ? car.x0 + L - a - w : car.x0 + a; };   // left column of a feature
+          P.paint(car.x0, T, L, 1, o.roof2); P.paint(car.x0, T + 1, L, 1, o.roof);
+          o.wins.forEach(function (w) { P.paint(X(w[0], w[1]), T + o.wy, w[1], o.wh, WIN); });
+          if (o.signs !== undefined) { P.paint(X(o.signs, 2), T + 3, 2, 1, BLK); P.paint(X(o.signs, 2), T + 5, 2, 1, BLK); }
+          o.doors.forEach(function (a) {
+            P.paint(X(a, 5), T + 2, 5, 9, o.door);
+            P.paint(X(a + 2, 1), T + 2, 1, 9, o.seam);
+            P.paint(X(a + 1, 1), T + 3, 1, 3, WIN); P.paint(X(a + 3, 1), T + 3, 1, 3, WIN);
+          });
+          if (o.plate) { P.paint(X(o.plate[0], 3), T + o.plate[1], 3, 1, BLK); P.paint(X(o.plate[0] + 1, 1), T + o.plate[1], 1, 1, WH); }
+          if (o.logo) {
+            var g = o.logo, s = g[1];
+            P.paint(X(g[0], s), T + g[2], s, s, WH);
+            if (s > 2) { P.paint(X(g[0], 1), T + g[2], 1, 1, o.body); P.paint(X(g[0] + s - 1, 1), T + g[2], 1, 1, o.body);
+                         P.paint(X(g[0], 1), T + g[2] + s - 1, 1, 1, o.body); P.paint(X(g[0] + s - 1, 1), T + g[2] + s - 1, 1, 1, o.body); }
+            P.paint(X(g[0] + (s >> 1) - (s > 2 ? 0 : 0), s > 3 ? 2 : 1), T + g[2] + (s >> 1), s > 3 ? 2 : 1, 1, '#2a2d36');
+          }
+          P.paint(X(o.cabwin, 2), T + 3, 2, 2, WIN); P.paint(X(o.cabwin, 2), T + 6, 2, 2, WIN);
+          P.paint(car.x0, B, L, 1, o.skirt);
+          [car.x0 + 9, car.x0 + L - 10].forEach(function (x) { bogie(P, x, B, WHL, GR); });
+        });
+        // lead cab end: black destination band under the rounded roof end, headlight and marker light on the face
+        P.paint(xe - 2, T + 1, 2, 2, BLK);
+        P.paint(xe - 1, T + 3, 1, 4, WIN); P.paint(xe - 1, T + 7, 1, 1, '#f2e6b0'); P.paint(xe - 1, T + 9, 1, 1, '#d23b2e');
+      }
+    });
+  }
+  function nyc_adivold_redbird(o) {   // IRT "Redbird" (mineral red, silver roof, black skirt)
+    o.roof = '#a9adb3'; o.roof2 = '#8e949c';
+    o.seam = o.seam || '#561a12';
+    return nyc_adivold_train(o);
+  }
+
+  // R26 (ACF 1959-60): NYCT datasheet R26 + https://commons.wikimedia.org/wiki/File:MTA_NYC_Subway_ACF_R26_cars_7774-7775.jpg
+  // Three small windows, two windows + sign boards, round NYC Subway disc and number plate by the cab end (photo 7775, 2011).
+  V['NYC Subway R26'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#a0382d', secondary: '#a9adb3' },
+    draw: function () {
+      return nyc_adivold_redbird({ body: '#a0382d', door: '#8a2f25', seam: '#5a1f19', skirt: '#2b2224',
+        doors: [4, 26, 48], wins: [[14, 2], [17, 2], [20, 2], [36, 2], [39, 2]], wy: 3, wh: 4, signs: 42, logo: [57, 3, 4], plate: [56, 2], cabwin: 59 });
+    }
+  };
+  // R28 (ACF 1960-61): same ACF body as the R26, drawing shows the doors and windows about 1 px further toward the cab.
+  V['NYC Subway R28'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#a65448', secondary: '#a9adb3' },
+    draw: function () {
+      return nyc_adivold_redbird({ body: '#a65448', door: '#8e463c', seam: '#5e2a25', skirt: '#5a3b33',
+        doors: [5, 27, 49], wins: [[14, 2], [17, 2], [20, 2], [36, 2], [39, 2]], wy: 4, wh: 3, signs: 42, logo: [54, 3, 3], plate: [56, 2], cabwin: 59 });
+    }
+  };
+  // R29 (St. Louis 1962): small round logo between door and cab window (strip from the R29 primer-tan cars, Commons R29s_at_Concourse_Yard.jpg).
+  V['NYC Subway R29'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#a7402f', secondary: '#a9adb3' },
+    draw: function () {
+      return nyc_adivold_redbird({ body: '#a7402f', door: '#8f3426', seam: '#5a1f19', skirt: '#2b2224',
+        doors: [5, 27, 49], wins: [[14, 2], [17, 2], [20, 2], [36, 2], [39, 2]], wy: 3, wh: 4, signs: 42, logo: [56, 2, 5], plate: [56, 2], cabwin: 59 });
+    }
+  };
+  // R33 Main Line (St. Louis 1962-63, Redbird 1986-2003): photo car 8913 (nycsubway.org image 37917, 2003).
+  V['NYC Subway R33'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#a13422', secondary: '#a9adb3' },
+    draw: function () {
+      return nyc_adivold_redbird({ body: '#a13422', door: '#882a1b', seam: '#561a12', skirt: '#1f1f22',
+        doors: [5, 27, 49], wins: [[14, 2], [17, 2], [20, 2], [36, 2], [39, 2]], wy: 4, wh: 3, signs: 42, logo: [56, 2, 5], plate: [55, 2], cabwin: 59 });
+    }
+  };
+  // R33S "World's Fair" single-unit cars: picture windows (one wide window, one wide window + signs), 4 px TA disc.
+  V['NYC Subway R33S'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#a53a2a', secondary: '#a9adb3' },
+    draw: function () {
+      return nyc_adivold_redbird({ body: '#a53a2a', door: '#8f2e22', seam: '#5a1f19', skirt: '#33393a',
+        doors: [5, 26, 48], wins: [[13, 10], [35, 6]], wy: 3, wh: 3, signs: 42, logo: [54, 3, 5], plate: [56, 2], cabwin: 59 });
+    }
+  };
+  // R36 (St. Louis 1963-64 World's Fair cars, Redbird until 2003): same picture-window layout, disc one px further forward.
+  V['NYC Subway R36'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#9a3a2f', secondary: '#a9adb3' },
+    draw: function () {
+      return nyc_adivold_redbird({ body: '#9a3a2f', door: '#83302a', seam: '#521c17', skirt: '#1b1d22',
+        doors: [5, 27, 49], wins: [[13, 10], [35, 6]], wy: 3, wh: 3, signs: 42, logo: [55, 2, 3], plate: [56, 2], cabwin: 59 });
+    }
+  };
+
+  // ---- NYC subway: bdivold ----
+  // ---- NYC Subway B Division / Staten Island Railway cars (retired 2000-2024), third rail 600 V DC, unpainted stainless ----
+  // Shared two-car layout (second car full, lead car with the cab at the right). Positions are in metres from the car's left
+  // end (0.25 m per px): doors (door-centre positions), wins ([[centre m, width px, top row, rows], ...]); door panel
+  // = dark frame columns, centre seam and two door windows; flute = rows given alternating corrugation shades;
+  // stripe = [[row, colour], ...] full-length bands (SIR blue stripe); logo = [[m, row, colour]]; bump = bumper plate colour;
+  // nose and cab(c) = the cab end.
+  function nyc_bdivold_train(o) {
+    var WIN = o.glass || '#2c313b', GR = '#4b515a', WHL = '#262a32', DR = o.door || '#9096a0', FR = '#5d646d', SEAM = '#2f343d';
+    return twoCar({
+      second: o.len, lead: o.len, gap: GR, overhead: false,
+      hc: { h: o.h, fill: o.fill }, lc: { h: o.h, fill: o.fill, nose: o.nose },
+      paint: function (c) {
+        var P = c.P, T = c.T2, B = c.B2, xe = c.xe, hx = c.x1 + c.hl;
+        P.paint(c.x1, T, xe - c.x1, 1, o.roof);
+        P.paint(c.x1, T + 1, xe - c.x1, 1, o.hi);
+        [[c.x1, c.hl], [c.x2, c.ll]].forEach(function (cr) {
+          var x0 = cr[0], L = cr[1];
+          (o.flute || []).forEach(function (r, i) { P.paint(x0, T + r, L, 1, i % 2 ? o.fl2 : o.fl); });
+          (o.wins || []).forEach(function (w) {
+            var wx = x0 + Math.round(w[0] * 4 - w[1] / 2), wy = T + (w[2] === undefined ? o.wy : w[2]), wh = w[3] || o.wh;
+            P.paint(wx - 1, wy - 1, w[1] + 2, wh + 2, o.hi);                 // pale frame round the glass
+            P.paint(wx, wy, w[1], wh, WIN);
+            if (o.wmull && w[1] > 4) P.paint(wx, wy + o.wmull, w[1], 1, o.fill);   // sash between the two panes
+          });
+          (o.doors || []).forEach(function (m) {
+            var dx = x0 + Math.round(m * 4 - o.dw / 2), dy = T + o.dy;
+            P.paint(dx, dy, o.dw, o.dh, DR);
+            P.paint(dx, dy, 1, o.dh, FR); P.paint(dx + o.dw - 1, dy, 1, o.dh, FR);   // door frame
+            P.paint(dx + (o.dw >> 1), dy, 1, o.dh, SEAM);                            // seam between the two leaves
+            P.paint(dx + 1, dy + 1, 1, o.dwh, WIN); P.paint(dx + o.dw - 2, dy + 1, 1, o.dwh, WIN);  // door windows
+            P.paint(dx, dy + o.dh - 1, o.dw, 1, FR);                                 // sill
+          });
+          (o.stripe || []).forEach(function (s) { P.paint(x0, T + s[0], L, 1, s[1]); });
+          (o.logo || []).forEach(function (g) { P.paint(x0 + Math.round(g[0] * 4) - 1, T + g[1], 2, 2, g[2]); });
+        });
+        o.cab(c);
+        P.paint(c.x1, B, xe - c.x1, 1, o.skirt);
+        if (o.bump) P.paint(xe - 7, B, 7, 1, o.bump);
+        var bg = o.bogie || 11;
+        [c.x2 + bg, xe - bg - 1, c.x1 + bg, hx - bg - 1].forEach(function (x) { bogie(P, x, B, WHL, GR); });
+      }
+    });
+  }
+  var nyc_bdivold_ST = { fill: '#b5b9be', hi: '#cdd1d5', roof: '#8c9299', skirt: '#6c727a', fl: '#9aa0a7', fl2: '#bcc0c5' };
+  function nyc_bdivold_spec(extra) { var o = {}, k; for (k in nyc_bdivold_ST) o[k] = nyc_bdivold_ST[k]; for (k in extra) o[k] = extra[k]; return o; }
+  // plain flat cab end: roof corner, cab side window, front edge, headlight
+  function nyc_bdivold_cab(win, dark) {
+    return function (c) {
+      var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+      P.paint(xe - win, T + 3, 3, 3, '#2c313b');
+      if (dark) P.paint(xe - 3, T + 2, 3, 8, dark);
+      P.paint(xe - 1, T + 2, 1, 7, dark || '#8c9299');
+      P.paint(xe - 2, B - 3, 2, 1, '#e8e4c8');
+    };
+  }
+
+  // R32 (Budd, 1964): fully corrugated unpainted stainless sides (1 px stripe pattern), four door pairs with two small
+  // windows each, wide two-pane windows, flat cab end. Traced from a square-on full side of a car body in the Coney Island Shop:
+  // https://commons.wikimedia.org/wiki/File:NYCT_8234_(7952157202).jpg (MTA, CC BY 2.0); layout cross-checked with the NYCT drawing
+  // https://www.nycsubway.org/wiki/R-32_(Budd,_1964)
+  V['NYC Subway R32'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#b5b9be', secondary: '#6c727a' },
+    draw: function () {
+      return nyc_bdivold_train(nyc_bdivold_spec({
+        len: 18.4, h: 11, doors: [1.64, 6.36, 11.1, 15.8], dw: 5, dy: 2, dh: 8, dwh: 3,
+        wins: [[4.0, 6], [8.72, 6], [13.6, 3]], wy: 3, wh: 3, wmull: 1, flute: [2, 3, 4, 5, 6, 7, 8, 9],
+        logo: [[17.0, 4, '#2f5fa8']],
+        nose: { len: 3, top: [[0, 1.6], [1, 0.8], [3, 0]], bot: [[0, 10], [1, 10]] },
+        cab: nyc_bdivold_cab(7)
+      }));
+    }
+  };
+
+  // R38 (St. Louis, 1966): flat upper sides, corrugated lower band, big door windows, windows 1.6 m wide with a three-line
+  // destination sign panel, flat cab end. Traced from a full-length side photo of 4118 (rectified on its door pitch):
+  // https://www.nycsubway.org/wiki/R-38_(St._Louis_Car) (r38side.jpg) and the NYCT drawing on that page.
+  V['NYC Subway R38'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#b5b9be', secondary: '#6c727a' },
+    draw: function () {
+      return nyc_bdivold_train(nyc_bdivold_spec({
+        len: 18.35, h: 11, doors: [1.85, 6.3, 10.75, 15.2], dw: 5, dy: 2, dh: 8, dwh: 4,
+        wins: [[4.0, 6], [8.3, 4], [13.0, 6]], wy: 3, wh: 3, wmull: 1, flute: [6, 7, 8, 9],
+        logo: [[16.6, 4, '#2f5fa8']],
+        nose: { len: 3, top: [[0, 1.6], [1, 0.8], [3, 0]], bot: [[0, 10], [1, 10]] },
+        cab: nyc_bdivold_cab(8)
+      }));
+    }
+  };
+
+  // R40 slant (St. Louis, 1968): four door pairs, 1.5 m windows (sign window in the middle bay), corrugated lower band,
+  // slanted fibreglass cab end. Traced from a side view of a stripped R40 body (4427, rectified on its door pitch):
+  // https://www.nycsubway.org/wiki/R-40_--_R-40M_(St._Louis_Car) (img 5254) and the NYCT drawing on that page.
+  V['NYC Subway R40'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#b5b9be', secondary: '#6c727a' },
+    draw: function () {
+      return nyc_bdivold_train(nyc_bdivold_spec({
+        len: 18.35, h: 11, doors: [1.9, 6.1, 10.3, 14.5], dw: 5, dy: 2, dh: 8, dwh: 3,
+        wins: [[4.0, 6], [8.2, 6, 4, 2], [12.2, 6]], wy: 3, wh: 3, wmull: 1, flute: [7, 8, 9],
+        logo: [[16.0, 4, '#2f5fa8']],
+        nose: { len: 5, top: [[0, 6], [1, 4.5], [2, 3], [3, 1.8], [5, 0]], bot: [[0, 10], [1, 10]] },
+        cab: function (c) {
+          var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+          P.paint(xe - 8, T + 3, 3, 3, '#2c313b');
+          P.paint(xe - 1, T + 6, 1, 4, '#8c9299');
+          P.paint(xe - 2, B - 2, 2, 1, '#e8e4c8');
+        }
+      }));
+    }
+  };
+
+  // R40M (St. Louis, 1969, straight-ended R40A, air conditioned): same body and door layout as the R42, dark fibreglass flat
+  // cab end. Side: R40M 4511 (right half rectified) joined to the R40 body above; NYCT drawing "R-40M":
+  // https://www.nycsubway.org/wiki/R-40_--_R-40M_(St._Louis_Car) ; front https://commons.wikimedia.org/wiki/File:NYC_Subway_R40M_4539.jpg
+  V['NYC Subway R40M'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#b5b9be', secondary: '#6c727a' },
+    draw: function () {
+      return nyc_bdivold_train(nyc_bdivold_spec({
+        len: 18.35, h: 11, doors: [2.4, 6.6, 10.8, 15.0], dw: 5, dy: 2, dh: 8, dwh: 3,
+        wins: [[4.5, 6], [8.9, 6, 4, 2], [13.1, 6]], wy: 3, wh: 3, wmull: 1, flute: [7, 8, 9],
+        logo: [[0.9, 4, '#2f5fa8']],
+        nose: { len: 3, top: [[0, 1.8], [1, 0.9], [3, 0]], bot: [[0, 10], [1, 10]] },
+        cab: nyc_bdivold_cab(9, '#4a5059')
+      }));
+    }
+  };
+
+  // R42 (St. Louis, 1969): same body as the R40M with a lighter, slightly domed fibreglass cab end (long flat bonnet roof).
+  // Traced from a full-length side view of 4572 (rectified on its door pitch):
+  // Photo: https://www.nycsubway.org/wiki/R-42_(St._Louis_Car) (img 144559, J. Dooley) and the NYCT drawing on that page.
+  V['NYC Subway R42'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#b5b9be', secondary: '#6c727a' },
+    draw: function () {
+      return nyc_bdivold_train(nyc_bdivold_spec({
+        len: 18.35, h: 11, doors: [2.5, 6.7, 10.9, 15.1], dw: 5, dy: 2, dh: 8, dwh: 4,
+        wins: [[4.7, 6], [9.0, 6, 4, 2], [13.4, 6]], wy: 3, wh: 3, wmull: 1, flute: [7, 8, 9],
+        logo: [[0.9, 4, '#2f5fa8']],
+        nose: { len: 4, top: [[0, 2], [1, 1.2], [2, 0.6], [4, 0]], bot: [[0, 10], [1, 10]] },
+        cab: nyc_bdivold_cab(8)
+      }));
+    }
+  };
+
+  // R44 (St. Louis, 1971; NYC Subway to 2010): 75 ft, four single wide doors, three 1.35 m windows between, smooth stainless
+  // with two light ridges low on the side, rounded fibreglass bonnet. SIR R44: same car with the Staten Island Railway blue
+  // stripe low on the side and a yellow bumper plate. Rectified from a side view of SIR 466:
+  // https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (CC BY-SA 4.0); stripe from
+  // https://www.nycsubway.org/wiki/R-44_(St._Louis,_1971-1973) (img 5705, SIR R44 385 side-on) and the NYCT drawing on that page.
+  function nyc_bdivold_r44(sir) {
+    return nyc_bdivold_train(nyc_bdivold_spec({
+      len: 22.9, h: 12, doors: [1.63, 6.78, 11.95, 17.24], dw: 5, dy: 3, dh: 8, dwh: 3,
+      wins: [[4.45, 5], [9.67, 5], [14.84, 5]], wy: 3, wh: 3, flute: sir ? [] : [8, 9], bogie: 13,
+      stripe: sir ? [[7, '#3f6fb4'], [8, '#3f6fb4'], [9, '#3f6fb4']] : [],
+      logo: [[18.3, 4, '#2f5fa8']], bump: sir ? '#e0b82c' : null,
+      nose: { len: 8, top: [[0, 5], [1, 3.5], [2, 2.5], [4, 1.2], [6, 0.5], [8, 0]], bot: [[0, 11], [2, 11]] },
+      cab: function (c) {
+        var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+        P.paint(xe - 12, T + 3, 1, 4, '#2c313b');        // narrow cab-side window
+        P.paint(xe - 8, T + 3, 6, 4, '#2c313b');         // big front glass seen at an angle
+        P.paint(xe - 1, T + 4, 1, 5, '#8c9299');
+        P.paint(xe - 3, B - 3, 2, 1, '#e8e4c8');
+      }
+    }));
+  }
+  V['NYC Subway R44'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#b5b9be', secondary: '#6c727a' },
+    draw: function () { return nyc_bdivold_r44(false); }
+  };
+  V['Staten Island Railway R44'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#b5b9be', secondary: '#3f6fb4' },
+    draw: function () { return nyc_bdivold_r44(true); }
+  };
+
+  // R110B (Bombardier, 1993 prototype, 67 ft cars, in service to 2002): smooth stainless, four door pairs, big rounded
+  // windows, black-framed cab window and rounded black cab end. Traced from a side view of car 3005 (rectified on its door
+  // pitch): https://www.nycsubway.org/wiki/R-110_New_Technology_Test_Program (img 41913) and the NYCT drawing sheet-r110b.
+  // No exactly square-on full-length photo of an R110B exists in the archives/Commons that were checked.
+  V['NYC Subway R110B'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#bcc0c5', secondary: '#4b515a' },
+    draw: function () {
+      return nyc_bdivold_train(nyc_bdivold_spec({
+        fill: '#bcc0c5', hi: '#d2d6da', len: 20.4, h: 11, doors: [2.95, 7.9, 12.85, 17.8], dw: 5, dy: 2, dh: 8, dwh: 3,
+        wins: [[5.4, 6], [10.35, 6], [15.3, 6]], wy: 3, wh: 3, flute: [],
+        logo: [[0.8, 4, '#2f5fa8']],
+        nose: { len: 4, top: [[0, 3], [1, 1.5], [2, 0.8], [4, 0]], bot: [[0, 10], [1, 10]] },
+        cab: function (c) {
+          var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+          P.paint(xe - 6, T + 2, 2, 5, '#1f2328');       // black-framed cab side window
+          P.paint(xe - 3, T + 3, 2, 6, '#8e949b');       // cab door
+          P.paint(xe - 1, T + 2, 1, 8, '#1f2328');       // black front
+        }
+      }));
+    }
+  };
+
   function drawn(key) { return pix[key] || (pix[key] = V[key].draw()); }
   function overhead(key) { return V[key].kind === 'train' && !V[key].thirdRail; }
 

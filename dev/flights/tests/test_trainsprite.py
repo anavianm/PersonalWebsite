@@ -9,7 +9,10 @@ PAGE = b"<!doctype html><meta charset=utf-8><body><script src='/trains/trainspri
 EXPECTED = ["Shinkansen N700", "Shinkansen E7", "Amtrak Northeast Regional", "NJ Transit Multilevel", "LIRR M7",
             "Heathrow Express Class 387", "Greyhound coach", "FlixBus coach", "CoachRun coach", "Coach bus", "Highway bus (Nishitetsu)",
             "Train", "Bus",
-            "Fukuoka Subway 1000N series", "Fukuoka Subway 2000N series", "Fukuoka Subway 4000 series", "JR Kyushu 303 series", "JR Kyushu 305 series", "JR Kyushu 103-1500 series", "Nishitetsu 600 series", "Nishitetsu 7050 series", "Nishitetsu 313 series", "Nishitetsu 5000 series", "Nishitetsu 6000 series", "Nishitetsu 3000 series", "Nishitetsu 9000 series", "Nishitetsu 8000 series Tabito", "Nishitetsu 3000 series Tabito"]
+            "Fukuoka Subway 1000N series", "Fukuoka Subway 2000N series", "Fukuoka Subway 4000 series", "JR Kyushu 303 series", "JR Kyushu 305 series", "JR Kyushu 103-1500 series", "Nishitetsu 600 series", "Nishitetsu 7050 series", "Nishitetsu 313 series", "Nishitetsu 5000 series", "Nishitetsu 6000 series", "Nishitetsu 3000 series", "Nishitetsu 9000 series", "Nishitetsu 8000 series Tabito", "Nishitetsu 3000 series Tabito",
+            "NYC Subway R62", "NYC Subway R62A", "NYC Subway R142", "NYC Subway R142A", "NYC Subway R188",
+            "NYC Subway R26", "NYC Subway R28", "NYC Subway R29", "NYC Subway R33", "NYC Subway R33S", "NYC Subway R36",
+            "NYC Subway R32", "NYC Subway R38", "NYC Subway R40", "NYC Subway R40M", "NYC Subway R42", "NYC Subway R44", "Staten Island Railway R44", "NYC Subway R110B"]
 OVERHEAD = {"Shinkansen N700", "Shinkansen E7", "Amtrak Northeast Regional", "NJ Transit Multilevel",
             "Heathrow Express Class 387", "Train",
             "Fukuoka Subway 1000N series", "Fukuoka Subway 2000N series", "Fukuoka Subway 4000 series", "JR Kyushu 303 series", "JR Kyushu 305 series", "JR Kyushu 103-1500 series", "Nishitetsu 600 series", "Nishitetsu 7050 series", "Nishitetsu 313 series", "Nishitetsu 5000 series", "Nishitetsu 6000 series", "Nishitetsu 3000 series", "Nishitetsu 9000 series", "Nishitetsu 8000 series Tabito", "Nishitetsu 3000 series Tabito"}
@@ -20,7 +23,10 @@ CAR_M = {"Shinkansen N700": 27.35 + 25, "Shinkansen E7": 26.25 + 25, "Amtrak Nor
          "JR Kyushu 303 series": 20.25 + 20, "JR Kyushu 305 series": 20.25 + 20, "JR Kyushu 103-1500 series": 20 + 20,
          "Nishitetsu 600 series": 19 * 2, "Nishitetsu 7050 series": 19.5 * 2, "Nishitetsu 313 series": 18 * 2,
          "Nishitetsu 5000 series": 19.5 * 2, "Nishitetsu 6000 series": 19.5 * 2, "Nishitetsu 3000 series": 19.5 * 2,
-         "Nishitetsu 9000 series": 19.5 * 2, "Nishitetsu 8000 series Tabito": 19.7 + 19.5, "Nishitetsu 3000 series Tabito": 19.5 * 2}
+         "Nishitetsu 9000 series": 19.5 * 2, "Nishitetsu 8000 series Tabito": 19.7 + 19.5, "Nishitetsu 3000 series Tabito": 19.5 * 2,
+         "NYC Subway R62": 15.65 * 2, "NYC Subway R62A": 15.65 * 2, "NYC Subway R142": 15.65 * 2, "NYC Subway R142A": 15.65 * 2, "NYC Subway R188": 15.65 * 2,
+         "NYC Subway R26": 15.54 * 2, "NYC Subway R28": 15.54 * 2, "NYC Subway R29": 15.54 * 2, "NYC Subway R33": 15.54 * 2, "NYC Subway R33S": 15.54 * 2, "NYC Subway R36": 15.54 * 2,
+         "NYC Subway R32": 18.4 * 2, "NYC Subway R38": 18.35 * 2, "NYC Subway R40": 18.35 * 2, "NYC Subway R40M": 18.35 * 2, "NYC Subway R42": 18.35 * 2, "NYC Subway R44": 22.8 * 2, "Staten Island Railway R44": 22.8 * 2, "NYC Subway R110B": 20.4 * 2}
 BUSES = {"Greyhound coach", "FlixBus coach", "CoachRun coach", "Coach bus", "Highway bus (Nishitetsu)", "Bus"}
 
 

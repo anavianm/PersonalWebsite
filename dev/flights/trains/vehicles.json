@@ -438,5 +438,397 @@
       "https://trafficnews.jp/post/78392",
       "https://commons.wikimedia.org/wiki/File:Nishitetsu_EMU_3010F_Tabito.jpg"
     ]
+  },
+  "NYC Subway R62": {
+    "kind": "train",
+    "model": "Kawasaki R62",
+    "builder": "Kawasaki Heavy Industries",
+    "in_service": "1985",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "typical IRT line speed limit 55 mph (89 km/h)",
+    "livery_note": "Unpainted stainless steel, dull and weathered, two thin white pinstripes, orange strip under the number plate (3 and 4 trains, later 1 train, 2000-2026)",
+    "formation": "fixed multi-car sets of married units",
+    "car_length": "15.65 m (51 ft 4 in)",
+    "seats": "about 40-44 per car (longitudinal benches)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R62_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?140255 (car 1413, photo Brian Lee 2013; traced side photo, used as personal tracing reference only)",
+      "https://www.nycsubway.org/perl/show?133140 (car 1303, J. Dooley 2012; detail)"
+    ]
+  },
+  "NYC Subway R62A": {
+    "kind": "train",
+    "model": "Bombardier R62A",
+    "builder": "Bombardier Transportation",
+    "in_service": "1985",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "typical IRT line speed limit 55 mph (89 km/h)",
+    "livery_note": "Unpainted stainless steel, two white pinstripes, purple strip under the number plate (7 line; also 1, 6, S lines, 2000-2026)",
+    "formation": "fixed multi-car sets of married units",
+    "car_length": "15.65 m (51 ft 4 in)",
+    "seats": "about 40-44 per car (longitudinal benches)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R62A_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?100093 (car 1983, Glenn L. Rowe 2009; traced cab car)",
+      "https://www.nycsubway.org/perl/show?91071 (car 2082, Glenn L. Rowe 2008; detail)"
+    ]
+  },
+  "NYC Subway R142": {
+    "kind": "train",
+    "model": "Bombardier R142",
+    "builder": "Bombardier Transportation",
+    "in_service": "2000",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "typical IRT line speed limit 55 mph (89 km/h)",
+    "livery_note": "Bright smooth stainless steel, two dark-maroon bars near the cab end of each car, red lower cab corners (2 and 5 trains, 2000-2026)",
+    "formation": "fixed multi-car sets of married units",
+    "car_length": "15.65 m (51 ft 4 in)",
+    "seats": "about 40-44 per car (longitudinal benches)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R142_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?131210 (car 6525, J. Dooley 2011; traced side photo)",
+      "https://www.nycsubway.org/perl/show?83406 (6322/6323), /perl/show?83408 (6708/6709) (detail)"
+    ]
+  },
+  "NYC Subway R142A": {
+    "kind": "train",
+    "model": "Kawasaki R142A",
+    "builder": "Kawasaki Heavy Industries (Rail Car, Inc.)",
+    "in_service": "2000",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "typical IRT line speed limit 55 mph (89 km/h)",
+    "livery_note": "Stainless steel with grey-to-red gradient stripe pieces near the cab end, red lower cab corners (4, 6 and the 42nd Street Shuttle, 2000-2026)",
+    "formation": "fixed multi-car sets of married units",
+    "car_length": "15.65 m (51 ft 4 in)",
+    "seats": "about 40-44 per car (longitudinal benches)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R142A_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?130875 (car 7507, J. Dooley 2012; traced)",
+      "https://www.nycsubway.org/perl/show?128400 (7506/7507; stripe detail)"
+    ]
+  },
+  "NYC Subway R188": {
+    "kind": "train",
+    "model": "Kawasaki R188 (R142A conversion)",
+    "builder": "Kawasaki Heavy Industries, converted by Kawasaki/Alstom",
+    "in_service": "2013",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "typical IRT line speed limit 55 mph (89 km/h)",
+    "livery_note": "Stainless steel with a single dark-red band near the cab end of each car, purple 7 bullet (7 line, 2013-2026)",
+    "formation": "fixed multi-car sets of married units",
+    "car_length": "15.65 m (51 ft 4 in)",
+    "seats": "about 40-44 per car (longitudinal benches)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R188_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?145636 (car 7812, J. Dooley 2015; traced)",
+      "https://www.nycsubway.org/perl/show?145630 (7819), /perl/show?145638 (7815/7816) (stripe and end detail)"
+    ]
+  },
+  "NYC Subway R26": {
+    "kind": "train",
+    "model": "ACF R26 (IRT A Division)",
+    "builder": "American Car and Foundry",
+    "in_service": "1959 (passenger service to 2002)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "semi-married pairs",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "44 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red (mineral red, silver roof, black skirt), the look of its 2000-2002 service",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R26_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?131386 (sprite photo: R-26 7775, John Dooley, 2011)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r26.jpg (NYCT car datasheet, side elevation)",
+      "https://commons.wikimedia.org/wiki/File:MTA_NYC_Subway_ACF_R26_cars_7774-7775.jpg (sprite photo; Mtattrain, CC BY-SA 4.0)"
+    ]
+  },
+  "NYC Subway R28": {
+    "kind": "train",
+    "model": "ACF R28 (IRT A Division)",
+    "builder": "American Car and Foundry",
+    "in_service": "1960 (passenger service to 2002)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "semi-married pairs",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "44 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red; graffiti-covered car 7926 (2001) photographed, red/skirt colours from it and from clean 7924",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R28_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?12161 (sprite photo: R-28 7926, J. Dresner, 2001)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r28.jpg (NYCT car datasheet)",
+      "https://commons.wikimedia.org/wiki/File:NYC7926-2.jpeg (sprite photo; JeremyA, CC BY-SA 4.0)"
+    ]
+  },
+  "NYC Subway R29": {
+    "kind": "train",
+    "model": "St. Louis R29 (IRT A Division)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1962 (passenger service to 2002)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "married pairs",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "44 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red, 2000-2002 look; no side-on red R29 photo found, strip is from R29s in tan primer (Commons) and the NYCT datasheet, red taken from sister cars",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R29/R99_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r29.jpg (NYCT car datasheet)",
+      "https://commons.wikimedia.org/wiki/File:R29s_at_Concourse_Yard.jpg (sprite photo; Tdorante10, CC BY-SA 4.0)"
+    ]
+  },
+  "NYC Subway R33": {
+    "kind": "train",
+    "model": "St. Louis R33 Main Line (IRT A Division)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1962 (passenger service to 2003)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "married pairs",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "45 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red, 1986-2003 (earlier schemes: MTA silver/blue, all white, Kale Green)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R33_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?37917 (sprite photo: R-33 8913, Mark W., 2003)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r33.jpg (NYCT car datasheet)",
+      "https://commons.wikimedia.org/wiki/File:NYC_Subway_R33_9075_on_display_at_Queens_Boro_Hall.jpg (sprite photo; Error46146 (en.wikipedia), CC BY 3.0)"
+    ]
+  },
+  "NYC Subway R33S": {
+    "kind": "train",
+    "model": "St. Louis R33S \"World's Fair\" (IRT A Division)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1963 (passenger service to 2003)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "single-unit cars (42nd St Shuttle)",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "44 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red from the mid-1980s overhaul to 2003 (delivered in turquoise Bluebird colours)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R33S_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?4054 (sprite photo: R-33 World's Fair 9327, Salaam Allah, 2002)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet036-r33wf.jpg (NYCT car drawing)",
+      "https://commons.wikimedia.org/wiki/File:R33WF.jpg (sprite photo; Pacific Coast Highway (en.wikipedia), public domain)"
+    ]
+  },
+  "NYC Subway R36": {
+    "kind": "train",
+    "model": "St. Louis R36 (IRT A Division)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1963 (passenger service to 2003)",
+    "max_kmh": 89,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) maximum",
+    "formation": "married pairs",
+    "car_length": "51.04 ft (15.56 m)",
+    "seats": "44 seated",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Redbird red (Flushing Line 7 until 2003); the 1964 World's Fair cars wore turquoise/white originally",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R36_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?4075 (sprite photo: R-36 World's Fair 9349, Paul Polischuk, 1999)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r36wf.jpg (NYCT car datasheet)",
+      "https://commons.wikimedia.org/wiki/File:R36_9586.jpg (sprite photo; Kidfly182, CC BY 4.0)"
+    ]
+  },
+  "NYC Subway R32": {
+    "kind": "train",
+    "model": "R32 (Budd 'Brightliner')",
+    "builder": "Budd Company",
+    "in_service": "1964 (retired from NYC Subway service January 2022)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "married pairs",
+    "car_length": "18.35 m (60 ft 2.5 in over anticlimbers)",
+    "seats": "50 per car",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted fully corrugated stainless steel, as in passenger service 2000-2022 (late overhauled cars; no stripe)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R32_(New_York_City_Subway_car)",
+      "https://commons.wikimedia.org/wiki/File:NYCT_8234_(7952157202).jpg (photo, MTA, CC BY 2.0)",
+      "https://www.nycsubway.org/wiki/R-32_(Budd,_1964)",
+      "NYCT drawing sheet-r32.jpg (door pitch 14'-7\", 60'-2.5\" over anticlimbers)",
+      "https://commons.wikimedia.org/wiki/File:NYCT_8234_(7952157202).jpg (full side of a car body, MTA, CC BY 2.0)"
+    ]
+  },
+  "NYC Subway R38": {
+    "kind": "train",
+    "model": "R38",
+    "builder": "St. Louis Car Company",
+    "in_service": "1966 (retired March 2009)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "married pairs",
+    "car_length": "18.35 m (60 ft 2.5 in over anticlimbers)",
+    "seats": "50 per car",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel with corrugated lower band, 1990s-2009 look with MTA roundel and flag",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R38_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/wiki/R-38_(St._Louis_Car)",
+      "https://www.nycsubway.org/wiki/R-38_(St._Louis_Car) side photo r38side.jpg (R-38 4118, full length, rectified) + NYCT drawing sheet-r38.jpg"
+    ]
+  },
+  "NYC Subway R40": {
+    "kind": "train",
+    "model": "R40 / R40A (slant-ended)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1968 (retired August 2009)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "married pairs",
+    "car_length": "18.35 m (60 ft 2.5 in over anticlimbers)",
+    "seats": "44 per car",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, slanted fibreglass cab ends ('Slants'), corrugated lower band",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R40_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/wiki/R-40_--_R-40M_(St._Louis_Car)",
+      "https://www.nycsubway.org/perl/show?5254 (R40 4427 body, full length, rectified; photo credit on page) + NYCT drawing sheet-r40slant.jpg"
+    ]
+  },
+  "NYC Subway R40M": {
+    "kind": "train",
+    "model": "R40M (straight-ended R40A)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1969 (retired 2009)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "married pairs",
+    "car_length": "18.35 m (60 ft 2.5 in over anticlimbers)",
+    "seats": "44 per car",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, same body as the slant R40 but a flat cab end",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R40_(New_York_City_Subway_car)",
+      "https://commons.wikimedia.org/wiki/File:NYC_Subway_R40M_4539.jpg (front)",
+      "https://www.nycsubway.org/wiki/R-40_--_R-40M_(St._Louis_Car)",
+      "https://commons.wikimedia.org/wiki/File:R40M_4511.jpg (R40M cab end, rectified) joined to the R40 body photo above; NYCT drawing sheet-r40m.jpg (same body/door layout as R42)"
+    ]
+  },
+  "NYC Subway R42": {
+    "kind": "train",
+    "model": "R42",
+    "builder": "St. Louis Car Company",
+    "in_service": "1969 (retired February 2020)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "married pairs",
+    "car_length": "18.35 m (60 ft 2.5 in over anticlimbers)",
+    "seats": "44 per car",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, corrugated lower band, 1990s-2020 look",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R42_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/wiki/R-42_(St._Louis_Car)",
+      "https://www.nycsubway.org/perl/show?144559 (R42 4572 full length, J. Dooley, rectified) + NYCT drawing sheet-r42.jpg"
+    ]
+  },
+  "NYC Subway R44": {
+    "kind": "train",
+    "model": "R44",
+    "builder": "St. Louis Car Company",
+    "in_service": "1971 (NYC Subway service ended September 2010)",
+    "max_kmh": 97,
+    "max_mph": 60,
+    "speed_note": "service speed 55-60 mph (test 87.75 mph)",
+    "formation": "4-car sets (NYC Subway)",
+    "car_length": "22.8 m (74 ft 8.5 in over anticlimbers)",
+    "seats": "72 (A car) / 76 (B car)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel with fibreglass bonnet ends (NYC Subway 2000-2010)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R44_(New_York_City_Subway_car)",
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (side photo of the same type, Mtattrain, CC BY-SA 4.0)",
+      "https://www.nycsubway.org/wiki/R-44_(St._Louis,_1971-1973)",
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (full length, Mtattrain, CC BY-SA 4.0, rectified) + NYCT drawing sheet-r44.jpg"
+    ]
+  },
+  "Staten Island Railway R44": {
+    "kind": "train",
+    "model": "R44 (Staten Island Railway)",
+    "builder": "St. Louis Car Company",
+    "in_service": "1973 on the SIR (being replaced by R211S from 2024)",
+    "max_kmh": 97,
+    "max_mph": 60,
+    "speed_note": "service speed 55-60 mph",
+    "formation": "single cars (coupled into 2-6 car trains)",
+    "car_length": "22.8 m (74 ft 8.5 in over anticlimbers)",
+    "seats": "72 (A car) / 76 (B car)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Stainless steel with the Staten Island Railway blue stripe low on the side and a yellow bumper plate, as in service 2000-2024",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R44_(New_York_City_Subway_car)",
+      "https://en.wikipedia.org/wiki/Staten_Island_Railway",
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (photo, Mtattrain, CC BY-SA 4.0)",
+      "https://www.nycsubway.org/wiki/R-44_(St._Louis,_1971-1973)",
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (full length, rectified); blue stripe from https://www.nycsubway.org/perl/show?5705 (SIR R44 side-on)"
+    ]
+  },
+  "NYC Subway R110B": {
+    "kind": "train",
+    "model": "R110B (prototype)",
+    "builder": "Bombardier Transportation",
+    "in_service": "1993 (retired November 2002)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": null,
+    "formation": "three-car sets",
+    "car_length": "20.4 m (67 ft)",
+    "seats": "54 (A car) / 50 (B car)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Smooth unpainted stainless steel (single prototype train, run 2000-2002 on the A/C)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R110B_(New_York_City_Subway_car)",
+      "https://commons.wikimedia.org/wiki/File:R110B_Car_3005.jpg (photo, TriStateGuy, CC BY 4.0)",
+      "https://www.nycsubway.org/wiki/R-110_New_Technology_Test_Program",
+      "https://www.nycsubway.org/perl/show?41913 (R110B 3005 full length, rectified; no exactly square-on full-length R110B photo exists) + NYCT drawing sheet-r110b.jpg"
+    ]
   }
 }
