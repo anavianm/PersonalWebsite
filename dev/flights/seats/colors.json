@@ -1,0 +1,310 @@
+{
+ "_about": "Seat upholstery colour per cabin layout, from public photos and airline pages",
+ "ba-772-clubsuite": {
+  "J": "#3d4047",
+  "W": "#5f7088",
+  "Y": "#46546d",
+  "_note": "Club Suite charcoal/dark grey; WTP and WT grey-blue fabric; estimate"
+ },
+ "cx-333-33e": {
+  "J": "#4b4d54",
+  "Y": "#4d6785",
+  "_note": "CX regional J dark grey, Y blue-grey; estimate"
+ },
+ "cx-351": {
+  "J": "#4b4d54",
+  "W": "#7a7c84",
+  "Y": "#4d6785",
+  "_note": "CX A350 J dark grey, W grey, Y blue-grey; estimate"
+ },
+ "ci-333-30j": {
+  "J": "#3b4a63",
+  "Y": "#3b5f93",
+  "_note": "CI A330 J dark blue-grey, Y blue; estimate"
+ },
+ "ci-333-36j": {
+  "J": "#3b4a63",
+  "Y": "#3b5f93",
+  "_note": "CI A330 J dark blue-grey, Y blue; estimate"
+ },
+ "ci-359": {
+  "J": "#3b4a63",
+  "W": "#4b5870",
+  "Y": "#4a6288",
+  "_note": "CI A350 J dark blue-grey, W slate, Y blue-grey; estimate"
+ },
+ "ci-77w": {
+  "J": "#3b4a63",
+  "W": "#4b5870",
+  "Y": "#3b5f93",
+  "_note": "CI 777-300ER J dark blue-grey, W slate, Y blue; estimate"
+ },
+ "jl-788-sky-suite": {
+  "J": "#3a3d42",
+  "Y": "#3a3d44",
+  "_note": "JAL Sky Wider/Sky Suite dark grey; estimate"
+ },
+ "br-77b": {
+  "J": "#5a5650",
+  "W": "#5f7f6f",
+  "Y": "#3d7a6a",
+  "_note": "EVA 777-300ER J dark grey-beige, W green-grey, Y green-teal; estimate"
+ },
+ "br-77m": {
+  "J": "#5a5650",
+  "W": "#5f7f6f",
+  "Y": "#3d7a6a",
+  "_note": "EVA 777-300ER older, green-teal economy; estimate"
+ },
+ "br-78x": {
+  "J": "#5a5650",
+  "Y": "#3d7a6a",
+  "_note": "EVA 787-10 J dark grey, Y green-teal; estimate"
+ },
+ "ke-388": {
+  "F": "#5a4a3e",
+  "J": "#4a5568",
+  "Y": "#2f5f9f",
+  "_note": "KE A380 Y blue (Monocle photo caption: blue and cream seats); F/J dark blue-grey/brown; Y confirmed, rest estimate"
+ },
+ "ke-77w-291": {
+  "F": "#5a4a3e",
+  "J": "#4a5568",
+  "Y": "#2f5f9f",
+  "_note": "KE Kosmo Suites; estimate"
+ },
+ "ke-77w-277": {
+  "F": "#5a4a3e",
+  "J": "#4a5568",
+  "Y": "#2f5f9f",
+  "_note": "KE Prestige Suites; estimate"
+ },
+ "ke-738": {
+  "J": "#3a4d6e",
+  "Y": "#2f5f9f",
+  "_note": "KE narrowbody blue economy, dark blue J; estimate"
+ },
+ "ke-739": {
+  "J": "#3a4d6e",
+  "Y": "#2f5f9f",
+  "_note": "KE narrowbody blue economy, dark blue J; estimate"
+ },
+ "ke-7m8": {
+  "J": "#3a4d6e",
+  "Y": "#2f5f9f",
+  "_note": "KE narrowbody blue economy, dark blue J; estimate"
+ },
+ "nh-735-dom": {
+  "W": "#3d4f78",
+  "Y": "#2e6f9e",
+  "_note": "ANA domestic blue fabric; estimate"
+ },
+ "nh-737-700-dom": {
+  "W": "#3d4f78",
+  "Y": "#2e6f9e",
+  "_note": "ANA domestic blue/teal fabric; estimate"
+ },
+ "nh-744-int-2000": {
+  "F": "#4a3f45",
+  "J": "#3f4d6b",
+  "Y": "#2e6f9e",
+  "_note": "ANA 747-400 early 2000s; estimate"
+ },
+ "nh-77w-int-2005": {
+  "F": "#4a3f45",
+  "J": "#3f4d6b",
+  "Y": "#2e6f9e",
+  "_note": "ANA 777-300ER 2005-13; estimate"
+ },
+ "nh-77w-int-2013": {
+  "F": "#4a3f45",
+  "J": "#3f4d6b",
+  "W": "#4f6f8f",
+  "Y": "#2e6f9e",
+  "_note": "ANA 777-300ER 2013-18; estimate"
+ },
+ "nh-77w-dom": {
+  "W": "#3d4f78",
+  "Y": "#2e6f9e",
+  "_note": "ANA domestic blue; estimate"
+ },
+ "nh-789-dom": {
+  "W": "#3d4f78",
+  "Y": "#2e6f9e",
+  "_note": "ANA domestic blue; estimate"
+ },
+ "nh-77w-int-2019": {
+  "F": "#3b3f48",
+  "J": "#4a4d55",
+  "W": "#4f6f8f",
+  "Y": "#2e6f9e",
+  "_note": "ANA The Suite/The Room dark grey, Y blue-teal; estimate"
+ },
+ "jl-359-dom": {
+  "F": "#2b2b2e",
+  "J": "#3b3e44",
+  "Y": "#3e4148",
+  "_note": "JAL A350 domestic dark grey; estimate"
+ },
+ "jl-738-dom": {
+  "J": "#3b4a66",
+  "Y": "#3b4a66",
+  "_note": "JAL 737 older domestic blue-grey; estimate"
+ },
+ "jl-738-dom-165": {
+  "J": "#3b3e44",
+  "Y": "#3e4148",
+  "_note": "JAL 737 domestic dark grey; estimate"
+ },
+ "jl-77w-int-2013": {
+  "F": "#2f2f33",
+  "J": "#3a3d42",
+  "W": "#4a4a52",
+  "Y": "#3e4148",
+  "_note": "JAL Sky Wider dark grey; estimate"
+ },
+ "jl-789-int": {
+  "J": "#3a3d42",
+  "W": "#4a4a52",
+  "Y": "#3e4148",
+  "_note": "JAL 787-9 future (2027) dark grey; estimate"
+ },
+ "gk-320-2013": {
+  "Y": "#2b2b2e",
+  "_note": "Jetstar black seats with orange; estimate"
+ },
+ "mm-320": {
+  "Y": "#6b4c8f",
+  "_note": "Peach purple/grey; estimate"
+ },
+ "zg-788": {
+  "J": "#2b2d33",
+  "Y": "#2f3a4f",
+  "_note": "ZIPAIR dark navy/grey economy, dark J; estimate"
+ },
+ "aa-772-3cl": {
+  "J": "#3d4147",
+  "W": "#5a6070",
+  "Y": "#4a5a73",
+  "_note": "AA grey-blue; estimate"
+ },
+ "dl-32n-2022": {
+  "F": "#2b4a7d",
+  "Y": "#2f5b94",
+  "_note": "Delta blue leather; estimate"
+ },
+ "dl-339-2019": {
+  "J": "#4a4d52",
+  "W": "#6e7078",
+  "Y": "#2f5b94",
+  "_note": "Delta One dark grey, Premium Select grey, Main blue; estimate"
+ },
+ "dl-359-306": {
+  "J": "#4a4d52",
+  "W": "#6e7078",
+  "Y": "#2f5b94",
+  "_note": "Delta A350; estimate"
+ },
+ "dl-752-75g": {
+  "F": "#2b4a7d",
+  "Y": "#2f5b94",
+  "_note": "Delta blue leather; estimate"
+ },
+ "dl-752-75s": {
+  "J": "#4a4d52",
+  "Y": "#2f5b94",
+  "_note": "Delta One transcon dark grey; estimate"
+ },
+ "aa-e45-pdt": {
+  "F": "#2f3640",
+  "Y": "#3d4a5e",
+  "_note": "AA Eagle grey-blue leather; estimate"
+ },
+ "dl-e75-rpa": {
+  "F": "#2b4a7d",
+  "Y": "#2f5b94",
+  "_note": "Delta Connection blue leather; estimate"
+ },
+ "ua-319-126": {
+  "F": "#2a3f66",
+  "Y": "#35557f",
+  "_note": "United blue-grey economy, dark blue first; estimate"
+ },
+ "ua-32n-200": {
+  "F": "#2a3f66",
+  "Y": "#35557f",
+  "_note": "United blue-grey economy, dark blue first; estimate"
+ },
+ "ua-7m9-179": {
+  "F": "#2a3f66",
+  "Y": "#35557f",
+  "_note": "United blue-grey economy, dark blue first; estimate"
+ },
+ "ua-739-179": {
+  "F": "#2a3f66",
+  "Y": "#35557f",
+  "_note": "United blue-grey economy, dark blue first; estimate"
+ },
+ "ua-77w-366": {
+  "J": "#3a4556",
+  "Y": "#35557f",
+  "_note": "United Polaris dark blue-grey; estimate"
+ },
+ "ua-77w-350": {
+  "J": "#3a4556",
+  "W": "#41536e",
+  "Y": "#35557f",
+  "_note": "United Polaris + Premium Plus; estimate"
+ },
+ "ua-789-257": {
+  "J": "#3a4556",
+  "W": "#41536e",
+  "Y": "#35557f",
+  "_note": "United Polaris + Premium Plus; estimate"
+ },
+ "as-739-2025": {
+  "F": "#3b4452",
+  "Y": "#2f4a6a",
+  "_note": "Alaska dark blue-grey leather; estimate"
+ },
+ "b6-220-300": {
+  "Y": "#2f63b0",
+  "_note": "JetBlue blue leather; estimate"
+ },
+ "b6-321-mint": {
+  "J": "#8a919b",
+  "Y": "#2f63b0",
+  "_note": "Mint grey-white leather, Core blue; estimate"
+ },
+ "b6-321neo-mint": {
+  "J": "#8a919b",
+  "Y": "#2f63b0",
+  "_note": "Mint grey-white leather, Core blue; estimate"
+ },
+ "b6-321-core-classic": {
+  "Y": "#2f63b0",
+  "_note": "JetBlue blue leather; estimate"
+ },
+ "b6-321-core-neo": {
+  "Y": "#2f63b0",
+  "_note": "JetBlue blue leather; estimate"
+ },
+ "b6-e190": {
+  "Y": "#2f63b0",
+  "_note": "JetBlue blue leather; estimate"
+ },
+ "wn-7m8": {
+  "Y": "#1f4fa0",
+  "_note": "Southwest blue leather; estimate"
+ },
+ "ha-717": {
+  "F": "#2d3f73",
+  "Y": "#3b4a85",
+  "_note": "Hawaiian navy/purple; estimate"
+ },
+ "ua-320-150": {
+  "F": "#2a3f66",
+  "Y": "#35557f",
+  "_note": "United blue-grey economy, dark blue first; estimate"
+ }
+}
