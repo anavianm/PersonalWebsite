@@ -830,5 +830,179 @@
       "https://www.nycsubway.org/wiki/R-110_New_Technology_Test_Program",
       "https://www.nycsubway.org/perl/show?41913 (R110B 3005 full length, rectified; no exactly square-on full-length R110B photo exists) + NYCT drawing sheet-r110b.jpg"
     ]
+  },
+  "NYC Subway R46": {
+    "kind": "train",
+    "model": "Pullman-Standard R46",
+    "builder": "Pullman-Standard, Chicago",
+    "in_service": "1975",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married pairs / 4-8 car sets",
+    "car_length": "22.86 m (75 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel with flutes and MTA bullseye (2000-2026 appearance; graffiti-era blue stripe long gone).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R46_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?133034 (sprite traced from this photo: John Dooley, car 5524, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R68": {
+    "kind": "train",
+    "model": "Westinghouse-Amrail R68",
+    "builder": "Westinghouse-Amrail, Vandergrift PA",
+    "in_service": "1986",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married pairs / 8-car sets",
+    "car_length": "22.86 m (75 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel with flutes, weathered finish (2000-2026 appearance).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R68_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?130359 (sprite traced from this photo: John Dooley, car 2722, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R68A": {
+    "kind": "train",
+    "model": "Kawasaki R68A",
+    "builder": "Kawasaki Heavy Industries, Yonkers",
+    "in_service": "1988",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married pairs / 8-car sets",
+    "car_length": "22.86 m (75 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel with flutes (2000-2026 appearance).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R68_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?158955 (sprite traced from this photo: Matthew Tanglao, car 5182, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R143": {
+    "kind": "train",
+    "model": "Kawasaki R143",
+    "builder": "Kawasaki Heavy Industries, Lincoln NE / Yonkers",
+    "in_service": "2002",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married pairs / 8-car sets (L line)",
+    "car_length": "18.44 m (60 ft 6 in)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, black cab mask (2002-2026 appearance).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R143_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?80780 (sprite traced from this photo: Glenn L. Rowe, car 8280, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R160": {
+    "kind": "train",
+    "model": "Alstom / Kawasaki R160",
+    "builder": "Alstom (Hornell NY) and Kawasaki (Yonkers)",
+    "in_service": "2006",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married pairs / 4-5 car sets",
+    "car_length": "18.44 m (60 ft 6 in)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, black cab mask (2006-2026 appearance).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R160_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?142465 (sprite traced from this photo: Robert Mencher, car 9302, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R179": {
+    "kind": "train",
+    "model": "Bombardier R179",
+    "builder": "Bombardier Transportation, La Pocatiere QC",
+    "in_service": "2016",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "4 and 5 car sets",
+    "car_length": "18.44 m (60 ft 6 in)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Unpainted stainless steel, black cab mask (2016-2026 appearance).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R179_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?146837 (sprite traced from this photo: Jose Garrido, car 3013, nycsubway.org, photographer's copyright, used as trace reference only)"
+    ]
+  },
+  "NYC Subway R211": {
+    "kind": "train",
+    "model": "Kawasaki R211A",
+    "builder": "Kawasaki Rail Car, Yonkers",
+    "in_service": "2023 (March 10, 2023)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "5-car sets, closed gangways",
+    "car_length": "18.35 m (60.21 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Stainless steel body, blue-black cab end, blue panel around the cab-end door with a yellow diagonal edge; 4 extra-wide (58 in) door pairs per side.",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R211_(New_York_City_Subway_car)",
+      "https://antennadesign.com/work/transit/r211-subway-car",
+      "https://www.nycsubway.org/perl/show?159166 (sprite door/window columns traced from this side-on photo: Marc A. Hermann / MTA, car 4060, via nycsubway.org; photographer's copyright, trace reference only)"
+    ]
+  },
+  "NYC Subway R211T": {
+    "kind": "train",
+    "model": "Kawasaki R211T",
+    "builder": "Kawasaki Rail Car, Yonkers",
+    "in_service": "2024 (February 1, 2024)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "5-car open-gangway sets",
+    "car_length": "18.35 m (60.21 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "As R211A (stainless, blue-black cab, blue cab-end door panel with yellow diagonal); open gangways between cars with yellow-framed car ends.",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R211_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?160309 (sprite traced from this near side-on photo of a 5-car set, lead car 4049: John Dooley, nycsubway.org; photographer's copyright, trace reference only)",
+      "https://www.nycsubway.org/perl/show?160590 (yellow gangway-frame colouring)"
+    ]
+  },
+  "Staten Island Railway R211S": {
+    "kind": "train",
+    "model": "Kawasaki R211S",
+    "builder": "Kawasaki Rail Car, Yonkers",
+    "in_service": "2024 (October 8, 2024)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "55 mph (89 km/h) in service",
+    "formation": "married sets (SIR)",
+    "car_length": "18.35 m (60.21 ft)",
+    "seats": null,
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "livery_note": "Stainless body with a deeper SIR-blue cab end and door panel (yellow diagonal on the cab-end panel as on R211A).",
+    "sources": [
+      "https://en.wikipedia.org/wiki/R211_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?161266 (sprite door/window columns traced from this side-on car 101: David-Paul Gerber, nycsubway.org; photographer's copyright, trace reference only)",
+      "https://www.nycsubway.org/perl/show?160770 (livery reference: John Dooley)"
+    ]
   }
 }

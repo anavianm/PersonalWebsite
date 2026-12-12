@@ -1375,6 +1375,162 @@
     }
   };
 
+  // ---- NYC subway: bdivnew ----
+  // ---- NYC subway B Division, newer cars (600 V DC third rail: no pantograph, thirdRail true) ----
+  // Traced from rectified side photos (nycsubway.org): the photo is straightened by roof/skirt lines, scaled to
+  // 4 px/m, then door pairs, windows, cab-side window, flutes and livery are placed at the same columns.
+  // Shared builder: second car (cab at the rear/left, mirrored) + lead car (cab at the right), 1 px gap between.
+  // o.doors: left column of each door pair (lead orientation: 0 = blind end, len-1 = nose tip), o.dw door width,
+  // o.wins: [first,last] window columns, o.cabwin: [first,last] cab-side window columns, o.nose: {len, top, bot}.
+  function nyc_bdivnew_car(P, x0, len, T, B, o, flip) {
+    var h = B - T + 1, nose = o.nose, wr = o.wr || 3, wh = o.wh || 5, GL = o.glass, i, d, t, b;
+    var X = function (c) { return flip ? x0 + len - 1 - c : x0 + c; };
+    var R = function (c0, r0, w, hh, col) { for (var k = 0; k < w; k++) P.paint(X(c0 + k), T + r0, 1, hh, col); };
+    for (i = 0; i < len; i++) {
+      d = len - 1 - i; t = T; b = B;
+      if (d < nose.len) { t = T + lerp(nose.top, d); b = T + lerp(nose.bot, d); }
+      P.col(X(i), t, b, o.fill);
+    }
+    R(0, 0, len, 1, o.roof);                                              // roof edge
+    (o.flutes || []).forEach(function (r) { R(0, r, len, 1, o.flute); }); // stainless corrugation lines
+    R(0, h - 1, len, 1, o.skirt);
+    (o.wins || []).forEach(function (w) { R(w[0], wr, w[1] - w[0] + 1, wh, GL); });
+    if (o.band) o.band(R, h, len);                                        // livery wedges behind the doors
+    (o.doors || []).forEach(function (d0, di) {
+      var dw = o.dw;
+      R(d0, 2, dw, h - 3, (o.doorCol && o.doorCol[di]) || o.door); R(d0, 2, 1, h - 3, o.dedge); R(d0 + dw - 1, 2, 1, h - 3, o.dedge);
+      R(d0 + (dw >> 1), 2, 1, h - 3, o.seam);
+      R(d0 + 1, wr, 2, wh, GL); R(d0 + dw - 3, wr, 2, wh, GL);
+    });
+    if (o.cabwin) R(o.cabwin[0], wr, o.cabwin[1] - o.cabwin[0] + 1, wh, GL);
+    if (o.blind) R(0, 2, o.blind, h - 3, o.blindCol);                     // end-of-car gangway frame
+    R(len - nose.len, 2, nose.len, h - 3, o.front);                       // cab front seen edge-on
+    R(len - nose.len, 2, nose.len, wh, o.cabglass);
+    R(len - 1, h - 4, 1, 1, o.lamp);
+    if (o.tip) R(len - 1, 2, 1, wh + 2, o.tip);
+    [14, len - 15].forEach(function (c) { bogie(P, X(c), B, o.whl, o.gr); });
+  }
+  function nyc_bdivnew_train(o) {
+    var hl = m(o.L), ll = hl, h = o.h || 14, Rw = 1 + h + 3, w = 2 + hl + 1 + ll + 1, P = new Pix(w, Rw + 1);
+    var B = Rw - 4, T = B - h + 1, x2 = 3 + hl;
+    nyc_bdivnew_car(P, 2, hl, T, B, o, true);
+    nyc_bdivnew_car(P, x2, ll, T, B, o, false);
+    P.rect(x2 - 1, T + 2, 1, h - 4, o.gap);
+    P.outline();
+    return P;
+  }
+  var nyc_bdivnew_n3 = { len: 3, top: [[0, 2.5], [1, 1], [2, 0.3], [3, 0]], bot: [[0, 13], [1, 13]] };
+  var nyc_bdivnew_n5 = { len: 5, top: [[0, 3], [1, 1.8], [2, 1], [3, 0.4], [5, 0]], bot: [[0, 12], [2, 13]] };
+  var nyc_bdivnew_75 = { L: 22.86, doors: [4, 26, 48, 70], dw: 9, wins: [[15, 21], [37, 43], [59, 65]], cabwin: [81, 85] };   // 75 ft cars
+  var nyc_bdivnew_60 = { L: 18.44, doors: [3, 20, 37, 54], dw: 9, wins: [[13, 18], [30, 35], [47, 52]], cabwin: [65, 67] };   // 60 ft cars
+  function nyc_bdivnew_def(base, o) { var r = {}, k; for (k in base) r[k] = base[k]; for (k in o) r[k] = o[k]; return r; }
+
+  // R46 (Pullman-Standard 1975-77): plain stainless with flutes, dark window frames, brown-red door edges.
+  // Photo: nycsubway.org image 133034 (John Dooley, car 5524) https://www.nycsubway.org/perl/show?133034
+  V['NYC Subway R46'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#0039a6', secondary: '#a9a9a8' },
+    draw: function () {
+      return nyc_bdivnew_train(nyc_bdivnew_def(nyc_bdivnew_75, {
+        fill: '#a9a9a8', roof: '#8c9199', flute: '#979a9b', flutes: [9, 11], skirt: '#5d6166', glass: '#2a3342', door: '#9a9c9d', dedge: '#7a4a38', seam: '#4b5058',
+        front: '#9a9b9c', cabglass: '#2a3342', lamp: '#f3e6a6', gap: '#5d6470', whl: '#2a2d36', gr: '#5d6470', nose: nyc_bdivnew_n3
+      }));
+    }
+  };
+  // R68 (Westinghouse-Amrail 1986-88): stainless, a little darker and weathered, flutes, flat cab with side window.
+  // Photo: nycsubway.org image 130359 (John Dooley, car 2722) https://www.nycsubway.org/perl/show?130359
+  V['NYC Subway R68'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#0039a6', secondary: '#8f8b86' },
+    draw: function () {
+      return nyc_bdivnew_train(nyc_bdivnew_def(nyc_bdivnew_75, {
+        fill: '#8f8b86', roof: '#767a80', flute: '#7e7b77', flutes: [10, 12], skirt: '#4c4f55', glass: '#262c38', door: '#85817c', dedge: '#6a655f', seam: '#3d4047',
+        front: '#85827e', cabglass: '#262c38', lamp: '#f3e6a6', gap: '#4f5460', whl: '#2a2d36', gr: '#5d6470', nose: nyc_bdivnew_n3
+      }));
+    }
+  };
+  // R68A (Kawasaki 1988-89): lighter stainless, rounder cab end, one big window per bay.
+  // Photo: nycsubway.org image 158955 (Matthew Tanglao, car 5182, mirrored) https://www.nycsubway.org/perl/show?158955
+  V['NYC Subway R68A'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#0039a6', secondary: '#b5b2b4' },
+    draw: function () {
+      return nyc_bdivnew_train(nyc_bdivnew_def(nyc_bdivnew_75, {
+        fill: '#b5b2b4', roof: '#9a98a0', flute: '#a29fa3', flutes: [9, 10, 12], skirt: '#5f6268', glass: '#2a3040', door: '#a6a4a7', dedge: '#85838a', seam: '#4b4e56',
+        front: '#a6a3a7', cabglass: '#2a3040', lamp: '#f3e6a6', gap: '#5d6470', whl: '#2a2d36', gr: '#5d6470', nose: nyc_bdivnew_n3
+      }));
+    }
+  };
+  // R143 (Kawasaki 2001-02, L line): stainless, narrow cab-side window, black cab front mask.
+  // Photo: nycsubway.org image 80780 (Glenn L. Rowe, car 8280) https://www.nycsubway.org/perl/show?80780
+  V['NYC Subway R143'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#a7a9ac', secondary: '#a7aaae' },
+    draw: function () {
+      return nyc_bdivnew_train(nyc_bdivnew_def(nyc_bdivnew_60, {
+        fill: '#a7aaae', roof: '#8d9298', flute: '#9a9da1', flutes: [10], skirt: '#5a5e65', glass: '#2b3240', door: '#9ea1a5', dedge: '#7f838a', seam: '#474b53',
+        front: '#2b2e36', cabglass: '#1b1e26', lamp: '#f3e6a6', gap: '#5d6470', whl: '#2a2d36', gr: '#5d6470', nose: nyc_bdivnew_n5
+      }));
+    }
+  };
+  // R160 (Alstom/Kawasaki 2006-10): stainless, flush windows, black cab mask with side window.
+  // Photo: nycsubway.org image 142465 (Robert Mencher, car 9302, mirrored) https://www.nycsubway.org/perl/show?142465
+  V['NYC Subway R160'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#0039a6', secondary: '#a9a7a7' },
+    draw: function () {
+      return nyc_bdivnew_train(nyc_bdivnew_def(nyc_bdivnew_60, {
+        fill: '#a9a7a7', roof: '#8f9298', flute: '#9b9a9a', flutes: [10], skirt: '#5c6066', glass: '#2c3342', door: '#a0a0a2', dedge: '#838389', seam: '#474b53',
+        front: '#2c2f37', cabglass: '#1b1e26', lamp: '#f3e6a6', gap: '#5d6470', whl: '#2a2d36', gr: '#5d6470', nose: nyc_bdivnew_n5
+      }));
+    }
+  };
+  // R179 (Bombardier 2016-19): stainless, dark skirt, black cab mask with silver surround.
+  // Photo: nycsubway.org image 146837 (Jose Garrido, car 3013) https://www.nycsubway.org/perl/show?146837
+  V['NYC Subway R179'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#0039a6', secondary: '#b1b4b8' },
+    draw: function () {
+      return nyc_bdivnew_train(nyc_bdivnew_def(nyc_bdivnew_60, {
+        fill: '#b1b4b8', roof: '#969ba2', flute: '#a3a6aa', flutes: [10], skirt: '#555960', glass: '#2a3140', door: '#a7aaae', dedge: '#868b92', seam: '#454952',
+        front: '#2a2d35', cabglass: '#1b1e26', lamp: '#f3e6a6', gap: '#5d6470', whl: '#2a2d36', gr: '#5d6470', nose: nyc_bdivnew_n5, tip: '#b1b4b8'
+      }));
+    }
+  };
+  // R211 / R211T / R211S (Kawasaki 2021-): stainless, 4 doors/side (58 in), blue-black cab end and a blue panel around the
+  // cab-end door edged by a yellow diagonal. Door/window columns measured on rectified side photos of each type.
+  function nyc_bdivnew_r211(o) {
+    var BL = '#20407e', YL = '#f2b705', d3 = o.doors[3];
+    return nyc_bdivnew_train(nyc_bdivnew_def({
+      L: 18.44, dw: 8, fill: '#adb1b4', roof: '#91969c', flute: '#9fa3a7', flutes: [], skirt: '#4f5359', glass: '#262d3c', door: '#8f959c', dedge: '#6e747b', seam: '#3a4660',
+      front: BL, cabglass: '#1b2236', lamp: '#f3e6a6', gap: '#5d6470', whl: '#2a2d36', gr: '#5d6470', nose: nyc_bdivnew_n5, tip: YL, yellow: true,
+      doorCol: [0, 0, 0, '#2a4a8a'],
+      band: function (R, h) {   // blue panel around the cab-end door, right edge a yellow diagonal leaning toward the cab
+        for (var r = 1; r < h - 2; r++) {
+          var a = d3 - 5 + (r >> 1), b = d3 + 7 + (r >> 1);
+          R(a, r, b - a, 1, BL); if (o.yellow !== false) R(b, r, 1, 1, YL);
+        }
+      }
+    }, o));
+  }
+  // R211A. Photo: nycsubway.org image 159166 (Marc A. Hermann / MTA, car 4060, side-on) https://www.nycsubway.org/perl/show?159166
+  // Door pairs and windows measured on the rectified strip (doors at 3/19/34/53, windows between, cab window at 66-68).
+  V['NYC Subway R211'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#20407e', secondary: '#adb1b4' },
+    draw: function () { return nyc_bdivnew_r211({ doors: [3, 19, 34, 53], wins: [[12, 16], [27, 31], [44, 48]], cabwin: [66, 68] }); }
+  };
+  // R211T: open-gangway 5-car sets (no end walls: the gap is bridged by a bellows, yellow-framed car ends).
+  // Photo: nycsubway.org image 160309 (John Dooley, 5-car set, lead car 4049, Nov 2022) https://www.nycsubway.org/perl/show?160309
+  V['NYC Subway R211T'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#20407e', secondary: '#adb1b4' },
+    draw: function () {
+      return nyc_bdivnew_r211({ doors: [3, 19, 35, 53], wins: [[12, 16], [28, 32], [44, 48]], cabwin: [66, 68], blind: 1, blindCol: '#f2b705', gap: '#8a8f96' });
+    }
+  };
+  // Staten Island Railway R211S: same car with the SIR blue front. Door/window columns from the R211S side-on car 101 (David-Paul
+  // Gerber, SBK yard), livery from John Dooley's R211S test run photo.
+  // Photos: https://www.nycsubway.org/perl/show?161266 (side) and https://www.nycsubway.org/perl/show?160770 (livery)
+  V['Staten Island Railway R211S'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#1e3f9a', secondary: '#adb1b4' },
+    draw: function () {
+      return nyc_bdivnew_r211({ doors: [5, 23, 40, 57], wins: [[16, 19], [33, 36], [50, 53]], cabwin: [65, 67], front: '#1e3f9a', doorCol: [0, 0, 0, '#2d4f9a'] });
+    }
+  };
+
   function drawn(key) { return pix[key] || (pix[key] = V[key].draw()); }
   function overhead(key) { return V[key].kind === 'train' && !V[key].thirdRail; }
 
