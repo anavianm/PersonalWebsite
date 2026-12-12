@@ -8,12 +8,19 @@ ROOT = HERE.parent
 PAGE = b"<!doctype html><meta charset=utf-8><body><script src='/trains/trainsprite.js'></script>"
 EXPECTED = ["Shinkansen N700", "Shinkansen E7", "Amtrak Northeast Regional", "NJ Transit Multilevel", "LIRR M7",
             "Heathrow Express Class 387", "Greyhound coach", "FlixBus coach", "CoachRun coach", "Coach bus", "Highway bus (Nishitetsu)",
-            "Train", "Bus"]
+            "Train", "Bus",
+            "Fukuoka Subway 1000N series", "Fukuoka Subway 2000N series", "Fukuoka Subway 4000 series", "JR Kyushu 303 series", "JR Kyushu 305 series", "JR Kyushu 103-1500 series", "Nishitetsu 600 series", "Nishitetsu 7050 series", "Nishitetsu 313 series", "Nishitetsu 5000 series", "Nishitetsu 6000 series", "Nishitetsu 3000 series", "Nishitetsu 9000 series", "Nishitetsu 8000 series Tabito", "Nishitetsu 3000 series Tabito"]
 OVERHEAD = {"Shinkansen N700", "Shinkansen E7", "Amtrak Northeast Regional", "NJ Transit Multilevel",
-            "Heathrow Express Class 387", "Train"}
+            "Heathrow Express Class 387", "Train",
+            "Fukuoka Subway 1000N series", "Fukuoka Subway 2000N series", "Fukuoka Subway 4000 series", "JR Kyushu 303 series", "JR Kyushu 305 series", "JR Kyushu 103-1500 series", "Nishitetsu 600 series", "Nishitetsu 7050 series", "Nishitetsu 313 series", "Nishitetsu 5000 series", "Nishitetsu 6000 series", "Nishitetsu 3000 series", "Nishitetsu 9000 series", "Nishitetsu 8000 series Tabito", "Nishitetsu 3000 series Tabito"}
 PANTO = OVERHEAD - {"NJ Transit Multilevel"}  # vehicles that draw a raised pantograph
 CAR_M = {"Shinkansen N700": 27.35 + 25, "Shinkansen E7": 26.25 + 25, "Amtrak Northeast Regional": 20.4 + 26,
-         "NJ Transit Multilevel": 25.9 * 2, "LIRR M7": 25.9 * 2, "Heathrow Express Class 387": 20.3 + 20.4, "Train": 40}
+         "NJ Transit Multilevel": 25.9 * 2, "LIRR M7": 25.9 * 2, "Heathrow Express Class 387": 20.3 + 20.4, "Train": 40,
+         "Fukuoka Subway 1000N series": 20.5 + 20, "Fukuoka Subway 2000N series": 20.5 + 20, "Fukuoka Subway 4000 series": 20.435 + 20,
+         "JR Kyushu 303 series": 20.25 + 20, "JR Kyushu 305 series": 20.25 + 20, "JR Kyushu 103-1500 series": 20 + 20,
+         "Nishitetsu 600 series": 19 * 2, "Nishitetsu 7050 series": 19.5 * 2, "Nishitetsu 313 series": 18 * 2,
+         "Nishitetsu 5000 series": 19.5 * 2, "Nishitetsu 6000 series": 19.5 * 2, "Nishitetsu 3000 series": 19.5 * 2,
+         "Nishitetsu 9000 series": 19.5 * 2, "Nishitetsu 8000 series Tabito": 19.7 + 19.5, "Nishitetsu 3000 series Tabito": 19.5 * 2}
 BUSES = {"Greyhound coach", "FlixBus coach", "CoachRun coach", "Coach bus", "Highway bus (Nishitetsu)", "Bus"}
 
 

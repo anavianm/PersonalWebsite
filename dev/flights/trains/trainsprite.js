@@ -541,6 +541,427 @@
     return /bus|coach/.test(s) ? 'Bus' : 'Train';
   }
 
+  // ---- metros ----
+  // ---- Fukuoka Kuko line (1500 V DC overhead, 20 m cars, 4 door pairs per side) ----
+  // Shared two-car layout: second car 20 m, lead car 20.x m with a cab nose. o: lead (m), nose, body, roof, skirt,
+  // door (fill), bay (windows per door bay: 1 big or 2), glass, stripes(c) and cab(c) paint callbacks. Doors sit at
+  // 6/25/44/63 px from each car's rear end; the lead car has a narrow cab door at xe-10.
+  function kukoTrain(o) {
+    var WIN = o.glass || '#262c38', GR = '#5d6470', WHL = '#2a2d36', DOOR_X = [6, 25, 44, 63];
+    return twoCar({
+      second: 20, lead: o.lead, gap: GR, overhead: true,
+      hc: { h: 14, fill: o.body }, lc: { h: 14, fill: o.body, nose: o.nose },
+      paint: function (c) {
+        var P = c.P, T = c.T2, B = c.B2, xe = c.xe, hx = c.x1 + c.hl;
+        P.paint(c.x1, T, xe - c.x1, 1, o.roof);
+        P.paint(c.x1, T + 1, xe - c.x1, 1, o.roof2 || o.roof);
+        [c.x1, c.x2].forEach(function (x0) {
+          P.paint(x0 + 1, T + 3, 4, 5, WIN);                                   // window before the first door
+          DOOR_X.forEach(function (d, i) {
+            var g = x0 + d + 7, e = i < 3 ? x0 + DOOR_X[i + 1] - 1 : (x0 === c.x2 ? xe - 12 : x0 + 80 - 1);
+            if (o.bay === 2) { var h = ((e - g) >> 1); P.paint(g, T + 3, h - 1, 5, WIN); P.paint(g + h, T + 3, e - g - h, 5, WIN); }
+            else P.paint(g + 1, T + 3, e - g - 2, 5, WIN);
+          });
+        });
+        o.stripes(c);
+        DOOR_X.forEach(function (d) {
+          [c.x2, c.x1].forEach(function (x0) {
+            var x = x0 + d;
+            P.paint(x, T + 2, 6, 11, o.door); P.paint(x + 1, T + 3, 1, 5, WIN); P.paint(x + 4, T + 3, 1, 5, WIN);
+            if (o.doorEdge) { P.paint(x, T + 2, 1, 11, o.doorEdge); P.paint(x + 5, T + 2, 1, 11, o.doorEdge); }
+          });
+        });
+        P.paint(xe - 11, T + 2, 4, 11, o.door); P.paint(xe - 10, T + 3, 2, 5, WIN);   // narrow cab door
+        if (o.doorEdge) { P.paint(xe - 11, T + 2, 1, 11, o.doorEdge); P.paint(xe - 8, T + 2, 1, 11, o.doorEdge); }
+        P.paint(c.x1, B, xe - c.x1, 1, o.skirt);
+        o.cab(c);
+        [c.x2 + 12, xe - 12, c.x1 + 12, hx - 12].forEach(function (x) { bogie(P, x, B, WHL, GR); });
+        panto(P, c.x1 + 40, c.T1, '#3a3f4a');
+      }
+    });
+  }
+
+  // Fukuoka Subway 1000N: warm unpainted stainless, white over blue stripes low on the sides that sweep up into a
+  // blue patch on the flat cab end; refurbished cab glass.
+  // Photos: https://commons.wikimedia.org/wiki/File:Fukuoka-Series1000_Side.jpg (side)
+  //         https://commons.wikimedia.org/wiki/File:Fukuoka_City_Subway_Airport_Line_1000_Series_EMU.jpg (front)
+  V['Fukuoka Subway 1000N series'] = {
+    kind: 'train', colors: { primary: '#1d5fb4', secondary: '#b9b3a8' },
+    draw: function () {
+      var BL = '#1d5fb4', WH = '#f1f3f5';
+      return kukoTrain({
+        lead: 20.5, body: '#b9b3a8', roof: '#9a958b', skirt: '#6f6b64', door: '#aaa498', bay: 1,
+        nose: { len: 2, top: [[0, 1.5], [1, 0.6], [2, 0]], bot: [[0, 13], [1, 13]] },
+        stripes: function (c) {
+          var P = c.P, T = c.T2, w = c.xe - c.x1;
+          P.paint(c.x1, T + 9, w, 1, WH); P.paint(c.x1, T + 10, w, 2, BL);
+          P.paint(c.xe - 14, T + 9, 14, 1, WH); P.paint(c.xe - 12, T + 10, 12, 3, BL);   // sweep up onto the cab end
+        },
+        cab: function (c) {
+          var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+          P.paint(xe - 4, T + 2, 4, 6, '#1b2236');          // cab glass
+          P.paint(xe - 2, B - 4, 2, 1, '#ffe9a8');          // headlight low on the end
+        }
+      });
+    }
+  };
+
+  // Fukuoka Subway 2000N: cooler silver stainless, thin blue line at the roof edge, blue-white-blue stripes low down,
+  // rounded front with big blue lower panel over a silver-white bumper, headlight pair in the blue.
+  // Photos: https://commons.wikimedia.org/wiki/File:2000N%E7%B3%BB.jpg
+  //         https://commons.wikimedia.org/wiki/File:Fukuoka-SeriesN2000_22.jpg
+  V['Fukuoka Subway 2000N series'] = {
+    kind: 'train', colors: { primary: '#1d5fb4', secondary: '#c2c6cb' },
+    draw: function () {
+      var BL = '#1d5fb4', WH = '#f1f3f5';
+      return kukoTrain({
+        lead: 20.5, body: '#c2c6cb', roof: '#a8adb5', skirt: '#7a808a', door: '#b4b9c1', bay: 2, doorEdge: '#9aa0a8',
+        nose: { len: 6, top: [[0, 4], [1, 2.6], [2, 1.7], [4, 0.7], [6, 0]], bot: [[0, 12], [2, 13]] },
+        stripes: function (c) {
+          var P = c.P, T = c.T2, w = c.xe - c.x1;
+          P.paint(c.x1, T + 1, w, 1, BL);                                               // roof-edge line
+          P.paint(c.x1, T + 9, w, 1, BL); P.paint(c.x1, T + 10, w, 1, WH); P.paint(c.x1, T + 11, w, 2, BL);
+          P.paint(c.xe - 14, T + 9, 14, 1, WH); P.paint(c.xe - 13, T + 10, 13, 3, BL);
+        },
+        cab: function (c) {
+          var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+          P.paint(xe - 5, T + 2, 5, 6, '#1b2236');
+          P.paint(xe - 4, T + 11, 2, 1, '#ffe9a8');          // headlights in the blue panel
+          P.paint(xe - 6, B - 1, 6, 1, '#d8dce2');           // silver-white bumper
+        }
+      });
+    }
+  };
+
+  // Fukuoka Subway 4000 (2024): not stainless-look but white-silver body with a wide light-blue band wrapping the
+  // windows, deeper blue roof edge, and a blue cab front (blue top and lower panel round a big black glass front)
+  // over a pale bumper.
+  // Photos: https://commons.wikimedia.org/wiki/File:Fukuchika_4000kei_meinohama.jpg
+  //         https://commons.wikimedia.org/wiki/File:Fukuoka_City_Subway_Series_4000_at_Meinohama_Station_(20241027_Opening_Day).jpg
+  V['Fukuoka Subway 4000 series'] = {
+    kind: 'train', colors: { primary: '#2a6fd6', secondary: '#7bb6ee' },
+    draw: function () {
+      var BL = '#2a6fd6', LB = '#7bb6ee';
+      return kukoTrain({
+        lead: 20.435, body: '#e6e8eb', roof: BL, roof2: BL, skirt: '#8e949c', door: '#d3d7dc', bay: 1, glass: '#2b3445',
+        nose: { len: 5, top: [[0, 3], [1, 1.8], [3, 0.7], [5, 0]], bot: [[0, 12], [3, 13]] },
+        stripes: function (c) {
+          var P = c.P, T = c.T2, w = c.xe - c.x1;
+          P.paint(c.x1, T + 2, w, 1, LB); P.paint(c.x1, T + 8, w, 4, LB);               // light-blue band round the windows
+          P.paint(c.xe - 5, T, 5, 12, BL);                                              // blue cab front
+        },
+        cab: function (c) {
+          var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+          P.paint(xe - 4, T + 2, 4, 6, '#10151f');            // big black glass
+          P.paint(xe - 3, T + 9, 2, 1, '#ffffff');            // LED lamp
+          P.paint(xe - 5, B - 1, 5, 1, '#c9ccd2');            // pale bumper
+        }
+      });
+    }
+  };
+
+  // JR Kyushu 303: grey-green stainless body, red door panels and red cab end (red roof cap, red skirt/bumper)
+  // wrapping a black glass front, two windows per door bay.
+  // Photos: https://commons.wikimedia.org/wiki/File:Series303-Chikuhi-Line.jpg
+  //         https://commons.wikimedia.org/wiki/File:JR_Kyushu_-_303%E7%B3%BB.jpg
+  V['JR Kyushu 303 series'] = {
+    kind: 'train', colors: { primary: '#d0202a', secondary: '#8f9c96' },
+    draw: function () {
+      var RD = '#d0202a';
+      return kukoTrain({
+        lead: 20.25, body: '#8f9c96', roof: '#7a8680', skirt: '#5d605d', door: RD, bay: 2, glass: '#1f2633',
+        nose: { len: 4, top: [[0, 3], [1, 1.5], [2, 0.8], [4, 0]], bot: [[0, 12], [1, 13]] },
+        stripes: function (c) {
+          var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+          P.paint(xe - 6, T, 6, 14, RD);                    // red cab end
+          P.paint(xe - 8, T, 8, 1, RD);                      // red roof cap
+          P.paint(xe - 6, B - 1, 6, 2, '#a8161f');           // darker red bumper
+        },
+        cab: function (c) {
+          var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+          P.paint(xe - 4, T + 2, 4, 7, '#10151f');          // black glass front
+          P.paint(xe - 2, T + 10, 2, 1, '#fff2c0');          // headlight
+        }
+      });
+    }
+  };
+
+  // JR Kyushu 305: white painted body, tall dark window pairs, no stripe; black front with a white rim, black
+  // bumper. Black "CT" logo mid-car.
+  // Photos: https://commons.wikimedia.org/wiki/File:Series305-Chikuhi-Line.jpg
+  //         https://commons.wikimedia.org/wiki/File:JR_Kyushu_305_series_W1.jpg
+  V['JR Kyushu 305 series'] = {
+    kind: 'train', colors: { primary: '#22252c', secondary: '#f2f3f2' },
+    draw: function () {
+      var BK = '#1c1f27';
+      return kukoTrain({
+        lead: 20.25, body: '#f2f3f2', roof: '#c9ccd1', skirt: '#3a3d45', door: '#e6e8ea', bay: 2, glass: '#2b3140', doorEdge: '#cfd2d6',
+        nose: { len: 5, top: [[0, 2.5], [1, 1.5], [2, 0.8], [5, 0]], bot: [[0, 12], [2, 13]] },
+        stripes: function (c) {
+          var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+          P.paint(c.x2 + 30, T + 9, 4, 2, BK); P.paint(c.x1 + 30, T + 9, 4, 2, BK);   // CT logo
+          P.paint(xe - 4, T + 1, 4, 13, BK);                                          // black front
+          P.paint(xe - 6, B - 1, 6, 2, BK);                                           // black bumper
+        },
+        cab: function (c) {
+          var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+          P.paint(xe - 3, T + 2, 3, 6, '#0d0f14');
+          P.paint(xe - 2, B - 4, 2, 1, '#fff2c0');          // headlight
+        }
+      });
+    }
+  };
+
+  // JR Kyushu 103-1500 in Kuko through service (c. 2005, JR Kyushu grey-and-red scheme): silver-grey body with red
+  // door panels, flat red cab end with two dark windows and a through door, red bumper. One wide window per bay.
+  // Photos: https://commons.wikimedia.org/wiki/File:JRK_Series103-1500_E17.jpg
+  //         https://commons.wikimedia.org/wiki/File:Chikuhiline-hakatabay-20051226.jpg (dated 2005)
+  V['JR Kyushu 103-1500 series'] = {
+    kind: 'train', colors: { primary: '#d0202a', secondary: '#aaa9a4' },
+    draw: function () {
+      var RD = '#d0202a';
+      return kukoTrain({
+        lead: 20, body: '#aaa9a4', roof: '#8a8984', skirt: '#4d4b47', door: RD, bay: 1, glass: '#3b3a34',
+        nose: { len: 1, top: [[0, 1], [1, 0]], bot: [[0, 13]] },
+        stripes: function (c) {
+          var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+          P.paint(xe - 5, T, 5, 14, RD);                    // flat red cab end
+          P.paint(xe - 6, B - 1, 6, 2, '#a8161f');
+        },
+        cab: function (c) {
+          var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+          P.paint(xe - 4, T + 2, 4, 5, '#1b2236');
+          P.paint(xe - 2, B - 4, 2, 1, '#ffe9a8');
+        }
+      });
+    }
+  };
+
+  /* ---------- Nishitetsu EMUs (Kaizuka and Dazaifu lines), 1500 V DC overhead ---------- */
+  // Shared builder: lead car + full second car, same-height cars, equally spaced double-leaf doors, window band,
+  // livery supplied as callbacks. o.second / o.lead m; o.fill, o.roof, o.skirt, o.door colours; o.doors per car;
+  // o.cab px reserved for the cab at the lead's front; o.bands(c) paints livery bands, o.front(c) the cab end,
+  // o.pantos(c) lists pantograph x positions (roof of the second car, then lead car).
+  var NW = '#262c38', NGR = '#5d6470', NWH = '#2a2d36', NPAN = '#3a3f4a', NLAMP = '#ffd98a';
+  var NOSE_FLAT = { len: 2, top: [[0, 1], [1, 0.4], [2, 0]], bot: [[0, 13], [1, 13]] };
+  function nishi(o) {
+    return twoCar({
+      second: o.second, lead: o.lead, gap: NGR, overhead: true,
+      hc: { h: 14, fill: o.fill }, lc: { h: 14, fill: o.fill, nose: o.nose },
+      paint: function (c) {
+        var P = c.P, T = c.T2, B = c.B2, xe = c.xe, hx = c.x1 + c.hl, cab = o.cab || 9;
+        P.paint(c.x1, T, xe - c.x1, 1, o.roof || o.fill);
+        P.paint(c.x1, B - 1, xe - c.x1, 2, o.skirt);
+        windows(P, c.x1 + 1, hx - 1, T + 3, 4, 5, 6, NW);
+        windows(P, c.x2 + 1, xe - cab, T + 3, 4, 5, 6, NW);
+        [[c.x1, c.hl], [c.x2, c.ll - cab + 2]].forEach(function (cr) {   // doors at the centres of equal bays
+          for (var i = 0; i < o.doors; i++) {
+            var x = cr[0] + Math.round(cr[1] * (i + 0.5) / o.doors) - 3;
+            P.paint(x, T + 2, 6, 10, o.door); P.paint(x + 1, T + 3, 1, 4, NW); P.paint(x + 4, T + 3, 1, 4, NW);
+          }
+        });
+        if (o.bands) o.bands(c);
+        P.paint(xe - cab + 1, T + 3, 4, 4, NW);                          // cab side window
+        if (o.front) o.front(c);
+        [c.x2 + 12, xe - 12, c.x1 + 12, hx - 12].forEach(function (x) { bogie(P, x, B, NWH, NGR); });
+        o.pantos(c).forEach(function (x) { panto(P, x, c.T1, NPAN); });
+      }
+    });
+  }
+
+  // 600 series (2nd gen, 1962-72): the Kaizuka Line's old workhorse. Oxide-yellow body, bon-red band under the windows,
+  // flat two-window non-through cab end, 3 doors per car, pantograph near the cab. (Special ice-green / maroon-beige
+  // retro wraps exist; the line colour is drawn.)
+  // Refs: https://commons.wikimedia.org/wiki/File:Train_of_Nishitetsu_Kaizuka_Line_near_Wajiro_Station.jpg
+  //       https://ja.wikipedia.org/wiki/西鉄貝塚線
+  V['Nishitetsu 600 series'] = {
+    kind: 'train', colors: { primary: '#d8332f', secondary: '#e8c777' },
+    draw: function () {
+      var YL = '#e8c777', RD = '#d8332f';
+      return nishi({
+        second: 19, lead: 19, fill: YL, roof: '#c7a95f', skirt: '#8e949c', door: '#a98334', doors: 3, nose: NOSE_FLAT,
+        bands: function (c) { c.P.paint(c.x1, c.T2 + 8, c.xe - c.x1, 2, RD); },
+        front: function (c) {
+          var P = c.P, T = c.T2, xe = c.xe;
+          P.paint(xe - 2, T + 2, 2, 5, NW); P.paint(xe - 1, T + 9, 1, 1, NLAMP);
+        },
+        pantos: function (c) { return [c.x1 + 20, c.xe - 26]; }
+      });
+    }
+  };
+
+  // 7050 series (a 2000 minor change of the 7000 series, 2 cars, 3 doors; moved from the Tenjin-Omuta/Amagi lines to
+  // the Kaizuka Line from Feb 2026 and repainted oxide yellow with a bon-red band to match the 600s). Through-type cab
+  // end with a panoramic windscreen, symmetrical. Drawn from the 7000-series front and the yellow Kaizuka scheme.
+  // Refs: https://ja.wikipedia.org/wiki/西鉄7000形電車   https://ja.wikipedia.org/wiki/西鉄貝塚線
+  V['Nishitetsu 7050 series'] = {
+    kind: 'train', colors: { primary: '#d8332f', secondary: '#e8c777' },
+    draw: function () {
+      var YL = '#e8c777', RD = '#d8332f';
+      return nishi({
+        second: 19.5, lead: 19.5, fill: YL, roof: '#b8bcc3', skirt: '#8e949c', door: '#a98334', doors: 3,
+        nose: { len: 3, top: [[0, 2], [1, 1], [2, 0.4], [3, 0]], bot: [[0, 13], [1, 13]] },
+        bands: function (c) { c.P.paint(c.x1, c.T2 + 8, c.xe - c.x1, 2, RD); },
+        front: function (c) {
+          var P = c.P, T = c.T2, xe = c.xe;
+          P.paint(xe - 3, T + 2, 3, 5, NW); P.paint(xe - 1, T + 9, 1, 1, NLAMP);
+        },
+        pantos: function (c) { return [c.x1 + 30, c.xe - 30]; }
+      });
+    }
+  };
+
+  // 313 series (1952; to the Miyajidake/Kaizuka line 1977, last run 24 Jan 2015): 18 m, 3 doors after the 1984
+  // rebuild, rounded two-window non-through cab, oxide yellow with a bon-red band; pantograph at the Fukuoka end.
+  // Refs: https://ja.wikipedia.org/wiki/西鉄313形電車   https://ja.wikipedia.org/wiki/西鉄貝塚線
+  V['Nishitetsu 313 series'] = {
+    kind: 'train', colors: { primary: '#d8332f', secondary: '#e8c777' },
+    draw: function () {
+      var YL = '#e8c777', RD = '#d8332f';
+      return nishi({
+        second: 18, lead: 18, fill: YL, roof: '#a9a28c', skirt: '#6f7680', door: '#a98334', doors: 3,
+        nose: { len: 3, top: [[0, 2], [1, 0.8], [2, 0.3], [3, 0]], bot: [[0, 12], [1, 13]] },
+        bands: function (c) { c.P.paint(c.x1, c.T2 + 8, c.xe - c.x1, 2, RD); },
+        front: function (c) {
+          var P = c.P, T = c.T2, xe = c.xe;
+          P.paint(xe - 3, T + 2, 3, 5, NW); P.paint(xe - 1, T + 9, 1, 1, NLAMP);
+        },
+        pantos: function (c) { return [c.x1 + 18, c.xe - 24]; }
+      });
+    }
+  };
+
+  // 5000 series (1975-91): ice-green steel body, red band at the sill, flat through-type cab with a big window on the
+  // driver's side, 3 doors per car. Ref: https://commons.wikimedia.org/wiki/File:Express_train_for_Dazaifu_Station_at_Nishitetsu-Fukuoka_(Tenjin)_Station.jpg
+  //      https://ja.wikipedia.org/wiki/西鉄5000形電車
+  var ICE = '#98cdbd', ICED = '#80b8a8', NRD = '#d0202c';
+  V['Nishitetsu 5000 series'] = {
+    kind: 'train', colors: { primary: '#d0202c', secondary: '#98cdbd' },
+    draw: function () {
+      return nishi({
+        second: 19.5, lead: 19.5, fill: ICE, roof: '#a6a9ae', skirt: '#7b8189', door: '#5f9c8b', doors: 3, nose: NOSE_FLAT,
+        bands: function (c) { c.P.paint(c.x1, c.T2 + 8, c.xe - c.x1, 2, NRD); },
+        front: function (c) {
+          var P = c.P, T = c.T2, xe = c.xe;
+          P.paint(xe - 2, T + 2, 2, 5, NW); P.paint(xe - 1, T + 9, 1, 1, NLAMP);
+        },
+        pantos: function (c) { return [c.x1 + 28, c.xe - 28]; }
+      });
+    }
+  };
+
+  // 6000 series (1993-95): 5000-series face and colours, but 4 doors per car, a thicker red band and a grey skirt.
+  // Ref: https://commons.wikimedia.org/wiki/File:Nishitetsu_Series6000-6002.jpg   https://ja.wikipedia.org/wiki/西鉄6000形電車
+  V['Nishitetsu 6000 series'] = {
+    kind: 'train', colors: { primary: '#d0202c', secondary: '#98cdbd' },
+    draw: function () {
+      return nishi({
+        second: 19.5, lead: 19.5, fill: ICE, roof: '#a6a9ae', skirt: '#7b8189', door: '#5f9c8b', doors: 4, nose: NOSE_FLAT,
+        bands: function (c) { c.P.paint(c.x1, c.T2 + 8, c.xe - c.x1, 3, NRD); },
+        front: function (c) {
+          var P = c.P, T = c.T2, xe = c.xe;
+          P.paint(xe - 2, T + 2, 2, 5, NW); P.paint(xe - 2, c.B2 - 2, 2, 2, '#9aa0a8'); P.paint(xe - 1, T + 9, 1, 1, NLAMP);
+        },
+        pantos: function (c) { return [c.x1 + 28, c.xe - 28]; }
+      });
+    }
+  };
+
+  // 3000 series (2006, first stainless Nishitetsu EMU): bare stainless, blue upper band, blue/yellow/red stripes under
+  // the windows, rounded through-type face, 3 doors per car.
+  // Ref: https://ja.wikipedia.org/wiki/西鉄3000形電車
+  var SS = '#c8ccd2', SSD = '#aeb3ba', NBL = '#1f4ea0', NYL = '#f2c230';
+  V['Nishitetsu 3000 series'] = {
+    kind: 'train', colors: { primary: '#1f4ea0', secondary: '#c8ccd2' },
+    draw: function () {
+      return nishi({
+        second: 19.5, lead: 19.5, fill: SS, roof: '#8e949c', skirt: '#7b8189', door: '#858c96', doors: 3,
+        nose: { len: 4, top: [[0, 3], [1, 1.8], [2, 0.8], [3, 0.2], [4, 0]], bot: [[0, 12], [1, 13]] },
+        bands: function (c) {
+          var P = c.P, T = c.T2, w = c.xe - c.x1;
+          P.paint(c.x1, T + 1, w, 1, NBL); P.paint(c.x1, T + 8, w, 1, NBL); P.paint(c.x1, T + 9, w, 1, NYL); P.paint(c.x1, T + 10, w, 1, NRD);
+        },
+        front: function (c) {
+          var P = c.P, T = c.T2, xe = c.xe;
+          P.paint(xe - 3, T + 2, 3, 5, NW); P.paint(xe - 3, T + 8, 3, 3, NBL); P.paint(xe - 1, T + 11, 1, 1, NLAMP);
+        },
+        pantos: function (c) { return [c.x1 + 28, c.xe - 28]; }
+      });
+    }
+  };
+
+  // 9000 series (2017): stainless body with a royal-red roof edge and a wide red band under the windows, wrap-round
+  // panoramic through-type face, red lower front, 3 doors per car.
+  // Ref: https://commons.wikimedia.org/wiki/File:Nishitetsu_Series9000-9007.jpg   https://ja.wikipedia.org/wiki/西鉄9000形電車
+  V['Nishitetsu 9000 series'] = {
+    kind: 'train', colors: { primary: '#b1122f', secondary: '#c8ccd2' },
+    draw: function () {
+      var RY = '#b1122f';
+      return nishi({
+        second: 19.5, lead: 19.5, fill: SS, roof: '#8e949c', skirt: '#7b8189', door: '#858c96', doors: 3,
+        nose: { len: 4, top: [[0, 3], [1, 1.8], [2, 0.8], [3, 0.2], [4, 0]], bot: [[0, 12], [1, 13]] },
+        bands: function (c) {
+          var P = c.P, T = c.T2, w = c.xe - c.x1;
+          P.paint(c.x1, T + 1, w, 1, RY); P.paint(c.x1, T + 8, w, 3, RY);
+        },
+        front: function (c) {
+          var P = c.P, T = c.T2, xe = c.xe;
+          P.paint(xe - 3, T + 2, 3, 5, NW); P.paint(xe - 4, T + 1, 4, 1, RY); P.paint(xe - 3, T + 7, 3, 4, RY); P.paint(xe - 1, T + 11, 1, 1, NLAMP);
+        },
+        pantos: function (c) { return [c.x1 + 28, c.xe - 28]; }
+      });
+    }
+  };
+
+  // 8000 series "Tabito" (set 8051, Mar 2014 - Sep 2017; 1989 Kawasaki limited-express set): sloped non-through face,
+  // only 2 doors per car. The Tabito wrap was a pale-pink hemp-leaf pattern with Dazaifu scenes; drawn as flat pale pink
+  // with cream hemp-leaf diamonds, a rose belt band and a cream scenery panel (no artwork).
+  // Ref: https://ja.wikipedia.org/wiki/西鉄8000形電車   https://en.wikipedia.org/wiki/Nishitetsu_8000_series
+  V['Nishitetsu 8000 series Tabito'] = {
+    kind: 'train', colors: { primary: '#f0c4c2', secondary: '#e8938f' },
+    draw: function () {
+      var PK = '#f0c4c2', PKD = '#e8938f', CR = '#f6ebdc';
+      return nishi({
+        second: 19.5, lead: 19.7, fill: PK, roof: '#a6a9ae', skirt: '#7b8189', door: '#cf8782', doors: 2, cab: 10,
+        nose: { len: 6, top: [[0, 4], [1, 2.6], [2, 1.4], [3, 0.7], [4, 0.3], [6, 0]], bot: [[0, 11], [1, 12], [3, 13]] },
+        bands: function (c) {
+          var P = c.P, T = c.T2, w = c.xe - c.x1;
+          P.paint(c.x1, T + 8, w, 2, PKD);
+          for (var x = c.x1 + 2; x < c.xe - 6; x += 8) { P.paint(x, T + 1, 3, 1, CR); P.paint(x + 1, T + 10, 3, 1, CR); P.paint(x + 4, T + 7, 2, 1, CR); }
+        },
+        front: function (c) {
+          var P = c.P, T = c.T2, xe = c.xe;
+          P.paint(xe - 4, T + 3, 4, 4, NW); P.paint(xe - 1, T + 9, 1, 1, NLAMP);
+        },
+        pantos: function (c) { return [c.x1 + 30]; }
+      });
+    }
+  };
+
+  // 3000 series "Tabito" (from Sep 2017, 5-car 3010F): the 3000 with a scroll-painting wrap of Dazaifu, drawn as a flat
+  // apricot-peach body with cream hemp-leaf diamonds, a gold lower band and a vermilion-red cab door/front (no artwork).
+  // Ref: https://commons.wikimedia.org/wiki/File:Nishitetsu_EMU_3010F_Tabito.jpg   https://ja.wikipedia.org/wiki/西鉄3000形電車
+  V['Nishitetsu 3000 series Tabito'] = {
+    kind: 'train', colors: { primary: '#f0b99a', secondary: '#d4a640' },
+    draw: function () {
+      var PE = '#f0b99a', CR = '#f4e8c6', GD = '#d4a640', VR = '#d8452c', NV = '#2b3350';
+      return nishi({
+        second: 19.5, lead: 19.5, fill: PE, roof: '#a6a9ae', skirt: '#7b8189', door: '#c07c58', doors: 3,
+        nose: { len: 4, top: [[0, 3], [1, 1.8], [2, 0.8], [3, 0.2], [4, 0]], bot: [[0, 12], [1, 13]] },
+        bands: function (c) {
+          var P = c.P, T = c.T2, w = c.xe - c.x1;
+          P.paint(c.x1, T + 8, w, 3, GD);
+          for (var x = c.x1 + 3; x < c.xe - 8; x += 7) { P.paint(x, T + 1, 3, 1, CR); P.paint(x + 3, T + 7, 3, 1, CR); }
+        },
+        front: function (c) {
+          var P = c.P, T = c.T2, xe = c.xe;
+          P.paint(xe - 3, T + 2, 3, 5, NV); P.paint(xe - 3, T + 7, 3, 4, VR); P.paint(xe - 1, T + 11, 1, 1, NLAMP);
+        },
+        pantos: function (c) { return [c.x1 + 28, c.xe - 28]; }
+      });
+    }
+  };
+
   function drawn(key) { return pix[key] || (pix[key] = V[key].draw()); }
   function overhead(key) { return V[key].kind === 'train' && !V[key].thirdRail; }
 

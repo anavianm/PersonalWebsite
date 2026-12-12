@@ -1,74 +1,442 @@
 {
   "_about": "Public specs for each vehicle in TrainSprite.list(), shown in the ride panel and in Stats. Speeds are maximum service speeds; 'formation' is the usual train length on the line ridden. null = not stated by the sources. Generic entries (Train, Bus, Coach bus) have no specs.",
   "Shinkansen N700": {
-    "kind": "train", "model": "N700 series Shinkansen (N700A / N700S)",
+    "kind": "train",
+    "model": "N700 series Shinkansen (N700A / N700S)",
     "builder": "Hitachi, Kawasaki Heavy Industries, Kinki Sharyo, Nippon Sharyo",
-    "in_service": "2007", "max_kmh": 300, "max_mph": 186, "speed_note": "285 km/h (177 mph) on the Tōkaidō Shinkansen, 300 km/h on the San'yō",
-    "formation": 16, "car_length": "25 m (end cars 27.35 m)", "seats": 1323,
-    "power": "25 kV 60 Hz AC overhead", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/N700_Series_Shinkansen", "https://ja.wikipedia.org/wiki/新幹線N700系電車"]
+    "in_service": "2007",
+    "max_kmh": 300,
+    "max_mph": 186,
+    "speed_note": "285 km/h (177 mph) on the Tōkaidō Shinkansen, 300 km/h on the San'yō",
+    "formation": 16,
+    "car_length": "25 m (end cars 27.35 m)",
+    "seats": 1323,
+    "power": "25 kV 60 Hz AC overhead",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/N700_Series_Shinkansen",
+      "https://ja.wikipedia.org/wiki/新幹線N700系電車"
+    ]
   },
   "Shinkansen E7": {
-    "kind": "train", "model": "E7 series Shinkansen",
+    "kind": "train",
+    "model": "E7 series Shinkansen",
     "builder": "Hitachi, Kawasaki, J-TREC",
-    "in_service": "2014", "max_kmh": 275, "max_mph": 171, "speed_note": "275 km/h on the Jōetsu Shinkansen (since 2023), 260 km/h (160 mph) on the Hokuriku",
-    "formation": 12, "car_length": "25 m (end cars 26 m)", "seats": 934,
-    "power": "25 kV 50/60 Hz AC overhead", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/E7_series"]
+    "in_service": "2014",
+    "max_kmh": 275,
+    "max_mph": 171,
+    "speed_note": "275 km/h on the Jōetsu Shinkansen (since 2023), 260 km/h (160 mph) on the Hokuriku",
+    "formation": 12,
+    "car_length": "25 m (end cars 26 m)",
+    "seats": 934,
+    "power": "25 kV 50/60 Hz AC overhead",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/E7_series"
+    ]
   },
   "Amtrak Northeast Regional": {
-    "kind": "train", "model": "Siemens ACS-64 locomotive + Amfleet I cars",
+    "kind": "train",
+    "model": "Siemens ACS-64 locomotive + Amfleet I cars",
     "builder": "Siemens (ACS-64), Budd (Amfleet I)",
-    "in_service": "1975 (Amfleet I), 2014 (ACS-64)", "max_kmh": 201, "max_mph": 125, "speed_note": null,
-    "formation": "1 locomotive + 9–11 cars (business, café, 7–9 coaches)", "car_length": "26.01 m (Amfleet I), locomotive 20.32 m", "seats": "72 per coach, 62 per business car",
-    "power": "12 kV 25 Hz / 12.5 kV 60 Hz / 25 kV 60 Hz AC overhead", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/Siemens_ACS-64", "https://en.wikipedia.org/wiki/Amfleet", "https://en.wikipedia.org/wiki/Northeast_Regional"]
+    "in_service": "1975 (Amfleet I), 2014 (ACS-64)",
+    "max_kmh": 201,
+    "max_mph": 125,
+    "speed_note": null,
+    "formation": "1 locomotive + 9–11 cars (business, café, 7–9 coaches)",
+    "car_length": "26.01 m (Amfleet I), locomotive 20.32 m",
+    "seats": "72 per coach, 62 per business car",
+    "power": "12 kV 25 Hz / 12.5 kV 60 Hz / 25 kV 60 Hz AC overhead",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Siemens_ACS-64",
+      "https://en.wikipedia.org/wiki/Amfleet",
+      "https://en.wikipedia.org/wiki/Northeast_Regional"
+    ]
   },
   "NJ Transit Multilevel": {
-    "kind": "train", "model": "Bombardier MultiLevel Coach",
+    "kind": "train",
+    "model": "Bombardier MultiLevel Coach",
     "builder": "Bombardier (Alstom since 2021)",
-    "in_service": "2006", "max_kmh": 177, "max_mph": 110, "speed_note": null,
-    "formation": null, "car_length": "25.91 m", "seats": "127–142 per car",
-    "power": "Locomotive-hauled; 12 kV 25 Hz AC overhead on the Northeast Corridor", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/Bombardier_MultiLevel_Coach"]
+    "in_service": "2006",
+    "max_kmh": 177,
+    "max_mph": 110,
+    "speed_note": null,
+    "formation": null,
+    "car_length": "25.91 m",
+    "seats": "127–142 per car",
+    "power": "Locomotive-hauled; 12 kV 25 Hz AC overhead on the Northeast Corridor",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Bombardier_MultiLevel_Coach"
+    ]
   },
   "LIRR M7": {
-    "kind": "train", "model": "Bombardier M7 EMU",
+    "kind": "train",
+    "model": "Bombardier M7 EMU",
     "builder": "Bombardier",
-    "in_service": "2002", "max_kmh": 129, "max_mph": 80, "speed_note": "designed for 100 mph (161 km/h)",
-    "formation": "married pairs", "car_length": "25.91 m", "seats": "101–110 per car",
-    "power": "750 V DC third rail", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/M7_(railcar)"]
+    "in_service": "2002",
+    "max_kmh": 129,
+    "max_mph": 80,
+    "speed_note": "designed for 100 mph (161 km/h)",
+    "formation": "married pairs",
+    "car_length": "25.91 m",
+    "seats": "101–110 per car",
+    "power": "750 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/M7_(railcar)"
+    ]
   },
   "Heathrow Express Class 387": {
-    "kind": "train", "model": "British Rail Class 387/1 Electrostar",
+    "kind": "train",
+    "model": "British Rail Class 387/1 Electrostar",
     "builder": "Bombardier, Derby",
-    "in_service": "2020 (Heathrow Express)", "max_kmh": 177, "max_mph": 110, "speed_note": null,
-    "formation": 4, "car_length": "20.39 m", "seats": null,
-    "power": "25 kV 50 Hz AC overhead (750 V DC third-rail capable)", "gauge": "1,435 mm (standard)",
-    "sources": ["https://en.wikipedia.org/wiki/British_Rail_Class_387", "https://en.wikipedia.org/wiki/Heathrow_Express"]
+    "in_service": "2020 (Heathrow Express)",
+    "max_kmh": 177,
+    "max_mph": 110,
+    "speed_note": null,
+    "formation": 4,
+    "car_length": "20.39 m",
+    "seats": null,
+    "power": "25 kV 50 Hz AC overhead (750 V DC third-rail capable)",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/British_Rail_Class_387",
+      "https://en.wikipedia.org/wiki/Heathrow_Express"
+    ]
   },
   "Greyhound coach": {
-    "kind": "bus", "model": "MCI D4505", "maker": "Motor Coach Industries",
-    "in_service": "2005", "length": "45 ft (13.7 m)", "seats": "50–61", "axles": 3,
-    "sources": ["https://en.wikipedia.org/wiki/MCI_D-Series"]
+    "kind": "bus",
+    "model": "MCI D4505",
+    "maker": "Motor Coach Industries",
+    "in_service": "2005",
+    "length": "45 ft (13.7 m)",
+    "seats": "50–61",
+    "axles": 3,
+    "sources": [
+      "https://en.wikipedia.org/wiki/MCI_D-Series"
+    ]
   },
   "FlixBus coach": {
-    "kind": "bus", "model": "45 ft motorcoach (varies by FlixBus partner; MCI J4500 class)", "maker": "varies by partner",
-    "in_service": null, "length": "45 ft (13.7 m)", "seats": "up to 60", "axles": 3,
-    "sources": ["https://en.wikipedia.org/wiki/MCI_J-Series"]
+    "kind": "bus",
+    "model": "45 ft motorcoach (varies by FlixBus partner; MCI J4500 class)",
+    "maker": "varies by partner",
+    "in_service": null,
+    "length": "45 ft (13.7 m)",
+    "seats": "up to 60",
+    "axles": 3,
+    "sources": [
+      "https://en.wikipedia.org/wiki/MCI_J-Series"
+    ]
   },
   "CoachRun coach": {
-    "kind": "bus", "model": "45 ft motorcoach (partner operators; MCI J4500 class)", "maker": "varies by partner",
-    "in_service": null, "length": "45 ft (13.7 m)", "seats": "up to 60", "axles": 3,
-    "sources": ["https://en.wikipedia.org/wiki/MCI_J-Series"]
+    "kind": "bus",
+    "model": "45 ft motorcoach (partner operators; MCI J4500 class)",
+    "maker": "varies by partner",
+    "in_service": null,
+    "length": "45 ft (13.7 m)",
+    "seats": "up to 60",
+    "axles": 3,
+    "sources": [
+      "https://en.wikipedia.org/wiki/MCI_J-Series"
+    ]
   },
   "Highway bus (Nishitetsu)": {
-    "kind": "bus", "model": "Hino S'elega high-decker", "maker": "Hino Motors (J-Bus)",
-    "in_service": "1990", "length": "12 m", "seats": null, "axles": null,
-    "sources": ["https://en.wikipedia.org/wiki/Hino_S%27elega"]
+    "kind": "bus",
+    "model": "Hino S'elega high-decker",
+    "maker": "Hino Motors (J-Bus)",
+    "in_service": "1990",
+    "length": "12 m",
+    "seats": null,
+    "axles": null,
+    "sources": [
+      "https://en.wikipedia.org/wiki/Hino_S%27elega"
+    ]
   },
-  "Coach bus": { "kind": "bus", "generic": true },
-  "Train": { "kind": "train", "generic": true },
-  "Bus": { "kind": "bus", "generic": true }
+  "Coach bus": {
+    "kind": "bus",
+    "generic": true
+  },
+  "Train": {
+    "kind": "train",
+    "generic": true
+  },
+  "Bus": {
+    "kind": "bus",
+    "generic": true
+  },
+  "Fukuoka Subway 1000N series": {
+    "kind": "train",
+    "model": "Fukuoka City Subway 1000N series (refurbished 1000 series)",
+    "builder": "Kawasaki / Hitachi / Kinki Sharyo",
+    "in_service": "1981 (refurbished as 1000N 1997-2004)",
+    "max_kmh": 90,
+    "max_mph": 56,
+    "speed_note": "service speed on the subway",
+    "formation": 6,
+    "car_length": "20.5 m (cab cars), 20 m (intermediate)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Fukuoka_Subway_1000_series",
+      "https://ja.wikipedia.org/wiki/福岡市交通局1000系電車"
+    ]
+  },
+  "Fukuoka Subway 2000N series": {
+    "kind": "train",
+    "model": "Fukuoka City Subway 2000N series (renewed 2000 series)",
+    "builder": "Kawasaki / Hitachi / Kinki Sharyo",
+    "in_service": "1993 (renewed as 2000N from 2021)",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": "design speed; lower in service",
+    "formation": 6,
+    "car_length": "20.5 m (cab cars), 20 m (intermediate)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Fukuoka_Subway_2000_series",
+      "https://ja.wikipedia.org/wiki/福岡市交通局2000系電車"
+    ]
+  },
+  "Fukuoka Subway 4000 series": {
+    "kind": "train",
+    "model": "Fukuoka City Subway 4000 series",
+    "builder": "Kawasaki Heavy Industries",
+    "in_service": "2024",
+    "max_kmh": 85,
+    "max_mph": 53,
+    "speed_note": "85 km/h on JR Chikuhi Line, 75 km/h on subway lines; design 110 km/h",
+    "formation": 6,
+    "car_length": "20.435 m (cab cars), 20 m (intermediate)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Fukuoka_Subway_4000_series",
+      "https://ja.wikipedia.org/wiki/福岡市交通局4000系電車"
+    ]
+  },
+  "JR Kyushu 303 series": {
+    "kind": "train",
+    "model": "JR Kyushu 303 series",
+    "builder": null,
+    "in_service": "2000",
+    "max_kmh": 85,
+    "max_mph": 53,
+    "speed_note": "service speed; design 110 km/h",
+    "formation": 6,
+    "car_length": "20.25 m (cab cars), 20 m (intermediate)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/303_series",
+      "https://ja.wikipedia.org/wiki/JR九州303系電車"
+    ]
+  },
+  "JR Kyushu 305 series": {
+    "kind": "train",
+    "model": "JR Kyushu 305 series",
+    "builder": "Hitachi (Kudamatsu)",
+    "in_service": "2015",
+    "max_kmh": 85,
+    "max_mph": 53,
+    "speed_note": "service speed; design 110 km/h",
+    "formation": 6,
+    "car_length": "20.25 m (cab cars), 20 m (intermediate)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/305_series",
+      "https://ja.wikipedia.org/wiki/JR九州305系電車"
+    ]
+  },
+  "JR Kyushu 103-1500 series": {
+    "kind": "train",
+    "model": "JNR/JR Kyushu 103-1500 series",
+    "builder": "Kawasaki / Hitachi",
+    "in_service": "1982",
+    "max_kmh": null,
+    "max_mph": null,
+    "speed_note": null,
+    "formation": 6,
+    "car_length": "20 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/103_series",
+      "https://ja.wikipedia.org/wiki/国鉄103系電車",
+      "https://jrrollingstock.travel.coocan.jp/Urban/103-1500~en.html"
+    ]
+  },
+  "Nishitetsu 600 series": {
+    "kind": "train",
+    "model": "Nishitetsu 600 series (2nd generation)",
+    "builder": "Nishi-Nippon Railroad / Kinki Sharyo",
+    "in_service": "1962",
+    "max_kmh": null,
+    "max_mph": null,
+    "speed_note": null,
+    "formation": 2,
+    "car_length": "about 19 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄貝塚線",
+      "https://trafficnews.jp/post/565424",
+      "https://en.wikipedia.org/wiki/Nishitetsu_Kaizuka_Line"
+    ]
+  },
+  "Nishitetsu 7050 series": {
+    "kind": "train",
+    "model": "Nishitetsu 7050 series",
+    "builder": "Kawasaki / Kinki Sharyo (7000 series minor change)",
+    "in_service": "2000 (on the Kaizuka Line from 2026)",
+    "max_kmh": null,
+    "max_mph": null,
+    "speed_note": null,
+    "formation": 2,
+    "car_length": "19.5 m",
+    "seats": 130,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄7000形電車",
+      "https://ja.wikipedia.org/wiki/西鉄貝塚線",
+      "https://en.wikipedia.org/wiki/Nishitetsu_Kaizuka_Line"
+    ]
+  },
+  "Nishitetsu 313 series": {
+    "kind": "train",
+    "model": "Nishitetsu 313 series",
+    "builder": "Kinki Sharyo",
+    "in_service": "1952 (Kaizuka/Miyajidake Line 1977-2015)",
+    "max_kmh": null,
+    "max_mph": null,
+    "speed_note": null,
+    "formation": 2,
+    "car_length": "18 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,067 mm (narrow)",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄313形電車",
+      "https://ja.wikipedia.org/wiki/西鉄貝塚線"
+    ]
+  },
+  "Nishitetsu 5000 series": {
+    "kind": "train",
+    "model": "Nishitetsu 5000 series",
+    "builder": "Kinki Sharyo, Kawasaki and others",
+    "in_service": "1975",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": "3 or 4",
+    "car_length": "19.5 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄5000形電車"
+    ]
+  },
+  "Nishitetsu 6000 series": {
+    "kind": "train",
+    "model": "Nishitetsu 6000 / 6050 series",
+    "builder": "Kinki Sharyo, Kawasaki",
+    "in_service": "1993",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": "3 or 4",
+    "car_length": "19.5 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Nishitetsu_6000_series",
+      "https://ja.wikipedia.org/wiki/西鉄6000形電車"
+    ]
+  },
+  "Nishitetsu 3000 series": {
+    "kind": "train",
+    "model": "Nishitetsu 3000 series",
+    "builder": "Kinki Sharyo, Kawasaki",
+    "in_service": "2006",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": "2, 3 or 5",
+    "car_length": "19.5 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Nishitetsu_3000_series",
+      "https://ja.wikipedia.org/wiki/西鉄3000形電車"
+    ]
+  },
+  "Nishitetsu 9000 series": {
+    "kind": "train",
+    "model": "Nishitetsu 9000 series",
+    "builder": "Kawasaki Heavy Industries",
+    "in_service": "2017",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": "2 or 3",
+    "car_length": "19.5 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Nishitetsu_9000_series",
+      "https://ja.wikipedia.org/wiki/西鉄9000形電車"
+    ]
+  },
+  "Nishitetsu 8000 series Tabito": {
+    "kind": "train",
+    "model": "Nishitetsu 8000 series, 'Tabito' sightseeing set 8051",
+    "builder": "Kawasaki Heavy Industries",
+    "in_service": "1989 (Tabito 2014-2017)",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": 6,
+    "car_length": "19.5 m (end cars 19.7 m)",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Nishitetsu_8000_series",
+      "https://ja.wikipedia.org/wiki/西鉄8000形電車"
+    ]
+  },
+  "Nishitetsu 3000 series Tabito": {
+    "kind": "train",
+    "model": "Nishitetsu 3000 series, 'Tabito' sightseeing set 3010F",
+    "builder": "Kinki Sharyo, Kawasaki",
+    "in_service": "2017",
+    "max_kmh": 110,
+    "max_mph": 68,
+    "speed_note": null,
+    "formation": 5,
+    "car_length": "19.5 m",
+    "seats": null,
+    "power": "1,500 V DC overhead",
+    "gauge": "1,435 mm",
+    "sources": [
+      "https://ja.wikipedia.org/wiki/西鉄3000形電車",
+      "https://trafficnews.jp/post/78392",
+      "https://commons.wikimedia.org/wiki/File:Nishitetsu_EMU_3010F_Tabito.jpg"
+    ]
+  }
 }
