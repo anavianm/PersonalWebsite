@@ -1674,6 +1674,416 @@
     }
   };
 
+  // ---- Boston MBTA Red Line (group red) ----
+  // 600 V DC third rail, no pantograph. Cars are ~21.2 m (53 px); married pairs, one cab per car. Lead car: cab at the
+  // right; the second car is its married-pair partner turned the other way (cab at the far left, non-cab ends meet).
+  // Feature lists give metres measured from the cab end of a car (rectified Commons photos; see the report).
+  function bos_red_train(o) {
+    var WIN = '#262c38', GR = '#5d6470', WHL = '#2a2d36', SEAM = '#4a4f58', RED = o.red, L = o.len;
+    var tr = o.nose;
+    return twoCar({
+      second: L, lead: L, gap: GR, overhead: false,
+      hc: { h: 14, fill: o.body }, lc: { h: 14, fill: o.body, nose: tr },
+      paint: function (c) {
+        var P = c.P, T = c.T2, B = c.B2, xe = c.xe, hx = c.x1 + c.hl;
+        // trim the second car's cab corner (left end) to the same profile as the lead nose
+        for (var d = 0; d < tr.len; d++) {
+          var top = Math.round(T + lerp(tr.top.map(function (p) { return [p[0], p[1]]; }), d)), x = c.x1 + d;
+          for (var y = T; y < top; y++) { P.c[y * P.w + x] = null; P.k[y * P.w + x] = 0; }
+        }
+        function span(carLeft, mirror, a, b) {   // metres from the cab end -> pixel x0, width
+          var w = Math.max(1, Math.round((b - a) * 4));
+          return mirror ? [carLeft + Math.round(a * 4), w] : [carLeft + c.hl - Math.round(b * 4), w];
+        }
+        [[c.x1, true], [c.x2, false]].forEach(function (cc) {
+          var x0 = cc[0], mir = cc[1], cl = mir ? x0 : x0;
+          if (!mir) cl = x0;
+          function S(a, b) { var s = mir ? [x0 + Math.round(a * 4), Math.max(1, Math.round((b - a) * 4))] : [x0 + c.ll - Math.round(b * 4), Math.max(1, Math.round((b - a) * 4))]; return s; }
+          P.paint(x0, T, c.ll, 1, o.roof);
+          P.paint(x0, T + 1, c.ll, 1, o.roof2 || o.roof);
+          o.bands(P, x0, c.ll, T, B, RED);
+          o.wins.forEach(function (w) { var s = S(w[0], w[1]); P.paint(s[0], T + o.wy, s[1], o.wh, WIN); });
+          o.doors.forEach(function (dc) {
+            var s = S(dc - o.dw / 2, dc + o.dw / 2), n = s[1];
+            P.paint(s[0], T + 2, n, B - T - 2, o.door);
+            P.paint(s[0] + (n >> 1), T + 2, 1, B - T - 2, SEAM);
+            P.paint(s[0], T + 2, 1, B - T - 2, o.doorEdge); P.paint(s[0] + n - 1, T + 2, 1, B - T - 2, o.doorEdge);
+            if (n >= 5) { P.paint(s[0] + 1, T + o.wy, 1, o.wh, WIN); P.paint(s[0] + n - 2, T + o.wy, 1, o.wh, WIN); }
+          });
+          if (o.logo) { var q = S(o.logo, o.logo + 0.7); P.paint(q[0], B - 5, 2, 2, '#f2f2ee'); P.paint(q[0], B - 5, 2, 1, '#22252c'); }
+        });
+        o.cab(c);
+        [c.x2 + 9, xe - 10, c.x1 + 9, hx - 10].forEach(function (x) { bogie(P, x, B, WHL, GR); });
+      }
+    });
+  }
+  var bos_red_nose = { len: 4, top: [[0, 3], [1, 1.6], [2, 0.7], [3, 0.2], [4, 0]], bot: [[0, 12], [1, 13]] };
+  function bos_red_cab(red, face) {
+    return function (c) {
+      var P = c.P, T = c.T2, B = c.B2, xe = c.xe;
+      P.paint(xe - 1, T + 3, 1, 6, '#262c38');                 // windscreen edge
+      P.paint(xe - 1, B - 3, 1, 1, '#ffe9a8');                 // headlight
+      if (face) face(c);
+      P.paint(c.x1, T + 3, 1, 6, '#262c38'); P.paint(c.x1, B - 3, 1, 1, '#ffe9a8'); // partner's cab at the far left
+    };
+  }
+  function bos_red_pull(P, x0, len, T, B, RED) { P.paint(x0, T + 9, len, B - T - 8, RED); P.paint(x0, B, len, 1, '#8f1a22'); }
+  function bos_red_steel(P, x0, len, T, B, RED) { P.paint(x0, T + 10, len, 3, RED); P.paint(x0, B, len, 1, '#6c7078'); }
+  function bos_red_crrc(P, x0, len, T, B, RED) { P.paint(x0, T + 11, len, 2, RED); P.paint(x0, B, len, 1, '#6c7078'); }
+
+  // 01500/01600: Pullman-Standard "No. 1", 1969-70; cream/white upper body, red lower band, grey roof; three door pairs.
+  // Photo (traced): https://commons.wikimedia.org/wiki/File:MBTA_1634_on_Longfellow_Bridge,_September_2011.jpg (car 01634, Tony Hisgett 2011, CC BY 2.0)
+  V['MBTA Red Line 01500/01600'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#da291c', secondary: '#ece6dc' },
+    draw: function () {
+      return bos_red_train({
+        len: 21.18, body: '#ece6dc', roof: '#a9a9a4', roof2: '#d6d1c6', red: '#c8202a', nose: bos_red_nose,
+        wy: 3, wh: 6, dw: 1.5, door: '#e4ded2', doorEdge: '#8c8a84', logo: 2.4,
+        wins: [[0.1, 1.3], [1.7, 3.2], [6.65, 8.0], [8.3, 9.65], [12.7, 14.05], [14.35, 15.7], [18.2, 19.5], [19.8, 20.8]],
+        doors: [5.0, 11.05, 17.05], bands: bos_red_pull, cab: bos_red_cab()
+      });
+    }
+  };
+
+  // 01700: UTDC "No. 2", 1987-89; same cream/red scheme, boxier windows, one cab per car.
+  // Photo (traced): https://commons.wikimedia.org/wiki/File:Red_Line_Car_-01713_outbound_over_Longfellow_Bridge_(53829556915).jpg (car 01713, Ethan Long 2024, CC BY-SA 2.0)
+  V['MBTA Red Line 01700'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#da291c', secondary: '#eee9de' },
+    draw: function () {
+      return bos_red_train({
+        len: 21.18, body: '#eee9de', roof: '#b0aea6', roof2: '#d8d4c9', red: '#c9252d', nose: bos_red_nose,
+        wy: 3, wh: 6, dw: 1.3, door: '#e6e1d6', doorEdge: '#8c8a84', logo: 2.0,
+        wins: [[0.0, 1.0], [1.45, 2.85], [5.9, 7.2], [7.5, 8.9], [11.9, 13.3], [13.45, 14.9], [18.0, 19.3], [19.8, 20.8]],
+        doors: [4.3, 10.5, 16.4], bands: bos_red_pull, cab: bos_red_cab()
+      });
+    }
+  };
+
+  // 01800: Bombardier "No. 3", 1993-94; stainless steel with a red band, three door pairs, one cab per car.
+  // Photo (traced): https://commons.wikimedia.org/wiki/File:Red_Line_on_Longfellow_Bridge_side_view.jpg (car 01876, Andrew Choy, CC BY 2.0); also File:Naked_Red_Line_train_at_Fields_Corner.JPG (01857)
+  V['MBTA Red Line 01800'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#da291c', secondary: '#a8a9a8' },
+    draw: function () {
+      return bos_red_train({
+        len: 21.18, body: '#a8a9a8', roof: '#8a8b8a', roof2: '#969796', red: '#b8242b',
+        nose: { len: 3, top: [[0, 2.5], [1, 1], [2, 0.3], [3, 0]], bot: [[0, 12], [1, 13]] },
+        wy: 3, wh: 6, dw: 1.6, door: '#9a9b9b', doorEdge: '#6c6e70', logo: 3.5,
+        wins: [[0.45, 1.8], [2.2, 3.35], [7.4, 8.5], [8.7, 9.9], [14.1, 15.3], [15.5, 16.7], [20.2, 21.0]],
+        doors: [5.45, 12.05, 18.65], bands: bos_red_steel, cab: bos_red_cab()
+      });
+    }
+  };
+
+  // 01900: CRRC "No. 4", 2019-; stainless steel, red cab ends and red lower band, wide door pairs, single big windows.
+  // Four door pairs per side (pitch ~4.9 m) with one window between doors. Photo (traced, rectified): https://commons.wikimedia.org/wiki/File:MBTA_Red_Line_train_in_Braintree_near_Green_Interlocking_April_2025_2.jpg (second car of a 1900 train, red end caps both visible, 4300streetcar, CC BY 4.0); cab end checked on File:MBTA_1902_in_Cabot_Yard,_September_2022.JPG
+  V['MBTA Red Line 01900'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#da291c', secondary: '#a9abad' },
+    draw: function () {
+      return bos_red_train({
+        len: 21.28, body: '#a9abad', roof: '#8d8f92', roof2: '#999b9e', red: '#c7202e',
+        nose: { len: 5, top: [[0, 3.5], [1, 2], [2, 1], [3, 0.4], [5, 0]], bot: [[0, 12], [2, 13]] },
+        wy: 3, wh: 6, dw: 1.8, door: '#9ea0a3', doorEdge: '#6f7174', logo: 3.2,
+        wins: [[0.35, 1.45], [4.95, 6.55], [9.85, 11.55], [14.95, 16.55]],
+        doors: [3.15, 8.1, 13.0, 17.9], bands: bos_red_crrc,
+        cab: bos_red_cab(0, function (c) { var P = c.P, T = c.T2, B = c.B2, xe = c.xe; P.paint(xe - 2, T + 2, 2, B - T - 3, '#c7202e'); P.paint(xe - 1, T + 4, 1, 5, '#15171d'); P.paint(c.x1, T + 2, 2, B - T - 3, '#c7202e'); })
+      });
+    }
+  };
+
+  // ---- Boston MBTA: Orange Line (01200, 01400) and Blue Line (0600, 0700) ----
+  // Orange Line: 600 V DC third rail, no pantograph. Blue Line: third rail in the East Boston tunnel but overhead
+  // wire + pantograph north of Airport, so the two Blue Line types are overhead trains with a raised pantograph.
+  // Layouts are given per car in px (4 px/m) from the car's rear end; the second car repeats the lead car's layout.
+  var BOS_WIN = '#2b2f38', BOS_GR = '#5d6470', BOS_WHL = '#2a2d36', BOS_SEAM = '#1c1e2c';
+
+  // paint list of windows [x, w] and doors [x, w] on car x0 (rows relative to the roof row T)
+  function bos_orbl_win(P, x0, T, list, r0, h, col) { list.forEach(function (a) { P.paint(x0 + a[0], T + r0, a[1], h, col); }); }
+
+  // Orange Line 01200 (Hawker Siddeley, 19.81 m): drawn from the Commons side-elevation drawing (100 px/m rectified
+  // to 4 px/m): grey roof band, white upper body, orange lower body with grey skirt, three black-seamed door pairs.
+  V['MBTA Orange Line 01200'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#e79427', secondary: '#f1f1ee' },
+    draw: function () {
+      var OR = '#e79427', WH = '#f1f1ee', RF = '#cfd5db', SK = '#c3c9d0';
+      return twoCar({
+        second: 19.81, lead: 19.81, gap: BOS_GR, overhead: false,
+        hc: { h: 12, fill: WH }, lc: { h: 12, fill: WH, nose: { len: 2, top: [[0, 1.6], [1, 0.6], [2, 0]], bot: [[0, 10], [1, 11]] } },
+        paint: function (c) {
+          var P = c.P, B = c.B2, T = c.T2, xe = c.xe;
+          P.paint(c.x1, T, xe - c.x1, 2, RF);                       // roof band
+          P.paint(c.x1, T + 6, xe - c.x1, 4, OR);                    // orange lower body
+          P.paint(c.x1, T + 10, xe - c.x1, 2, SK);                   // grey skirt
+          [c.x1, c.x2].forEach(function (x0) {
+            bos_orbl_win(P, x0, T, [[2, 4], [8, 4], [24, 4], [29, 4], [46, 4], [51, 4], [67, 4]], 2, 4, '#4a4a4d');
+            P.paint(x0 + 29, T + 2, 4, 1, '#2f3238');                  // destination-sign window
+            [16, 38, 58].forEach(function (d) {                        // door pairs: two panes round a black seam, orange below
+              P.paint(x0 + d, T + 2, 5, 8, WH); P.paint(x0 + d, T + 6, 5, 4, OR);
+              P.paint(x0 + d, T + 2, 2, 4, '#4a4a4d'); P.paint(x0 + d + 3, T + 2, 2, 4, '#4a4a4d');
+              P.paint(x0 + d + 2, T + 2, 1, 8, BOS_SEAM);
+            });
+            P.paint(x0 + 64, T + 3, 3, 3, '#202020'); P.paint(x0 + 65, T + 4, 1, 1, '#f4f4f4');   // T roundel
+            P.paint(x0 + 73, T + 2, 5, 4, '#6a6d72'); P.paint(x0 + 74, T + 2, 3, 4, '#4a4a4d');   // end / cab door window
+            P.paint(x0 + 20, B, 40, 1, '#3a3f4a');                      // under-floor equipment
+          });
+          P.paint(xe - 3, T + 2, 3, 4, '#1f2630');                       // cab windscreen
+          P.paint(xe - 2, T + 8, 2, 1, '#ffe9a8');                       // headlight low on the orange
+          [c.x1 + 8, c.x1 + 64, c.x2 + 8, c.x2 + 64].forEach(function (x) { bogie(P, x, B, BOS_WHL, BOS_GR); });
+        }
+      });
+    }
+  };
+
+  // Orange Line 01400 (CRRC MA, 19.81 m): silver stainless, orange lower body wrapping round orange car ends and
+  // roof corners; three double-leaf doors per side with a small T roundel by the first window.
+  // Photo (traced): https://commons.wikimedia.org/wiki/File:New_Orange_Line_cars_at_Wellington_Yard_(1),_August_2018.JPG and (2)
+  V['MBTA Orange Line 01400'] = {
+    kind: 'train', thirdRail: true, colors: { primary: '#ee6a1f', secondary: '#c8ccd0' },
+    draw: function () {
+      var OR = '#ee6a1f', SV = '#c8ccd0', RF = '#d9dcdf', DR = '#a9adb1', WIN = '#333335';
+      return twoCar({
+        second: 19.81, lead: 19.81, gap: BOS_GR, overhead: false,
+        hc: { h: 13, fill: SV }, lc: { h: 13, fill: SV, nose: { len: 5, top: [[0, 3.5], [1, 2.2], [2, 1.2], [3, 0.6], [5, 0]], bot: [[0, 11], [2, 12]] } },
+        paint: function (c) {
+          var P = c.P, B = c.B2, T = c.T2, xe = c.xe;
+          P.paint(c.x1, T, xe - c.x1, 2, RF);
+          P.paint(c.x1, T + 9, xe - c.x1, 4, OR);
+          [c.x1, c.x2].forEach(function (x0) {
+            P.paint(x0, T + 2, 2, 11, OR);                             // orange rear end
+            bos_orbl_win(P, x0, T, [[3, 5], [21, 6], [41, 7], [63, 3], [68, 4]], 3, 4, WIN);
+            [12, 31, 52].forEach(function (d) {                         // door pairs reach down over the orange band
+              P.paint(x0 + d, T + 3, 6, 9, DR);
+              P.paint(x0 + d + 1, T + 3, 1, 4, WIN); P.paint(x0 + d + 4, T + 3, 1, 4, WIN);
+              P.paint(x0 + d + 2, T + 3, 2, 9, '#8d9196');
+            });
+            P.paint(x0 + 9, T + 5, 2, 2, OR);                            // T roundel
+            P.paint(x0 + 74, T + 2, 6, 11, OR);                          // orange car end
+            P.paint(x0 + 20, B, 40, 1, '#3a3f4a');
+          });
+          P.paint(xe - 5, T + 3, 3, 5, '#1b1d22');                       // black cab glass in the orange front
+          P.paint(xe - 2, T + 10, 2, 1, '#fff2c0');                      // headlight
+          [c.x1 + 9, c.x1 + 63, c.x2 + 9, c.x2 + 63].forEach(function (x) { bogie(P, x, B, BOS_WHL, BOS_GR); });
+        }
+      });
+    }
+  };
+
+  // Blue Line cars share a structure; o.lay holds the measured px columns (from the car's rear end, 4 px/m):
+  // win [[x, w]...] side windows (incl. the cab-side one), door [x...] 5 px door pairs, t = T roundel column.
+  // o.wr/o.wh: first window row and height, o.pan: pantograph column on the lead car.
+  function bos_orbl_blue(o) {
+    return twoCar({
+      second: o.len, lead: o.len, gap: BOS_GR, overhead: true,
+      hc: { h: 12, fill: o.body }, lc: { h: 12, fill: o.body, nose: o.nose },
+      paint: function (c) {
+        var P = c.P, B = c.B2, T = c.T2, xe = c.xe, L = o.lay;
+        P.paint(c.x1, T, xe - c.x1, 1, o.roof);
+        P.paint(c.x1, T + 6, xe - c.x1, 1, o.stripe);
+        P.paint(c.x1, T + 7, xe - c.x1, 4, o.band);
+        P.paint(c.x1, T + 11, xe - c.x1, 1, o.skirt);
+        [c.x1, c.x2].forEach(function (x0) {
+          bos_orbl_win(P, x0, T, L.win, o.wr, o.wh, o.glass);
+          L.door.forEach(function (d) {
+            P.paint(x0 + d, T + 1, 5, 10, o.door);
+            P.paint(x0 + d, T + o.wr, 2, o.wh, o.glass); P.paint(x0 + d + 3, T + o.wr, 2, o.wh, o.glass);
+            P.paint(x0 + d + 2, T + 1, 1, 10, BOS_SEAM);
+          });
+          P.paint(x0 + L.t, T + 3, 3, 3, BOS_SEAM); P.paint(x0 + L.t + 1, T + 4, 1, 1, '#f4f4f4');   // T roundel
+          P.paint(x0 + 20, B, 24, 1, '#3a3f4a');
+        });
+        P.paint(xe - 3, T + o.wr, 3, o.wh, o.glass);                     // windscreen
+        P.paint(xe - 2, T + 9, 2, 1, '#ffe9a8');                          // headlight
+        [c.x1 + 9, c.x1 + o.len * 4 - 9, c.x2 + 9, c.x2 + o.len * 4 - 9].forEach(function (x) { bogie(P, Math.round(x), B, BOS_WHL, BOS_GR); });
+        panto(P, c.x2 + o.pan, c.T2, '#3a3f4a');
+      }
+    });
+  }
+
+  // Blue Line 0600 (Hawker Siddeley, 14.88 m): white upper body, bright blue lower body over a pale skirt, flat cab front
+  // with two big windscreens. Columns rectified (perspective-corrected from door/window pitch) from the side-on
+  // photo of cars 0623/0622: window pair, T roundel, door, window pair, door, two windows, cab-side window.
+  // Photo (traced): https://commons.wikimedia.org/wiki/File:MBTA_0623_at_Seashore_Trolley_Museum,_October_2017.jpg
+  //   (Beantowndude316, CC BY 2.0); also File:MBTA_Blue_Line_0622_and_0623_at_Seashore_Trolley_Museum_August_2019_1.jpg
+  V['MBTA Blue Line 0600'] = {
+    kind: 'train', colors: { primary: '#3796dc', secondary: '#eef0ef' },
+    draw: function () {
+      return bos_orbl_blue({
+        len: 14.88, body: '#eef0ef', roof: '#b9bdbf', stripe: '#cfd2d4', band: '#3796dc', skirt: '#cfd2d4', door: '#dfe3e4', glass: '#2b2f38',
+        wr: 1, wh: 5, pan: 18,
+        lay: { win: [[1, 3], [5, 4], [20, 4], [24, 4], [40, 4], [46, 4], [52, 4]], door: [13, 31], t: 10 },
+        nose: { len: 4, top: [[0, 2.4], [1, 1.2], [4, 0]], bot: [[0, 10], [1, 11]] }
+      });
+    }
+  };
+
+  // Blue Line 0700 (Siemens, 14.63 m): brushed stainless, thin dark stripe over a bright blue band, rounded cab front
+  // with a big cab-side window behind the T roundel; two door pairs per side (confirmed on the photo, 0703 and 0704).
+  // Columns from the near-side-on photo of 0703, perspective-corrected from the door widths.
+  // Photo (traced): https://commons.wikimedia.org/wiki/File:Outbound_train_at_Aquarium_station,_October_2010.jpg
+  //   (ericodeg, CC BY-SA 2.0)
+  V['MBTA Blue Line 0700'] = {
+    kind: 'train', colors: { primary: '#0a9bd0', secondary: '#b9bcc0' },
+    draw: function () {
+      return bos_orbl_blue({
+        len: 14.63, body: '#b9bcc0', roof: '#9aa0a6', stripe: '#7d8590', band: '#0a9bd0', skirt: '#8e949a', door: '#a9adb1', glass: '#1b2230',
+        wr: 2, wh: 5, pan: 40,
+        lay: { win: [[1, 3], [5, 3], [21, 4], [25, 3], [43, 4], [49, 5]], door: [12, 32], t: 39 },
+        nose: { len: 4, top: [[0, 4], [1, 2.6], [2, 1.5], [4, 0]], bot: [[0, 10], [2, 11]] }
+      });
+    }
+  };
+
+  // ---- Boston MBTA Green Line light rail (600 V DC overhead, pantograph): 3 types, group "green" ----
+  // Articulated LRVs run coupled in 2-car sets; the sprite shows the lead LRV plus a full second LRV (same direction),
+  // each drawn as its articulated bodies + bellows. Right-hand side view, cab at the right. Feature columns are px (0.25 m)
+  // from an LRV's rear end, measured on rectified side photos (see boston-green-report.md); door counts per side are
+  // exact (3 double-leaf doors per LRV side: Type 7 = 1 + 1 + front door, Type 8/9 = 2 in the cab body + 1 in the rear body).
+  function bos_green_bell(P, x, w, T, h, a, b) { for (var i = 0; i < w; i++) P.paint(x + i, T, 1, h, i % 2 ? b : a); }
+  function bos_green_win(P, x, T, r0, rows, w, glass) { P.paint(x, T + r0, w, rows, glass); }
+  // door: w px wide (5-7), rows r0..r1, leaf colours above/below row split, glass slits in the row ranges sl
+  function bos_green_door(P, x, T, w, r0, r1, d) {
+    for (var r = r0; r <= r1; r++) P.paint(x, T + r, w, 1, r < d.split ? d.top : d.bot);
+    P.paint(x, T + r0, w, 1, d.frame); P.paint(x, T + r0, 1, r1 - r0 + 1, d.frame); P.paint(x + w - 1, T + r0, 1, r1 - r0 + 1, d.frame);
+    if (w === 7) P.paint(x + 3, T + r0 + 1, 1, r1 - r0, d.mid);
+    if (w === 5) P.paint(x + 2, T + r0 + 1, 1, r1 - r0, d.mid);
+    d.sl.forEach(function (s) {
+      P.paint(x + 1, T + s[0], 1, s[1] - s[0] + 1, d.glass);
+      if (w >= 6) P.paint(x + w - 2, T + s[0], 1, s[1] - s[0] + 1, d.glass);
+      if (w === 7) { P.paint(x + 2, T + s[0], 1, s[1] - s[0] + 1, d.glass); P.paint(x + 4, T + s[0], 1, s[1] - s[0] + 1, d.glass); }
+      if (w === 5) P.paint(x + 3, T + s[0], 1, s[1] - s[0] + 1, d.glass);
+    });
+  }
+  // Double-ended LRVs: the lead vehicle has its cab at the right; the second vehicle has its own cab at the LEFT outer end
+  // (mirrored nose profile, glass, red tail lamp, rear gangway stub removed); the coupled inner ends stay flat.
+  function bos_green_cab(P, o, x0, T, lead, GLASS) {
+    var n = o.nose, d, y, x, top, cb = o.cabs;
+    if (lead) { x = x0 + m(o.len) - 1; P.paint(x, T + cb[0], 1, cb[1], GLASS); P.paint(x, T + cb[2], 1, 1, '#ffe9a8'); return; }
+    for (d = 0; d < n.len; d++) {
+      top = T + Math.round(lerp(n.top, d));
+      for (y = T - 3; y < top; y++) if (P.ok(x0 + d, y)) { P.c[y * P.w + x0 + d] = null; P.k[y * P.w + x0 + d] = 0; }
+    }
+    for (y = 0; y < P.h; y++) P.set(x0 - 1, y, null);
+    P.paint(x0, T + cb[0], 1, cb[1], GLASS); P.paint(x0, T + cb[2], 1, 1, '#c4262d');
+  }
+  function bos_green_lrv(o) {
+    var GR = '#5d6470', WHL = '#2a2d36', GLASS = '#262c38';
+    return twoCar({
+      second: o.len, lead: o.len, gap: GR, overhead: true,
+      hc: { h: o.h, fill: o.fill }, lc: { h: o.h, fill: o.fill, nose: o.nose },
+      paint: function (c) {
+        var P = c.P;
+        [c.x1, c.x2].forEach(function (x0) {
+          o.car(P, x0, c.T2, x0 === c.x2, GLASS);
+          bos_green_cab(P, o, x0, c.T2, x0 === c.x2, GLASS);
+          o.bog.forEach(function (b) { bogie(P, x0 + b, c.B2, WHL, GR); });
+        });
+        panto(P, c.x1 + o.panto, c.T1, '#3a3f4a');
+      }
+    });
+  }
+
+  // Type 7 (Kinki Sharyo 1986-88/1997; 74 ft = 22.555 m, 2 bodies + bellows, 3 trucks): refurbished green livery, white upper
+  // band round the windows, silver roof, green lower sides with grey-framed panels, red "STOP" strip on the front door.
+  // Photo (traced): https://commons.wikimedia.org/wiki/File:MBTA_3656_in_Riverside_Yard,_December_2018.JPG (Pi.1415926535, CC BY-SA 3.0)
+  V['MBTA Green Line Type 7'] = {
+    kind: 'train', colors: { primary: '#2a7a3c', secondary: '#eceee6' },
+    draw: function () {
+      var W = '#eceee6', G = '#2a7a3c', GD = '#1d5a2d', R1 = '#b7bfc8', R2 = '#98a2ad', RED = '#c4262d', FR = '#8a929c';
+      var door = { frame: FR, top: W, bot: G, mid: '#3a3f4a', glass: '#262c38', split: 7, sl: [[4, 6], [8, 9]] };
+      return bos_green_lrv({
+        len: 22.555, h: 11, fill: W, panto: 21, cabs: [3, 3, 8], bog: [12, 42, 77],
+        nose: { len: 3, top: [[0, 3], [1, 1.6], [2, 0.6], [3, 0]], bot: [[0, 10], [1, 10]] },
+        car: function (P, x0, T, lead, GL) {
+          var i;
+          P.paint(x0, T, 90, 1, R1); P.paint(x0, T + 1, 90, 1, R2);
+          P.paint(x0, T + 6, 90, 4, G); P.paint(x0, T + 10, 90, 1, GD);
+          for (i = 0; i < 90; i += 1) { if (i < 38 || (i > 45 && i < 81)) P.set(x0 + i, T - 1, FR); }
+          for (i = 14; i < 27; i++) P.set(x0 + i, T - 2, R1);
+          for (i = 58; i < 79; i++) P.set(x0 + i, T - 2, R1);
+          [[0, 7], [8, 2], [12, 5], [18, 4], [23, 4], [34, 4], [48, 7], [64, 5], [70, 5], [76, 5]].forEach(function (w) { bos_green_win(P, x0 + w[0], T, 2, 3, w[1], GL); });
+          bos_green_door(P, x0 + 27, T, 7, 3, 10, door);
+          bos_green_door(P, x0 + 55, T, 7, 3, 10, door);
+          P.paint(x0 + 81, T + 3, 2, 8, RED);
+          bos_green_door(P, x0 + 83, T, 5, 3, 10, door);
+          bos_green_bell(P, x0 + 39, 6, T, 11, FR, R1);
+          [12, 74].forEach(function (x) { P.paint(x0 + x, T + 7, 2, 2, W); });
+        }
+      });
+    }
+  };
+
+  // Type 8 (AnsaldoBreda 1999-2007; 74 ft = 22.555 m, 3 bodies + 2 bellows, 3 trucks): silver-grey sides, lighter grey panel with the
+  // T roundel under the windows, teal skirt band (checked: teal, not MBTA green, in daylight photos), red "STOP" strip on the front
+  // door, dark cab face with teal lower panel. Bodies (px): rear 31 | bellows 4 | centre 6 | bellows 4 | cab body 45.
+  // Photo (traced, whole vehicle): https://commons.wikimedia.org/wiki/File:MBTA_Breda_3818.JPG (3818B, GK tramrunner229, CC BY-SA 3.0);
+  // cab-body detail: .../File:Southbound_MBTA_Green_Line_Type_8_entering_Heath_Street_March_2025_2.jpg (4300streetcar, CC BY 4.0)
+  V['MBTA Green Line Type 8'] = {
+    kind: 'train', colors: { primary: '#10a191', secondary: '#8d9096' },
+    draw: function () {
+      var S = '#8d9096', LP = '#b3b7ba', TEAL = '#10a191', RED = '#c4262d', R2 = '#9fa3a8';
+      var door = { frame: S, top: LP, bot: LP, mid: '#3a3f4a', glass: '#262c38', split: 8, sl: [[4, 6], [8, 9]] };
+      return bos_green_lrv({
+        len: 22.555, h: 11, fill: S, panto: 38, bog: [10, 38, 68], cabs: [3, 4, 8],
+        nose: { len: 3, top: [[0, 2.5], [1, 1.2], [3, 0]], bot: [[0, 10], [1, 10]] },
+        car: function (P, x0, T, lead, GL) {
+          var i;
+          P.paint(x0, T, 90, 1, LP); P.paint(x0, T + 1, 90, 1, R2);
+          P.paint(x0, T + 7, 90, 2, LP); P.paint(x0, T + 9, 90, 2, TEAL);
+          for (i = 4; i < 31; i++) P.set(x0 + i, T - 1, R2);
+          for (i = 45; i < 87; i++) P.set(x0 + i, T - 1, R2);
+          for (i = 48; i < 70; i++) P.set(x0 + i, T - 2, LP);
+          // rear body (31 px): wide window (2 panes), door, window
+          bos_green_win(P, x0 + 4, T, 3, 4, 6, GL); bos_green_win(P, x0 + 11, T, 3, 4, 6, GL);
+          bos_green_door(P, x0 + 18, T, 6, 3, 10, door);
+          bos_green_win(P, x0 + 25, T, 3, 4, 5, GL);
+          bos_green_win(P, x0 + 36, T, 3, 4, 4, GL);   // centre body
+          // cab body (x0 + 45): window, door, 2 windows, front door + red strip, narrow cab window
+          bos_green_win(P, x0 + 46, T, 3, 4, 5, GL);
+          bos_green_door(P, x0 + 52, T, 6, 3, 10, door);
+          bos_green_win(P, x0 + 60, T, 3, 4, 8, GL); bos_green_win(P, x0 + 69, T, 3, 4, 8, GL);
+          P.paint(x0 + 77, T + 3, 2, 8, RED);
+          bos_green_door(P, x0 + 79, T, 5, 3, 10, door);
+          bos_green_win(P, x0 + 85, T, 3, 4, 1, GL);
+          bos_green_bell(P, x0 + 31, 4, T, 11, '#3a3f4a', S); bos_green_bell(P, x0 + 41, 4, T, 11, '#3a3f4a', S);
+          [x0 + 15, x0 + 64].forEach(function (x) { P.paint(x, T + 7, 2, 2, '#e9ebe9'); });
+        }
+      });
+    }
+  };
+
+  // Type 9 (CAF USA 2018-19; 72 ft = 21.946 m, 3 bodies Mc-T-Mc, low-floor centre): bright green upper sides over a grey lower band,
+  // white pin stripe, silver roof, black cab face with a green lower panel, front door right behind the cab.
+  // Photo (traced): https://commons.wikimedia.org/wiki/File:MBTA_Green_Line_Type_9_train_at_Packards_Corner_June_2025.jpg (4300streetcar, CC BY 4.0)
+  V['MBTA Green Line Type 9'] = {
+    kind: 'train', colors: { primary: '#2f8f43', secondary: '#9a9da1' },
+    draw: function () {
+      var G = '#2f8f43', GR = '#9a9da1', LG = LG, DG = DG;
+      var door = { frame: DG, top: G, bot: GR, mid: '#3a3f4a', glass: '#262c38', split: 9, sl: [[6, 8], [10, 10]] };
+      var fdoor = { frame: DG, top: G, bot: GR, mid: '#3a3f4a', glass: '#262c38', split: 9, sl: [[5, 8], [10, 10]] };
+      return bos_green_lrv({
+        len: 21.946, h: 12, fill: G, panto: 36, cabs: [4, 4, 9], bog: [14, 36, 68],
+        nose: { len: 3, top: [[0, 3.5], [1, 2], [2, 1], [3, 0]], bot: [[0, 11], [1, 11]] },
+        car: function (P, x0, T, lead, GL) {
+          var i;
+          P.paint(x0, T, 88, 1, LG); P.paint(x0, T + 1, 88, 1, GR); P.paint(x0, T + 2, 88, 1, DG);
+          P.paint(x0, T + 8, 88, 2, GR); P.paint(x0, T + 10, 88, 1, '#e9ece6'); P.paint(x0, T + 11, 88, 1, DG);
+          for (i = 4; i < 28; i++) P.set(x0 + i, T - 1, GR);
+          for (i = 30; i < 82; i++) P.set(x0 + i, T - 1, GR);
+          for (i = 10; i < 26; i++) P.set(x0 + i, T - 2, LG);
+          for (i = 50; i < 72; i++) P.set(x0 + i, T - 2, LG);
+          // rear body C (28 px): 2 windows, door, window | bellows | centre T (10 px) | bellows | cab body A (43 px)
+          [[3, 5], [9, 5], [24, 4]].forEach(function (w) { bos_green_win(P, x0 + w[0], T, 4, 3, w[1], GL); });
+          bos_green_door(P, x0 + 16, T, 6, 5, 11, door);
+          bos_green_win(P, x0 + 35, T, 4, 5, 4, GL);
+          [[1, 4, 4, 5], [14, 6, 4, 3], [21, 8, 4, 3]].forEach(function (w) { bos_green_win(P, x0 + 45 + w[0], T, w[2], w[3], w[1], GL); });
+          bos_green_door(P, x0 + 45 + 6, T, 6, 5, 11, door);
+          bos_green_door(P, x0 + 45 + 31, T, 6, 3, 11, fdoor);
+          bos_green_win(P, x0 + 45 + 38, T, 4, 3, 1, GL);
+          bos_green_bell(P, x0 + 29, 3, T, 12, DG, LG); bos_green_bell(P, x0 + 42, 3, T, 12, DG, LG);
+        }
+      });
+    }
+  };
+
   function drawn(key) { return pix[key] || (pix[key] = V[key].draw()); }
   function overhead(key) { return V[key].kind === 'train' && !V[key].thirdRail; }
 
