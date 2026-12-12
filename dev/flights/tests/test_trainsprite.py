@@ -30,6 +30,14 @@ CAR_M = {"Shinkansen N700": 27.35 + 25, "Shinkansen E7": 26.25 + 25, "Amtrak Nor
          "NYC Subway R26": 15.54 * 2, "NYC Subway R28": 15.54 * 2, "NYC Subway R29": 15.54 * 2, "NYC Subway R33": 15.54 * 2, "NYC Subway R33S": 15.54 * 2, "NYC Subway R36": 15.54 * 2,
          "NYC Subway R32": 18.4 * 2, "NYC Subway R38": 18.35 * 2, "NYC Subway R40": 18.35 * 2, "NYC Subway R40M": 18.35 * 2, "NYC Subway R42": 18.35 * 2, "NYC Subway R44": 22.8 * 2, "Staten Island Railway R44": 22.8 * 2, "NYC Subway R110B": 20.4 * 2,
          "NYC Subway R46": 22.86 * 2, "NYC Subway R68": 22.86 * 2, "NYC Subway R68A": 22.86 * 2, "NYC Subway R143": 18.44 * 2, "NYC Subway R160": 18.44 * 2, "NYC Subway R179": 18.44 * 2, "NYC Subway R211": 18.44 * 2, "NYC Subway R211T": 18.44 * 2, "Staten Island Railway R211S": 18.44 * 2}
+# Boston MBTA: Red/Orange third rail; Blue third rail + overhead (pantograph north of Airport); Green overhead
+EXPECTED += ['MBTA Red Line 01500/01600', 'MBTA Red Line 01700', 'MBTA Red Line 01800', 'MBTA Red Line 01900', 'MBTA Orange Line 01200', 'MBTA Orange Line 01400', 'MBTA Blue Line 0600', 'MBTA Blue Line 0700', 'MBTA Green Line Type 7', 'MBTA Green Line Type 8', 'MBTA Green Line Type 9']
+OVERHEAD |= {"MBTA Blue Line 0600", "MBTA Blue Line 0700", "MBTA Green Line Type 7", "MBTA Green Line Type 8", "MBTA Green Line Type 9"}
+PANTO = OVERHEAD - {"NJ Transit Multilevel"}
+CAR_M.update({"MBTA Red Line 01500/01600": 21.18 * 2, "MBTA Red Line 01700": 21.18 * 2, "MBTA Red Line 01800": 21.18 * 2,
+              "MBTA Red Line 01900": 21.28 * 2, "MBTA Orange Line 01200": 19.81 * 2, "MBTA Orange Line 01400": 19.81 * 2,
+              "MBTA Blue Line 0600": 14.88 * 2, "MBTA Blue Line 0700": 14.63 * 2, "MBTA Green Line Type 7": 22.555 * 2,
+              "MBTA Green Line Type 8": 22.555 * 2, "MBTA Green Line Type 9": 21.946 * 2})
 BUSES = {"Greyhound coach", "FlixBus coach", "CoachRun coach", "Coach bus", "Highway bus (Nishitetsu)", "Bus"}
 
 

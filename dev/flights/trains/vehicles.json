@@ -1211,5 +1211,257 @@
         "use": "lead car 7106 rectified: doors, windows, band"
       }
     ]
+  },
+  "MBTA Red Line 01500/01600": {
+    "kind": "train",
+    "model": "Pullman-Standard No. 1 (01500/01600)",
+    "builder": "Pullman-Standard",
+    "in_service": "1969-70",
+    "max_kmh": 80,
+    "max_mph": 50,
+    "speed_note": "Red Line speed limit 50 mph (80 km/h) on the Braintree branch since 2025-26; 40 mph earlier",
+    "livery_note": "Cream/white upper body, red lower band, grey roof; three door pairs per side, one cab per car",
+    "formation": "married pairs, run as six-car trains",
+    "car_length": "69 ft 6 in (21.18 m)",
+    "seats": "not verified",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Red_Line_(MBTA)",
+      "https://commons.wikimedia.org/wiki/File:MBTA_1634_on_Longfellow_Bridge,_September_2011.jpg"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:MBTA_1634_on_Longfellow_Bridge,_September_2011.jpg (car 01634, Tony Hisgett 2011, CC BY 2.0; traced, rectified side photo)",
+      "https://commons.wikimedia.org/wiki/File:Retired_MBTA_Red_Line_car_1643_on_'On_the_Dot'_development_Mar_2025_2.jpg (4300streetcar, CC BY 4.0; cab-end detail)"
+    ]
+  },
+  "MBTA Red Line 01700": {
+    "kind": "train",
+    "model": "UTDC No. 2 (01700)",
+    "builder": "UTDC (Urban Transportation Development Corporation)",
+    "in_service": "1987-89",
+    "max_kmh": 80,
+    "max_mph": 50,
+    "speed_note": "Red Line speed limit 50 mph (80 km/h) on the Braintree branch since 2025-26; 40 mph earlier",
+    "livery_note": "Cream/white upper body, red lower band; three door pairs per side, one cab per car",
+    "formation": "married pairs, run as six-car trains",
+    "car_length": "69 ft 6 in (21.18 m)",
+    "seats": "not verified",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Red_Line_(MBTA)",
+      "https://commons.wikimedia.org/wiki/File:Red_Line_Car_-01713_outbound_over_Longfellow_Bridge_(53829556915).jpg"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:Red_Line_Car_-01713_outbound_over_Longfellow_Bridge_(53829556915).jpg (car 01713, Ethan Long 2024, CC BY-SA 2.0; traced, rectified side photo)",
+      "https://commons.wikimedia.org/wiki/File:Red_Line_1700_series_car_at_Alewife_(1),_November_2019.jpg (Edward Orde, CC BY-SA 4.0; detail)"
+    ]
+  },
+  "MBTA Red Line 01800": {
+    "kind": "train",
+    "model": "Bombardier No. 3 (01800)",
+    "builder": "Bombardier Transportation",
+    "in_service": "1993-94",
+    "max_kmh": 80,
+    "max_mph": 50,
+    "speed_note": "Red Line speed limit 50 mph (80 km/h) on the Braintree branch since 2025-26; 40 mph earlier",
+    "livery_note": "Stainless steel with a red band, three door pairs per side, one cab per car",
+    "formation": "married pairs, run as six-car trains",
+    "car_length": "69 ft 6 in (21.18 m)",
+    "seats": "about 50 per car (Wikipedia)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Red_Line_(MBTA)",
+      "https://commons.wikimedia.org/wiki/File:Red_Line_on_Longfellow_Bridge_side_view.jpg"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:Red_Line_on_Longfellow_Bridge_side_view.jpg (car 01876, Andrew Choy, CC BY 2.0; traced side-on photo, cab end)",
+      "https://commons.wikimedia.org/wiki/File:Naked_Red_Line_train_at_Fields_Corner.JPG (car 01857, Pi.1415926535, CC BY-SA 3.0; non-cab end, rectified)"
+    ]
+  },
+  "MBTA Red Line 01900": {
+    "kind": "train",
+    "model": "CRRC MA No. 4 (01900)",
+    "builder": "CRRC Massachusetts (Springfield)",
+    "in_service": "2019 (revenue service Dec 2020)",
+    "max_kmh": 80,
+    "max_mph": 50,
+    "speed_note": "Red Line speed limit 50 mph (80 km/h) on the Braintree branch since 2025-26; 40 mph earlier",
+    "livery_note": "Stainless steel, red cab ends and red lower band, four wide door pairs per side with one window between",
+    "formation": "married pairs, run as six-car trains",
+    "car_length": "69 ft 9.75 in (21.28 m)",
+    "seats": "not verified",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Red_Line_(MBTA)",
+      "https://commons.wikimedia.org/wiki/File:MBTA_Red_Line_train_in_Braintree_near_Green_Interlocking_April_2025_2.jpg"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:MBTA_Red_Line_train_in_Braintree_near_Green_Interlocking_April_2025_2.jpg (second car of a 1900 train, 4300streetcar, CC BY 4.0; traced via side-plane rectification between the red end caps: 4 doors/side, pitch ~4.9 m)",
+      "https://commons.wikimedia.org/wiki/File:MBTA_1902_in_Cabot_Yard,_September_2022.JPG (car 1902, Pi.1415926535, CC BY-SA 4.0; cab end)"
+    ]
+  },
+  "MBTA Orange Line 01200": {
+    "kind": "train",
+    "model": "Hawker Siddeley 01200 series (No. 12 cars)",
+    "builder": "Hawker Siddeley Canada, Thunder Bay",
+    "in_service": "1979 (to 1981; retired 2022)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "approximate: Orange Line line speed 40-55 mph; vehicle design speed not sourced",
+    "livery_note": "White upper body and orange lower body over a grey skirt, black door seams; replaced by the CRRC 01400 cars by 2022",
+    "formation": "fixed married-pair sets (Orange: six-car trains; Blue: multiples of two cars)",
+    "car_length": "19.8 m (65 ft)",
+    "seats": "about 58 seated (not sourced precisely)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/MBTA_Orange_Line",
+      "https://commons.wikimedia.org/wiki/File:MBTA_Orange_Line_Hawker_Siddeley_Main_Line.png"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:MBTA_Orange_Line_Hawker_Siddeley_Main_Line.png (VulcanTrekkie45, CC BY-SA 4.0; side-elevation drawing of car 01206, door/window columns measured from it)",
+      "https://commons.wikimedia.org/wiki/File:Orange_Line_train_at_Oak_Grove_station,_July_2006.jpg and File:Orange_Line_train_at_Green_station,_May_2012.JPG (colour and cab-end cross-check)"
+    ]
+  },
+  "MBTA Orange Line 01400": {
+    "kind": "train",
+    "model": "CRRC MA 01400 series (No. 14 cars)",
+    "builder": "CRRC MA (Springfield, Massachusetts)",
+    "in_service": "2019",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "approximate: Orange Line line speed 40-55 mph; vehicle design speed not sourced",
+    "livery_note": "Silver stainless body with orange lower body wrapping round the orange car ends and roof corners",
+    "formation": "fixed married-pair sets (Orange: six-car trains; Blue: multiples of two cars)",
+    "car_length": "19.8 m (65 ft)",
+    "seats": "about 40-44 per car (longitudinal benches, not sourced precisely)",
+    "power": "600 V DC third rail",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/MBTA_Orange_Line",
+      "https://commons.wikimedia.org/wiki/File:New_Orange_Line_cars_at_Wellington_Yard_(2),_August_2018.JPG"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:New_Orange_Line_cars_at_Wellington_Yard_(2),_August_2018.JPG (Pi.1415926535, CC BY-SA 3.0; near-side-on full car, traced)",
+      "https://commons.wikimedia.org/wiki/File:New_Orange_Line_cars_at_Wellington_Yard_(1),_August_2018.JPG (same author/licence; door columns cross-check)"
+    ]
+  },
+  "MBTA Blue Line 0600": {
+    "kind": "train",
+    "model": "Hawker Siddeley 0600 series (No. 4 cars)",
+    "builder": "Hawker Siddeley Canada, Thunder Bay",
+    "in_service": "1978 (to 1980; most retired by 2011)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "approximate: assumed typical line speed; design speed not sourced",
+    "livery_note": "White upper body, light-blue lower body over a silver line, flat cab front with two windscreens",
+    "formation": "fixed married-pair sets (Orange: six-car trains; Blue: multiples of two cars)",
+    "car_length": "14.9 m (48 ft 10 in)",
+    "seats": "about 40 per car (not sourced precisely)",
+    "power": "600 V DC, third rail in the East Boston tunnel and overhead wire with pantograph north of Airport",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/MBTA_Blue_Line",
+      "https://commons.wikimedia.org/wiki/File:MBTA_0623_at_Seashore_Trolley_Museum,_October_2017.jpg"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:MBTA_0623_at_Seashore_Trolley_Museum,_October_2017.jpg (Beantowndude316, CC BY 2.0; near-side-on full car 0623+0622, door/window columns rectified from it)",
+      "https://commons.wikimedia.org/wiki/File:MBTA_Blue_Line_0622_and_0623_at_Seashore_Trolley_Museum_August_2019_1.jpg and File:MBTA_0622_at_Seashore_Trolley_Museum,_July_2019.jpg (front/cab detail, colours)"
+    ]
+  },
+  "MBTA Blue Line 0700": {
+    "kind": "train",
+    "model": "Siemens 0700 series (Type 5 East Boston cars)",
+    "builder": "Siemens",
+    "in_service": "2007 (delivered 2007-09)",
+    "max_kmh": 88,
+    "max_mph": 55,
+    "speed_note": "approximate: assumed typical line speed; design speed not sourced",
+    "livery_note": "Brushed stainless body, thin dark stripe over a bright blue band, rounded stainless cab front",
+    "formation": "fixed married-pair sets (Orange: six-car trains; Blue: multiples of two cars)",
+    "car_length": "14.6 m (48 ft)",
+    "seats": "about 40 per car (not sourced precisely)",
+    "power": "600 V DC, third rail in the East Boston tunnel and overhead wire with pantograph north of Airport",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/MBTA_Blue_Line",
+      "https://commons.wikimedia.org/wiki/File:Outbound_train_at_Aquarium_station,_October_2010.jpg"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:Outbound_train_at_Aquarium_station,_October_2010.jpg (ericodeg, CC BY-SA 2.0; near-side-on lead car 0703, two door pairs per side confirmed, columns rectified from it)",
+      "https://commons.wikimedia.org/wiki/File:Blue_Line_700_cars_at_Airport.jpg (Derek Yu, CC BY-SA 2.0; cab front, colours)"
+    ]
+  },
+  "MBTA Green Line Type 7": {
+    "kind": "train",
+    "model": "Kinki Sharyo Type 7 (Boston LRV)",
+    "builder": "Kinki Sharyo",
+    "in_service": "1986 (cars built 1986-88 and 1997; refurbished 2015-19)",
+    "max_kmh": 64,
+    "max_mph": 40,
+    "speed_note": "Green Line service limit 40 mph (64 km/h); design speed 55 mph (89 km/h)",
+    "livery_note": "Refurbished green livery: white band round the windows, silver roof, green lower sides, red STOP strip on the front door; double-ended, 2 bodies + bellows, 3 double-leaf doors per side",
+    "formation": "usually coupled with a Type 8 in 2-car trains (each car is itself a 2-body articulated vehicle)",
+    "car_length": "22.555 m (74 ft)",
+    "seats": "46 seated (147 passengers typical load)",
+    "power": "600 V DC overhead (pantograph)",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/MBTA_Kinki_Sharyo_Type_7"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:MBTA_3656_in_Riverside_Yard,_December_2018.JPG (3656, Pi.1415926535, CC BY-SA 3.0; traced side photo: door/window columns, livery bands)",
+      "https://commons.wikimedia.org/wiki/File:MBTA_Type_7_side_view_at_Heath_Street.jpg (3621, Joseph Barillari, CC BY-SA 3.0; cross-check of the 1+1+front-door layout)"
+    ]
+  },
+  "MBTA Green Line Type 8": {
+    "kind": "train",
+    "model": "AnsaldoBreda Type 8 (Boston LRV)",
+    "builder": "Breda / AnsaldoBreda",
+    "in_service": "1999 (cars built 1998-2007)",
+    "max_kmh": 64,
+    "max_mph": 40,
+    "speed_note": "Green Line service limit 40 mph (64 km/h; 40-50 mph on the D branch); design speed 55 mph (89 km/h)",
+    "livery_note": "Silver-grey sides with a lighter grey panel and T roundel, teal skirt band and cab-front panel (teal in daylight photos, not MBTA green), red STOP strip on the front door; low-floor centre section, 3 bodies + 2 bellows",
+    "formation": "usually coupled with a Type 7 in 2-car trains (each car is itself a 3-body articulated vehicle)",
+    "car_length": "22.555 m (74 ft)",
+    "seats": null,
+    "power": "600 V DC overhead (pantograph)",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/MBTA_AnsaldoBreda_Type_8"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:MBTA_Breda_3818.JPG (3818B, GK tramrunner229, CC BY-SA 3.0; traced whole-vehicle side photo: rear body, centre body, cab body proportions)",
+      "https://commons.wikimedia.org/wiki/File:Southbound_MBTA_Green_Line_Type_8_entering_Heath_Street_March_2025_2.jpg (3804B, 4300streetcar, CC BY 4.0; traced near side-on photo of the cab body: windows, doors, livery)",
+      "https://commons.wikimedia.org/wiki/File:MBTA_Green_Line_Type_8_trains_at_Riverway_station_March_2025.jpg (3890A/3891, 4300streetcar, CC BY 4.0; detail of doors, bellows, centre body)",
+      "https://commons.wikimedia.org/wiki/File:MBTA_3837_from_inbound_side_after_derailment,_October_2016.JPG (Pi.1415926535, CC BY-SA 3.0; rear-body layout cross-check)"
+    ]
+  },
+  "MBTA Green Line Type 9": {
+    "kind": "train",
+    "model": "CAF USA Type 9 (Boston LRV)",
+    "builder": "CAF USA (Elmira, New York)",
+    "in_service": "2018 (first car in service December 2018; fleet of 24 delivered 2018-20)",
+    "max_kmh": 64,
+    "max_mph": 40,
+    "speed_note": "Green Line service limit 40 mph (64 km/h); no separate Type 9 figure published, same limit assumed",
+    "livery_note": "Bright green upper sides over a grey lower band, white pin stripe, silver roof, black cab face with a green lower panel; low-floor, 3 bodies (Mc-T-Mc) + 2 bellows",
+    "formation": "2-car trains of two Type 9 articulated vehicles",
+    "car_length": "21.946 m (72 ft)",
+    "seats": "44 seated (212 total capacity)",
+    "power": "600 V DC overhead (pantograph)",
+    "gauge": "1,435 mm (standard)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/MBTA_CAF_USA_Type_9"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:MBTA_Green_Line_Type_9_train_at_Packards_Corner_June_2025.jpg (3918, 4300streetcar, CC BY 4.0; traced side photo of the cab body, centre and rear body)",
+      "https://commons.wikimedia.org/wiki/File:Green_Line_Type_9_3900_at_Riverside_Yard_March_2025.jpg (3900, 4300streetcar, CC BY 4.0; layout cross-check from the other side)"
+    ]
   }
 }
