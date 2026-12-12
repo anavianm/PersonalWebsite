@@ -196,16 +196,17 @@ def check_stored(have, st, todo):
             if key not in metros:
                 continue  # a line since removed from metros.json: not shown, nothing to check
             a, b = "A", "B"
-            st = dict(st, A=metros[key]["termini"][0], B=metros[key]["termini"][1])
+            pts = {"A": metros[key]["termini"][0], "B": metros[key]["termini"][1]}
         else:
             a, b = key.split("|")[0].split("-")
+            pts = st
         kind = "metro" if key.startswith("metro:") else "bus" if key in todo and todo[key]["service"] == "bus" else "rail"
         dense = [p[0]]
         for u, v in zip(p, p[1:]):
             n_ = max(1, int(hav(u, v) // 100))
             dense += [(u[0] + (v[0] - u[0]) * k / n_, u[1] + (v[1] - u[1]) * k / n_) for k in range(1, n_ + 1)]
-        bad = [x for x in problems([p[0]] + dense + [p[-1]], tuple(st[a][:2]), tuple(st[b][:2]), kind) if "jump" not in x]
-        if hav(p[0], st[a][:2]) > SNAP_M or hav(p[-1], st[b][:2]) > SNAP_M:
+        bad = [x for x in problems([p[0]] + dense + [p[-1]], tuple(pts[a][:2]), tuple(pts[b][:2]), kind) if "jump" not in x]
+        if hav(p[0], pts[a][:2]) > SNAP_M or hav(p[-1], pts[b][:2]) > SNAP_M:
             bad.append("does not end at the stations")
         print(("BAD  " if bad else "ok   ") + key + (": " + "; ".join(bad) if bad else ""))
         n += bool(bad)

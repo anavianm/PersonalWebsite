@@ -1112,7 +1112,7 @@
     $('#p-title').textContent = sy.city;
     $('#p-sub').innerHTML = '<span class="sw sq" style="background:' + l.color + '"></span>Metro · ' + plural(sy.lines.length, 'line', 'lines') +
       ' · ' + plural(metroVehicles([sy]).length, 'train type', 'train types') + (sy.country ? ' · ' + esc(sy.country) : '');
-    legPicker(sy.lines, l, function (y) { return y.name; }, function (y) { selMetro = { metro: true, key: r.key, sys: sy, line: y }; selArc = selMetro; renderMetroPanel(); },
+    legPicker(sy.lines, l, function (y) { return y.name; }, function (y) { selMetro = { metro: true, key: y.path || 'metro:' + y.id, sys: sy, line: y }; selArc = selMetro; renderMetroPanel(); },
       'line', 'Choose a line of this system');
     var body = $('#p-body');
     body.innerHTML = '<p class="note">Lines and trains ridden over the years; no dates or distances.</p>';

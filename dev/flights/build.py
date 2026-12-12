@@ -114,7 +114,7 @@ def build_metros(paths):
     for s in json.loads(mp.read_text())["systems"]:
         lines = []
         for ln in s["lines"]:
-            x = {k: ln[k] for k in ("id", "name", "operator", "color")}
+            x = {k: ln.get(k) for k in ("id", "name", "operator", "color")}  # no colour: the page falls back to grey
             k = f"metro:{ln['id']}"
             if len(allp.get(k) or []) >= 2:
                 paths[k] = allp[k]

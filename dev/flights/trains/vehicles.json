@@ -455,6 +455,10 @@
     "gauge": "1,435 mm (standard)",
     "sources": [
       "https://en.wikipedia.org/wiki/R62_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?140255",
+      "https://www.nycsubway.org/perl/show?133140"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?140255 (car 1413, photo Brian Lee 2013; traced side photo, used as personal tracing reference only)",
       "https://www.nycsubway.org/perl/show?133140 (car 1303, J. Dooley 2012; detail)"
     ]
@@ -475,6 +479,10 @@
     "gauge": "1,435 mm (standard)",
     "sources": [
       "https://en.wikipedia.org/wiki/R62A_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?100093",
+      "https://www.nycsubway.org/perl/show?91071"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?100093 (car 1983, Glenn L. Rowe 2009; traced cab car)",
       "https://www.nycsubway.org/perl/show?91071 (car 2082, Glenn L. Rowe 2008; detail)"
     ]
@@ -495,6 +503,10 @@
     "gauge": "1,435 mm (standard)",
     "sources": [
       "https://en.wikipedia.org/wiki/R142_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?131210",
+      "https://www.nycsubway.org/perl/show?83406"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?131210 (car 6525, J. Dooley 2011; traced side photo)",
       "https://www.nycsubway.org/perl/show?83406 (6322/6323), /perl/show?83408 (6708/6709) (detail)"
     ]
@@ -515,6 +527,10 @@
     "gauge": "1,435 mm (standard)",
     "sources": [
       "https://en.wikipedia.org/wiki/R142A_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?130875",
+      "https://www.nycsubway.org/perl/show?128400"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?130875 (car 7507, J. Dooley 2012; traced)",
       "https://www.nycsubway.org/perl/show?128400 (7506/7507; stripe detail)"
     ]
@@ -535,6 +551,10 @@
     "gauge": "1,435 mm (standard)",
     "sources": [
       "https://en.wikipedia.org/wiki/R188_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?145636",
+      "https://www.nycsubway.org/perl/show?145630"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?145636 (car 7812, J. Dooley 2015; traced)",
       "https://www.nycsubway.org/perl/show?145630 (7819), /perl/show?145638 (7815/7816) (stripe and end detail)"
     ]
@@ -555,6 +575,11 @@
     "livery_note": "Redbird red (mineral red, silver roof, black skirt), the look of its 2000-2002 service",
     "sources": [
       "https://en.wikipedia.org/wiki/R26_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?131386",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r26.jpg",
+      "https://commons.wikimedia.org/wiki/File:MTA_NYC_Subway_ACF_R26_cars_7774-7775.jpg"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?131386 (sprite photo: R-26 7775, John Dooley, 2011)",
       "https://www.nycsubway.org/perl/show?/img/cars/sheet-r26.jpg (NYCT car datasheet, side elevation)",
       "https://commons.wikimedia.org/wiki/File:MTA_NYC_Subway_ACF_R26_cars_7774-7775.jpg (sprite photo; Mtattrain, CC BY-SA 4.0)"
@@ -576,6 +601,11 @@
     "livery_note": "Redbird red; graffiti-covered car 7926 (2001) photographed, red/skirt colours from it and from clean 7924",
     "sources": [
       "https://en.wikipedia.org/wiki/R28_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?12161",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r28.jpg",
+      "https://commons.wikimedia.org/wiki/File:NYC7926-2.jpeg"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?12161 (sprite photo: R-28 7926, J. Dresner, 2001)",
       "https://www.nycsubway.org/perl/show?/img/cars/sheet-r28.jpg (NYCT car datasheet)",
       "https://commons.wikimedia.org/wiki/File:NYC7926-2.jpeg (sprite photo; JeremyA, CC BY-SA 4.0)"
@@ -597,6 +627,10 @@
     "livery_note": "Redbird red, 2000-2002 look; no side-on red R29 photo found, strip is from R29s in tan primer (Commons) and the NYCT datasheet, red taken from sister cars",
     "sources": [
       "https://en.wikipedia.org/wiki/R29/R99_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r29.jpg",
+      "https://commons.wikimedia.org/wiki/File:R29s_at_Concourse_Yard.jpg"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?/img/cars/sheet-r29.jpg (NYCT car datasheet)",
       "https://commons.wikimedia.org/wiki/File:R29s_at_Concourse_Yard.jpg (sprite photo; Tdorante10, CC BY-SA 4.0)"
     ]
@@ -617,6 +651,11 @@
     "livery_note": "Redbird red, 1986-2003 (earlier schemes: MTA silver/blue, all white, Kale Green)",
     "sources": [
       "https://en.wikipedia.org/wiki/R33_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?37917",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r33.jpg",
+      "https://commons.wikimedia.org/wiki/File:NYC_Subway_R33_9075_on_display_at_Queens_Boro_Hall.jpg"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?37917 (sprite photo: R-33 8913, Mark W., 2003)",
       "https://www.nycsubway.org/perl/show?/img/cars/sheet-r33.jpg (NYCT car datasheet)",
       "https://commons.wikimedia.org/wiki/File:NYC_Subway_R33_9075_on_display_at_Queens_Boro_Hall.jpg (sprite photo; Error46146 (en.wikipedia), CC BY 3.0)"
@@ -638,6 +677,11 @@
     "livery_note": "Redbird red from the mid-1980s overhaul to 2003 (delivered in turquoise Bluebird colours)",
     "sources": [
       "https://en.wikipedia.org/wiki/R33S_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?4054",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet036-r33wf.jpg",
+      "https://commons.wikimedia.org/wiki/File:R33WF.jpg"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?4054 (sprite photo: R-33 World's Fair 9327, Salaam Allah, 2002)",
       "https://www.nycsubway.org/perl/show?/img/cars/sheet036-r33wf.jpg (NYCT car drawing)",
       "https://commons.wikimedia.org/wiki/File:R33WF.jpg (sprite photo; Pacific Coast Highway (en.wikipedia), public domain)"
@@ -659,6 +703,11 @@
     "livery_note": "Redbird red (Flushing Line 7 until 2003); the 1964 World's Fair cars wore turquoise/white originally",
     "sources": [
       "https://en.wikipedia.org/wiki/R36_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?4075",
+      "https://www.nycsubway.org/perl/show?/img/cars/sheet-r36wf.jpg",
+      "https://commons.wikimedia.org/wiki/File:R36_9586.jpg"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?4075 (sprite photo: R-36 World's Fair 9349, Paul Polischuk, 1999)",
       "https://www.nycsubway.org/perl/show?/img/cars/sheet-r36wf.jpg (NYCT car datasheet)",
       "https://commons.wikimedia.org/wiki/File:R36_9586.jpg (sprite photo; Kidfly182, CC BY 4.0)"
@@ -680,8 +729,11 @@
     "livery_note": "Unpainted fully corrugated stainless steel, as in passenger service 2000-2022 (late overhauled cars; no stripe)",
     "sources": [
       "https://en.wikipedia.org/wiki/R32_(New_York_City_Subway_car)",
+      "https://commons.wikimedia.org/wiki/File:NYCT_8234_(7952157202).jpg",
+      "https://www.nycsubway.org/wiki/R-32_(Budd,_1964)"
+    ],
+    "sprite_refs": [
       "https://commons.wikimedia.org/wiki/File:NYCT_8234_(7952157202).jpg (photo, MTA, CC BY 2.0)",
-      "https://www.nycsubway.org/wiki/R-32_(Budd,_1964)",
       "NYCT drawing sheet-r32.jpg (door pitch 14'-7\", 60'-2.5\" over anticlimbers)",
       "https://commons.wikimedia.org/wiki/File:NYCT_8234_(7952157202).jpg (full side of a car body, MTA, CC BY 2.0)"
     ]
@@ -702,7 +754,9 @@
     "livery_note": "Unpainted stainless steel with corrugated lower band, 1990s-2009 look with MTA roundel and flag",
     "sources": [
       "https://en.wikipedia.org/wiki/R38_(New_York_City_Subway_car)",
-      "https://www.nycsubway.org/wiki/R-38_(St._Louis_Car)",
+      "https://www.nycsubway.org/wiki/R-38_(St._Louis_Car)"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/wiki/R-38_(St._Louis_Car) side photo r38side.jpg (R-38 4118, full length, rectified) + NYCT drawing sheet-r38.jpg"
     ]
   },
@@ -723,6 +777,9 @@
     "sources": [
       "https://en.wikipedia.org/wiki/R40_(New_York_City_Subway_car)",
       "https://www.nycsubway.org/wiki/R-40_--_R-40M_(St._Louis_Car)",
+      "https://www.nycsubway.org/perl/show?5254"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?5254 (R40 4427 body, full length, rectified; photo credit on page) + NYCT drawing sheet-r40slant.jpg"
     ]
   },
@@ -742,8 +799,12 @@
     "livery_note": "Unpainted stainless steel, same body as the slant R40 but a flat cab end",
     "sources": [
       "https://en.wikipedia.org/wiki/R40_(New_York_City_Subway_car)",
-      "https://commons.wikimedia.org/wiki/File:NYC_Subway_R40M_4539.jpg (front)",
+      "https://commons.wikimedia.org/wiki/File:NYC_Subway_R40M_4539.jpg",
       "https://www.nycsubway.org/wiki/R-40_--_R-40M_(St._Louis_Car)",
+      "https://commons.wikimedia.org/wiki/File:R40M_4511.jpg"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:NYC_Subway_R40M_4539.jpg (front)",
       "https://commons.wikimedia.org/wiki/File:R40M_4511.jpg (R40M cab end, rectified) joined to the R40 body photo above; NYCT drawing sheet-r40m.jpg (same body/door layout as R42)"
     ]
   },
@@ -764,6 +825,9 @@
     "sources": [
       "https://en.wikipedia.org/wiki/R42_(New_York_City_Subway_car)",
       "https://www.nycsubway.org/wiki/R-42_(St._Louis_Car)",
+      "https://www.nycsubway.org/perl/show?144559"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?144559 (R42 4572 full length, J. Dooley, rectified) + NYCT drawing sheet-r42.jpg"
     ]
   },
@@ -783,8 +847,11 @@
     "livery_note": "Unpainted stainless steel with fibreglass bonnet ends (NYC Subway 2000-2010)",
     "sources": [
       "https://en.wikipedia.org/wiki/R44_(New_York_City_Subway_car)",
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg",
+      "https://www.nycsubway.org/wiki/R-44_(St._Louis,_1971-1973)"
+    ],
+    "sprite_refs": [
       "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (side photo of the same type, Mtattrain, CC BY-SA 4.0)",
-      "https://www.nycsubway.org/wiki/R-44_(St._Louis,_1971-1973)",
       "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (full length, Mtattrain, CC BY-SA 4.0, rectified) + NYCT drawing sheet-r44.jpg"
     ]
   },
@@ -805,8 +872,11 @@
     "sources": [
       "https://en.wikipedia.org/wiki/R44_(New_York_City_Subway_car)",
       "https://en.wikipedia.org/wiki/Staten_Island_Railway",
+      "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg",
+      "https://www.nycsubway.org/wiki/R-44_(St._Louis,_1971-1973)"
+    ],
+    "sprite_refs": [
       "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (photo, Mtattrain, CC BY-SA 4.0)",
-      "https://www.nycsubway.org/wiki/R-44_(St._Louis,_1971-1973)",
       "https://commons.wikimedia.org/wiki/File:MTA_Staten_Island_Railway_R44_466.jpg (full length, rectified); blue stripe from https://www.nycsubway.org/perl/show?5705 (SIR R44 side-on)"
     ]
   },
@@ -826,8 +896,12 @@
     "livery_note": "Smooth unpainted stainless steel (single prototype train, run 2000-2002 on the A/C)",
     "sources": [
       "https://en.wikipedia.org/wiki/R110B_(New_York_City_Subway_car)",
-      "https://commons.wikimedia.org/wiki/File:R110B_Car_3005.jpg (photo, TriStateGuy, CC BY 4.0)",
+      "https://commons.wikimedia.org/wiki/File:R110B_Car_3005.jpg",
       "https://www.nycsubway.org/wiki/R-110_New_Technology_Test_Program",
+      "https://www.nycsubway.org/perl/show?41913"
+    ],
+    "sprite_refs": [
+      "https://commons.wikimedia.org/wiki/File:R110B_Car_3005.jpg (photo, TriStateGuy, CC BY 4.0)",
       "https://www.nycsubway.org/perl/show?41913 (R110B 3005 full length, rectified; no exactly square-on full-length R110B photo exists) + NYCT drawing sheet-r110b.jpg"
     ]
   },
@@ -847,6 +921,9 @@
     "livery_note": "Unpainted stainless steel with flutes and MTA bullseye (2000-2026 appearance; graffiti-era blue stripe long gone).",
     "sources": [
       "https://en.wikipedia.org/wiki/R46_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?133034"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?133034 (sprite traced from this photo: John Dooley, car 5524, nycsubway.org, photographer's copyright, used as trace reference only)"
     ]
   },
@@ -866,6 +943,9 @@
     "livery_note": "Unpainted stainless steel with flutes, weathered finish (2000-2026 appearance).",
     "sources": [
       "https://en.wikipedia.org/wiki/R68_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?130359"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?130359 (sprite traced from this photo: John Dooley, car 2722, nycsubway.org, photographer's copyright, used as trace reference only)"
     ]
   },
@@ -885,6 +965,9 @@
     "livery_note": "Unpainted stainless steel with flutes (2000-2026 appearance).",
     "sources": [
       "https://en.wikipedia.org/wiki/R68_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?158955"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?158955 (sprite traced from this photo: Matthew Tanglao, car 5182, nycsubway.org, photographer's copyright, used as trace reference only)"
     ]
   },
@@ -904,6 +987,9 @@
     "livery_note": "Unpainted stainless steel, black cab mask (2002-2026 appearance).",
     "sources": [
       "https://en.wikipedia.org/wiki/R143_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?80780"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?80780 (sprite traced from this photo: Glenn L. Rowe, car 8280, nycsubway.org, photographer's copyright, used as trace reference only)"
     ]
   },
@@ -923,6 +1009,9 @@
     "livery_note": "Unpainted stainless steel, black cab mask (2006-2026 appearance).",
     "sources": [
       "https://en.wikipedia.org/wiki/R160_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?142465"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?142465 (sprite traced from this photo: Robert Mencher, car 9302, nycsubway.org, photographer's copyright, used as trace reference only)"
     ]
   },
@@ -942,6 +1031,9 @@
     "livery_note": "Unpainted stainless steel, black cab mask (2016-2026 appearance).",
     "sources": [
       "https://en.wikipedia.org/wiki/R179_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?146837"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?146837 (sprite traced from this photo: Jose Garrido, car 3013, nycsubway.org, photographer's copyright, used as trace reference only)"
     ]
   },
@@ -962,6 +1054,9 @@
     "sources": [
       "https://en.wikipedia.org/wiki/R211_(New_York_City_Subway_car)",
       "https://antennadesign.com/work/transit/r211-subway-car",
+      "https://www.nycsubway.org/perl/show?159166"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?159166 (sprite door/window columns traced from this side-on photo: Marc A. Hermann / MTA, car 4060, via nycsubway.org; photographer's copyright, trace reference only)"
     ]
   },
@@ -981,6 +1076,10 @@
     "livery_note": "As R211A (stainless, blue-black cab, blue cab-end door panel with yellow diagonal); open gangways between cars with yellow-framed car ends.",
     "sources": [
       "https://en.wikipedia.org/wiki/R211_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?160309",
+      "https://www.nycsubway.org/perl/show?160590"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?160309 (sprite traced from this near side-on photo of a 5-car set, lead car 4049: John Dooley, nycsubway.org; photographer's copyright, trace reference only)",
       "https://www.nycsubway.org/perl/show?160590 (yellow gangway-frame colouring)"
     ]
@@ -1001,6 +1100,10 @@
     "livery_note": "Stainless body with a deeper SIR-blue cab end and door panel (yellow diagonal on the cab-end panel as on R211A).",
     "sources": [
       "https://en.wikipedia.org/wiki/R211_(New_York_City_Subway_car)",
+      "https://www.nycsubway.org/perl/show?161266",
+      "https://www.nycsubway.org/perl/show?160770"
+    ],
+    "sprite_refs": [
       "https://www.nycsubway.org/perl/show?161266 (sprite door/window columns traced from this side-on car 101: David-Paul Gerber, nycsubway.org; photographer's copyright, trace reference only)",
       "https://www.nycsubway.org/perl/show?160770 (livery reference: John Dooley)"
     ]
