@@ -175,3 +175,26 @@ fn import_bad_csv_exits_1_stores_nothing() {
     cmd(&db).args(["import", "alice", bad.to_str().unwrap()]).assert().code(1).stderr(predicate::str::starts_with("file: "));
     assert!(stdout_of(cmd(&db).arg("list")).starts_with("alice\t0\t"));
 }
+
+#[test]
+fn requests_list_after_and_done() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    seed(&db, "alice");
+    {
+        let d = tomotravel::db::Db::open(db.to_str().unwrap()).unwrap();
+        let id = d.user_by_name("alice").unwrap().unwrap().id;
+        d.add_request(id, "model", "Boeing 727", "Delta", "first flight").unwrap().unwrap();
+        d.add_request(id, "livery", "Boeing 737-800", "Skymark", "").unwrap().unwrap();
+    }
+    let out = stdout_of(cmd(&db).arg("requests"));
+    let lines: Vec<&str> = out.lines().collect();
+    assert_eq!(lines.len(), 2, "{out}");
+    let f: Vec<&str> = lines[0].split('\t').collect();
+    assert_eq!((f[2], f[3], f[4], f[5], f[6]), ("alice", "model", "Delta", "Boeing 727", "first flight"));
+    let first: i64 = f[0].parse().unwrap();
+    assert_eq!(stdout_of(cmd(&db).args(["requests", "--after", &first.to_string()])).lines().count(), 1);
+    cmd(&db).args(["requests", "--done", &first.to_string()]).assert().success();
+    cmd(&db).args(["requests", "--done", &first.to_string()]).assert().failure();
+    assert_eq!(stdout_of(cmd(&db).arg("requests")).lines().count(), 1);
+}

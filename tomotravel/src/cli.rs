@@ -40,6 +40,14 @@ pub enum Cmd {
         #[arg(long)]
         yes: bool,
     },
+    /// List friends' model / livery requests as TSV: id, date, user, wants, airline, aircraft, note.
+    /// --after ID: only newer ones. --done ID: delete one (handled or declined) instead of listing.
+    Requests {
+        #[arg(long, default_value_t = 0)]
+        after: i64,
+        #[arg(long)]
+        done: Option<i64>,
+    },
     /// Write a consistent online copy of the database to DEST (SQLite backup API; safe while serving)
     Backup { dest: std::path::PathBuf },
     /// Run the web app (blocks)
@@ -102,6 +110,18 @@ pub fn run(cli: Cli) -> Result<String, String> {
                 let date = d.format(&Iso8601::DATE).map_err(|x| x.to_string())?;
                 let st = if u.disabled { "disabled" } else { "active" };
                 out.push_str(&format!("{}\t{}\t{}\t{}\n", u.username, u.legs, date, st));
+            }
+            Ok(out)
+        }
+        Cmd::Requests { done: Some(id), .. } => {
+            if db.delete_request(id).map_err(e)? { Ok(String::new()) } else { Err(format!("no request with id {id}")) }
+        }
+        Cmd::Requests { after, done: None } => {
+            let mut out = String::new();
+            for r in db.requests(after).map_err(e)? {
+                let d = OffsetDateTime::from_unix_timestamp(r.created).map_err(|x| x.to_string())?;
+                let date = d.format(&Iso8601::DATE).map_err(|x| x.to_string())?;
+                out.push_str(&format!("{}\t{}\t{}\t{}\t{}\t{}\t{}\n", r.id, date, r.username, r.wants, r.airline, r.aircraft, r.note));
             }
             Ok(out)
         }

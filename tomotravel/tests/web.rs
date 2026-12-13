@@ -106,6 +106,8 @@ fn leg(airline: &str) -> Leg {
         aircraft: "".into(),
         status: Status::Flown,
         trip: None,
+        seat: None,
+        cabin: None,
     }
 }
 
@@ -510,7 +512,7 @@ async fn import_errors_write_nothing() {
     }
     assert_eq!(t.db.legs(uid(&t, "alice")).unwrap().len(), 1);
     let r = send(&t, get("/data/export.csv", Some(&a))).await;
-    assert!(r.body.starts_with("date,flight,airline,from,to,aircraft,status,trip\n2025-01-10,JL5,JAL,JFK,HND"));
+    assert!(r.body.starts_with("date,flight,airline,from,to,aircraft,status,trip,seat,cabin\n2025-01-10,JL5,JAL,JFK,HND"));
     let r = send(&t, get("/data/template.csv", Some(&a))).await;
     assert_eq!(r.body, tomotravel::csvio::TEMPLATE);
 }
@@ -614,6 +616,59 @@ async fn legs_crud_scoped_to_owner() {
     let r = send(&t, form(&format!("/legs/{id}/delete"), Some(&a), "")).await;
     assert_eq!(r.status, StatusCode::SEE_OTHER);
     assert!(t.db.legs(uid(&t, "alice")).unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn seat_and_cabin_from_form_to_data_json() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    // a form without the new fields (an old cached page) still works: no seat
+    assert_eq!(send(&t, form("/legs", Some(&a), &leg_form("NoSeat Air"))).await.status, StatusCode::SEE_OTHER);
+    let r = send(&t, form("/legs", Some(&a), &format!("{}&seat=023k&cabin=J", leg_form("Seat Air")))).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    let legs = t.db.legs(uid(&t, "alice")).unwrap();
+    let l = legs.iter().find(|l| l.airline == "Seat Air").unwrap();
+    assert_eq!((l.seat.as_deref(), l.cabin.as_deref()), (Some("23K"), Some("J")));
+    assert!(legs.iter().find(|l| l.airline == "NoSeat Air").unwrap().seat.is_none());
+    let j: serde_json::Value = serde_json::from_str(&send(&t, get("/data.json", Some(&a))).await.body).unwrap();
+    let seated: Vec<_> = j["legs"].as_array().unwrap().iter().filter(|l| l.get("seat").is_some()).collect();
+    assert_eq!(seated.len(), 1);
+    assert_eq!((seated[0]["seat"].as_str(), seated[0]["cabin"].as_str()), (Some("23K"), Some("J")));
+    // shown in the table and the edit form; exported
+    let id = l.id;
+    let body = send(&t, get(&format!("/data?edit={id}"), Some(&a))).await.body;
+    assert!(body.contains("<td>23K J</td>") && body.contains(r#"name="seat" value="23K""#) && body.contains(r#"<option value="J" selected>"#), "{body}");
+    assert!(send(&t, get("/data/export.csv", Some(&a))).await.body.contains(",23K,J\n"));
+    // bad seat -> 400, nothing changed; clearing the seat removes it
+    let r = send(&t, form(&format!("/legs/{id}"), Some(&a), &format!("{}&seat=K23&cabin=", leg_form("Seat Air")))).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+    assert!(r.body.contains("invalid seat"), "{}", r.body);
+    let r = send(&t, form(&format!("/legs/{id}"), Some(&a), &format!("{}&seat=&cabin=", leg_form("Seat Air")))).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    assert!(!send(&t, get("/data.json", Some(&a))).await.body.contains("\"seat\""));
+}
+
+#[tokio::test]
+async fn model_livery_requests() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let ok = "wants=model&aircraft=Boeing+727&airline=Delta&note=line1%0Aline2";
+    let r = send(&t, form("/requests", Some(&a), ok)).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert_eq!(r.body, r#"{"stored":true}"#);
+    assert_eq!(send(&t, form("/requests", Some(&a), ok)).await.body, r#"{"stored":false}"#);
+    let rows = t.db.requests(0).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!((rows[0].username.as_str(), rows[0].note.as_str()), ("alice", "line1 line2"));
+    for bad in ["wants=all&aircraft=X&airline=Y", "wants=model&aircraft=&airline=Y", "wants=livery&aircraft=X&airline=",
+                "wants=model&aircraft=%3Cb%3E&airline=Y", &format!("wants=model&aircraft=X&airline=Y&note={}", "n".repeat(301))] {
+        assert_eq!(send(&t, form("/requests", Some(&a), bad)).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+    // no session, or a share link: nothing stored
+    assert_eq!(send(&t, form("/requests", None, ok)).await.status, StatusCode::NOT_FOUND);
+    let tok = make_share(&t, &a).await;
+    assert_eq!(send(&t, form(&format!("/s/{tok}/requests"), None, ok)).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(t.db.requests(0).unwrap().len(), 1);
 }
 
 #[tokio::test]

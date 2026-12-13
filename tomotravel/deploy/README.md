@@ -97,6 +97,19 @@ The `|| echo` keeps a tomotravel shell build/scp failure (or the `--public` abor
 ```
 Check now and then that `pull-backup.log` ends with `ok:`; run it by hand any time the PC is on.
 
+### Model / livery requests (daily email)
+
+Friends can ask for a missing 3D model or livery from the plane card or leg panel on their own page (`POST /requests`).
+List them: `ssh pc 'ssh lightsail "sudo -u tomotravel /opt/tomotravel/tomotravel requests"'` (TSV: id, date, user, wants,
+airline, aircraft, note; `--after ID` for newer ones only; `--done ID` deletes one once handled).
+
+`requests-mail.py` (home box, daily) emails the requests that came in since its last run, and sends nothing when there are none.
+If the PC is off it skips that run and never wakes the PC. It needs `~/.config/tomotravel-mail` (mode 600: `SMTP_USER`, `SMTP_PASS` = a Gmail
+app password, optional `MAIL_TO`); `--dry-run` prints the email instead. Crontab line (`crontab -e` as `dev`), daily 19:43:
+
+    43 19 * * * /home/dev/work/PersonalWebsite/tomotravel/deploy/requests-mail.py >> /home/dev/tomotravel-requests-mail.log 2>&1
+
+
 ## Day-to-day
 - Shell only: `deploy.sh --shell-only`. Full: `deploy.sh`. Another checkout: `--src PATH`.
 - Restore a backup: stop the service, `sudo -u tomotravel cp /var/backups/tomotravel/tomotravel-DATE.db /var/lib/tomotravel/tomotravel.db`, remove stale `tomotravel.db-wal`/`-shm`, start.

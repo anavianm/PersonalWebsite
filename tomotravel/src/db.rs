@@ -70,6 +70,22 @@ pub struct User {
     pub disabled: bool,
 }
 
+/// A friend's request for a 3D model and/or livery the dashboard does not have.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RequestRow {
+    pub id: i64,
+    pub username: String,
+    /// model, livery or both
+    pub wants: String,
+    pub aircraft: String,
+    pub airline: String,
+    pub note: String,
+    pub created: i64,
+}
+
+/// Most requests one user may have stored.
+pub const MAX_REQUESTS: usize = 100;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UserRow {
     pub username: String,
@@ -148,7 +164,7 @@ fn status_str(s: Status) -> &'static str {
 
 fn read_legs(c: &Connection, uid: i64) -> Result<Vec<Leg>> {
     let mut st = c.prepare(
-        "SELECT id,date,flight,airline,from_code,to_code,aircraft,status,trip FROM legs WHERE user_id=?1 ORDER BY date,id",
+        "SELECT id,date,flight,airline,from_code,to_code,aircraft,status,trip,seat,cabin FROM legs WHERE user_id=?1 ORDER BY date,id",
     )?;
     let rows = st.query_map([uid], |r| {
         let s: String = r.get(7)?;
@@ -162,6 +178,8 @@ fn read_legs(c: &Connection, uid: i64) -> Result<Vec<Leg>> {
             aircraft: r.get(6)?,
             status: if s == "upcoming" { Status::Upcoming } else { Status::Flown },
             trip: r.get(8)?,
+            seat: r.get(9)?,
+            cabin: r.get(10)?,
         })
     })?;
     rows.collect()
@@ -183,8 +201,9 @@ fn leg_count(c: &Connection, uid: i64) -> Result<usize> {
 
 fn insert_leg(c: &Connection, uid: i64, l: &Leg) -> Result<i64> {
     c.execute(
-        "INSERT INTO legs(user_id,date,flight,airline,from_code,to_code,aircraft,status,trip) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)",
-        params![uid, l.date, l.flight, l.airline, l.from, l.to, l.aircraft, status_str(l.status), l.trip],
+        "INSERT INTO legs(user_id,date,flight,airline,from_code,to_code,aircraft,status,trip,seat,cabin)
+         VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
+        params![uid, l.date, l.flight, l.airline, l.from, l.to, l.aircraft, status_str(l.status), l.trip, l.seat, l.cabin],
     )?;
     Ok(c.last_insert_rowid())
 }
@@ -209,6 +228,27 @@ impl Db {
                    invite_hash TEXT PRIMARY KEY REFERENCES invites(token_hash) ON DELETE CASCADE,
                    legs_json TEXT NOT NULL
                  ); PRAGMA user_version=3; COMMIT;",
+            )?;
+        }
+        if v < 4 {
+            // seat flown (row + letter) and cabin (F/J/W/Y), both optional
+            conn.execute_batch(
+                "BEGIN; ALTER TABLE legs ADD COLUMN seat TEXT; ALTER TABLE legs ADD COLUMN cabin TEXT; PRAGMA user_version=4; COMMIT;",
+            )?;
+        }
+        if v < 5 {
+            // model / livery requests from friends; one per (user, wants, aircraft, airline)
+            conn.execute_batch(
+                "BEGIN; CREATE TABLE requests (
+                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                   wants TEXT NOT NULL,
+                   aircraft TEXT NOT NULL,
+                   airline TEXT NOT NULL,
+                   note TEXT NOT NULL,
+                   created INTEGER NOT NULL,
+                   UNIQUE(user_id, wants, aircraft, airline)
+                 ); PRAGMA user_version=5; COMMIT;",
             )?;
         }
         Ok(Db { conn: Arc::new(Mutex::new(conn)), clock: Arc::new(OffsetDateTime::now_utc) })
@@ -364,6 +404,50 @@ impl Db {
         rows.collect()
     }
 
+    /// Ok(true) stored, Ok(false) the same request was already there (note left as it was), Err at the per-user cap.
+    pub fn add_request(&self, user_id: i64, wants: &str, aircraft: &str, airline: &str, note: &str) -> Result<std::result::Result<bool, ()>> {
+        let mut c = self.lock();
+        let tx = c.transaction()?;
+        let n: i64 = tx.query_row("SELECT COUNT(*) FROM requests WHERE user_id=?1", [user_id], |r| r.get(0))?;
+        let dup: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM requests WHERE user_id=?1 AND wants=?2 AND aircraft=?3 AND airline=?4)",
+            params![user_id, wants, aircraft, airline],
+            |r| r.get(0),
+        )?;
+        if dup {
+            return Ok(Ok(false));
+        }
+        if n as usize >= MAX_REQUESTS {
+            return Ok(Err(()));
+        }
+        tx.execute(
+            "INSERT INTO requests(user_id,wants,aircraft,airline,note,created) VALUES(?1,?2,?3,?4,?5,?6)",
+            params![user_id, wants, aircraft, airline, note, self.now()],
+        )?;
+        tx.commit()?;
+        Ok(Ok(true))
+    }
+
+    /// Requests with id > `after`, oldest first.
+    pub fn requests(&self, after: i64) -> Result<Vec<RequestRow>> {
+        let c = self.lock();
+        let mut st = c.prepare(
+            "SELECT r.id,u.username,r.wants,r.aircraft,r.airline,r.note,r.created FROM requests r JOIN users u ON u.id=r.user_id
+             WHERE r.id>?1 ORDER BY r.id",
+        )?;
+        let rows = st.query_map([after], |r| {
+            Ok(RequestRow {
+                id: r.get(0)?, username: r.get(1)?, wants: r.get(2)?, aircraft: r.get(3)?, airline: r.get(4)?, note: r.get(5)?, created: r.get(6)?,
+            })
+        })?;
+        rows.collect()
+    }
+
+    /// Delete one request (done or declined). False if there is none with that id.
+    pub fn delete_request(&self, id: i64) -> Result<bool> {
+        Ok(self.lock().execute("DELETE FROM requests WHERE id=?1", [id])? > 0)
+    }
+
     pub fn set_disabled(&self, username: &str, disabled: bool) -> Result<bool> {
         Ok(self.lock().execute("UPDATE users SET disabled=?1 WHERE username=?2", params![disabled as i64, username])? > 0)
     }
@@ -423,9 +507,9 @@ impl Db {
         let mut c = self.lock();
         let tx = c.transaction()?;
         let n = tx.execute(
-            "UPDATE legs SET date=?1,flight=?2,airline=?3,from_code=?4,to_code=?5,aircraft=?6,status=?7,trip=?8
-             WHERE id=?9 AND user_id=?10",
-            params![l.date, l.flight, l.airline, l.from, l.to, l.aircraft, status_str(l.status), l.trip, l.id, user_id],
+            "UPDATE legs SET date=?1,flight=?2,airline=?3,from_code=?4,to_code=?5,aircraft=?6,status=?7,trip=?8,seat=?9,cabin=?10
+             WHERE id=?11 AND user_id=?12",
+            params![l.date, l.flight, l.airline, l.from, l.to, l.aircraft, status_str(l.status), l.trip, l.seat, l.cabin, l.id, user_id],
         )?;
         if n > 0 {
             refresh_cache(&tx, user_id)?;
@@ -593,6 +677,8 @@ mod tests {
             aircraft: "B788".into(),
             status: Status::Flown,
             trip: None,
+            seat: None,
+            cabin: None,
         }
     }
 
@@ -1064,14 +1150,74 @@ mod tests {
             let tok = db.create_invite("keep", InviteKind::Invite).unwrap();
             db.redeem_invite(&tok, "keeper", "HASH").unwrap();
             let c = db.conn.lock().unwrap();
-            c.execute_batch("DROP TABLE invite_preload; PRAGMA user_version=2;").unwrap();
+            c.execute_batch("DROP TABLE requests; DROP TABLE invite_preload; ALTER TABLE legs DROP COLUMN seat; ALTER TABLE legs DROP COLUMN cabin; PRAGMA user_version=2;")
+                .unwrap();
         }
         let db = Db::open(p).unwrap();
         assert!(db.user_by_name("keeper").unwrap().is_some());
         db.create_invite("next", InviteKind::Invite).unwrap();
         assert_eq!(db.preload_invite("next", &[leg("2026-01-01", "NH1", "HND", "LHR")]).unwrap(), Ok(1));
         let v: i64 = db.conn.lock().unwrap().query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
-        assert_eq!(v, 3);
+        assert_eq!(v, 5);
+        drop(db);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn requests_dedup_cap_list_delete_cascade() {
+        let (db, _) = mk();
+        let a = user(&db, "alice");
+        let b = user(&db, "bob");
+        assert_eq!(db.add_request(a, "model", "Boeing 727", "Delta", "my first flight").unwrap(), Ok(true));
+        assert_eq!(db.add_request(a, "model", "Boeing 727", "Delta", "again").unwrap(), Ok(false));
+        assert_eq!(db.add_request(b, "model", "Boeing 727", "Delta", "").unwrap(), Ok(true));
+        let all = db.requests(0).unwrap();
+        assert_eq!(all.iter().map(|r| (r.username.as_str(), r.note.as_str())).collect::<Vec<_>>(), [("alice", "my first flight"), ("bob", "")]);
+        assert_eq!(db.requests(all[0].id).unwrap().len(), 1);
+        for i in 1..MAX_REQUESTS {
+            assert_eq!(db.add_request(a, "livery", &format!("T{i}"), "X", "").unwrap(), Ok(true));
+        }
+        assert_eq!(db.add_request(a, "livery", "one more", "X", "").unwrap(), Err(()));
+        assert!(db.delete_request(all[1].id).unwrap() && !db.delete_request(all[1].id).unwrap());
+        db.delete_user("alice").unwrap();
+        assert!(db.requests(0).unwrap().is_empty());
+    }
+
+    #[test]
+    fn seat_migration_keeps_legs_and_old_preloads() {
+        let dir = std::env::temp_dir().join(format!("tt-mig-{}-{}", std::process::id(), line!()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("t.db");
+        let p = path.to_str().unwrap();
+        let tok;
+        {
+            let db = Db::open(p).unwrap();
+            let t = db.create_invite("old", InviteKind::Invite).unwrap();
+            let uid = db.redeem_invite(&t, "olduser", "HASH").unwrap();
+            db.add_leg(uid, &leg("2025-01-01", "NH1", "HND", "LHR")).unwrap().unwrap();
+            tok = db.create_invite("pre", InviteKind::Invite).unwrap();
+            let c = db.conn.lock().unwrap();
+            // a v3 database: no seat columns, a preload written before Leg had seat/cabin
+            c.execute_batch(
+                "DROP TABLE requests; ALTER TABLE legs DROP COLUMN seat; ALTER TABLE legs DROP COLUMN cabin; PRAGMA user_version=3;
+                 INSERT INTO invite_preload(invite_hash,legs_json) SELECT token_hash,
+                   '[{\"id\":0,\"date\":\"2025-02-02\",\"flight\":\"JL5\",\"airline\":\"JAL\",\"from\":\"JFK\",\"to\":\"HND\",\"aircraft\":\"\",\"status\":\"flown\",\"trip\":null}]'
+                   FROM invites WHERE label='pre';",
+            )
+            .unwrap();
+        }
+        let db = Db::open(p).unwrap();
+        let uid = db.user_by_name("olduser").unwrap().unwrap().id;
+        let mut l = db.legs(uid).unwrap().remove(0);
+        assert_eq!((l.seat.as_deref(), l.cabin.as_deref()), (None, None));
+        l.seat = Some("23A".into());
+        l.cabin = Some("J".into());
+        assert!(db.update_leg(uid, &l).unwrap());
+        assert_eq!(db.legs(uid).unwrap(), vec![l]);
+        assert!(db.data_json(uid).unwrap().contains(r#""seat":"23A""#));
+        let nu = db.redeem_invite(&tok, "newuser", "HASH").unwrap();
+        let pre = db.legs(nu).unwrap();
+        assert_eq!((pre.len(), pre[0].seat.as_deref()), (1, None));
         drop(db);
         std::fs::remove_dir_all(&dir).unwrap();
     }

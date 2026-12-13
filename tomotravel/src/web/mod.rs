@@ -41,6 +41,7 @@ const NOT_FOUND: &str = include_str!("../../templates/notfound.html");
 const INTERNAL: &str = "<!doctype html><title>Error</title><p>Something went wrong. Please try again later.</p>\n";
 const BUSY: &str = "<!doctype html><title>Busy</title><p>Busy. Please try again in a moment.</p>\n";
 const FORMS_CSS: &str = include_str!("../../static/forms.css");
+const FORMS_JS: &str = include_str!("../../static/forms.js");
 /// `__Host-`: the browser only accepts it with Secure, Path=/ and no Domain, so no subdomain can set or shadow it.
 const COOKIE: &str = "__Host-tt_session";
 /// Request bodies: urlencoded forms are small; only the CSV import takes up to 2 MiB. The two password forms
@@ -72,8 +73,17 @@ pub fn app(mut state: AppState) -> Router {
         .route("/data/import", post(data::import).layer(DefaultBodyLimit::max(IMPORT_LIMIT)))
         .route("/share", get(share::page).post(share::create))
         .route("/share/delete", post(share::delete))
+        .route("/requests", post(data::request))
         .route("/robots.txt", get(|| async { ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], "User-agent: *\nDisallow: /") }))
         .route("/static/forms.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], FORMS_CSS) }))
+        .route("/static/forms.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], FORMS_JS) }))
+        // public facts (the same for everyone), so the browser may keep it a day
+        .route(
+            "/static/airports.json",
+            get(|| async {
+                ([(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "public, max-age=86400")], crate::airports::search_json())
+            }),
+        )
         .fallback(|| async { AppError::NotFound })
         // Outermost last. A body over the limit fails its extractor: forms -> 404 (F), import -> its error page.
         .layer(DefaultBodyLimit::max(FORM_LIMIT))

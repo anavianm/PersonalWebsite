@@ -1,6 +1,6 @@
 //! "My data": legs table, add/edit/delete forms, CSV template/export/import. Everything scoped to `Owner`.
 use super::{render, see_other, AppError, AppState, Owner, Res, Seg, F};
-use crate::csvio::{parse_csv, to_csv, validate_leg, RowError, TEMPLATE};
+use crate::csvio::{parse_csv, to_csv, validate_leg, RowError, CABINS, TEMPLATE};
 use crate::db::ImportMode;
 use crate::model::{Leg, Status};
 use askama::Template;
@@ -22,6 +22,8 @@ pub struct LegForm {
     aircraft: String,
     status: String,
     trip: String,
+    seat: String,
+    cabin: String,
 }
 
 impl LegForm {
@@ -36,6 +38,8 @@ impl LegForm {
             aircraft: l.aircraft.clone(),
             status: match l.status { Status::Flown => "flown", Status::Upcoming => "upcoming" }.into(),
             trip: l.trip.clone().unwrap_or_default(),
+            seat: l.seat.clone().unwrap_or_default(),
+            cabin: l.cabin.clone().unwrap_or_default(),
         }
     }
 
@@ -56,6 +60,8 @@ impl LegForm {
             aircraft: self.aircraft.clone(),
             status,
             trip: Some(self.trip.clone()),
+            seat: Some(self.seat.clone()),
+            cabin: Some(self.cabin.clone()),
         };
         validate_leg(&mut l)?;
         Ok(l)
@@ -79,6 +85,7 @@ fn suggestions() -> &'static Suggestions {
 #[template(path = "data.html")]
 struct DataPage {
     nav: bool,
+    cabins: &'static [(&'static str, &'static str)],
     airline_options: &'static [String],
     aircraft_options: &'static [String],
     legs: Vec<LegForm>,
@@ -93,6 +100,7 @@ impl DataPage {
     fn new(legs: &[Leg]) -> Self {
         DataPage {
             nav: true,
+            cabins: &CABINS,
             airline_options: &suggestions().airlines,
             aircraft_options: &suggestions().aircraft,
             legs: legs.iter().map(LegForm::from_leg).collect(),
@@ -235,6 +243,56 @@ pub async fn import(State(st): State<AppState>, o: Owner, mp: Result<Multipart, 
             Err(cap) => fail(file_err(&format!("{cap}; nothing was imported"))),
         },
         Err(errors) => fail(errors),
+    }
+}
+
+/// A friend asks for a 3D model and/or livery (the dashboard's plane card offers it when one is missing).
+#[derive(Deserialize, Default)]
+#[serde(default)]
+pub struct RequestForm {
+    wants: String,
+    aircraft: String,
+    airline: String,
+    note: String,
+}
+
+/// Single place that checks a request; returns (wants, aircraft, airline, note) cleaned.
+pub fn clean_request(f: &RequestForm) -> Result<(String, String, String, String), String> {
+    let wants = f.wants.trim();
+    if !["model", "livery", "both"].contains(&wants) {
+        return Err("wants must be model, livery or both".into());
+    }
+    let (aircraft, airline) = (f.aircraft.trim(), f.airline.trim());
+    for (name, v) in [("aircraft", aircraft), ("airline", airline)] {
+        if v.chars().count() > 80 {
+            return Err(format!("{name} too long (max 80 characters)"));
+        }
+        if v.contains(['<', '>', '"']) || v.chars().any(char::is_control) {
+            return Err(format!("{name} has characters that are not allowed"));
+        }
+    }
+    if wants != "livery" && aircraft.is_empty() {
+        return Err("aircraft is required for a model".into());
+    }
+    if wants != "model" && airline.is_empty() {
+        return Err("airline is required for a livery".into());
+    }
+    // the note goes into a plain-text email and a TSV line: no control characters (tabs, newlines -> spaces)
+    let note: String = f.note.trim().chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+    if note.chars().count() > 300 {
+        return Err("note too long (max 300 characters)".into());
+    }
+    Ok((wants.into(), aircraft.into(), airline.into(), note))
+}
+
+pub async fn request(State(st): State<AppState>, o: Owner, F(f): F<RequestForm>) -> Res {
+    let (wants, aircraft, airline, note) = match clean_request(&f) {
+        Ok(v) => v,
+        Err(msg) => return Ok((StatusCode::BAD_REQUEST, [(header::CACHE_CONTROL, "no-store")], msg).into_response()),
+    };
+    match st.db.add_request(o.id, &wants, &aircraft, &airline, &note)? {
+        Ok(new) => Ok(([(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-store")], if new { r#"{"stored":true}"# } else { r#"{"stored":false}"# }).into_response()),
+        Err(()) => Ok((StatusCode::BAD_REQUEST, [(header::CACHE_CONTROL, "no-store")], "too many requests stored already").into_response()),
     }
 }
 

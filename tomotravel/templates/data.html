@@ -1,14 +1,16 @@
 {% extends "base.html" %}
 {% block title %}My data · tomotravel{% endblock %}
 {% macro fields(f) %}
-<label>Date <input name="date" value="{{ f.date }}" placeholder="2025-01-10" required></label>
+<label>Date <input type="date" name="date" value="{{ f.date }}" min="1920-01-01" max="2099-12-31" required></label>
 <label>Flight <input name="flight" value="{{ f.flight }}" placeholder="JL5" required></label>
-<label>Airline <input name="airline" value="{{ f.airline }}" placeholder="Japan Airlines" list="dl-airline" required></label>
-<label>From <input name="from" value="{{ f.from }}" placeholder="JFK" size="4" required></label>
-<label>To <input name="to" value="{{ f.to }}" placeholder="HND" size="4" required></label>
-<label>Aircraft <input name="aircraft" value="{{ f.aircraft }}" placeholder="Boeing 777-300ER" list="dl-aircraft"></label>
+<label>Airline <input name="airline" value="{{ f.airline }}" placeholder="Japan Airlines" list="dl-airline" data-search="list" autocomplete="off" required></label>
+<label>From <input name="from" value="{{ f.from }}" placeholder="JFK or New York" data-search="airport" autocomplete="off" required></label>
+<label>To <input name="to" value="{{ f.to }}" placeholder="HND or Tokyo" data-search="airport" autocomplete="off" required></label>
+<label>Aircraft <input name="aircraft" value="{{ f.aircraft }}" placeholder="Boeing 777-300ER" list="dl-aircraft" data-search="list" autocomplete="off"></label>
 <label>Status <select name="status"><option value="flown"{% if f.status == "flown" %} selected{% endif %}>flown</option><option value="upcoming"{% if f.status == "upcoming" %} selected{% endif %}>upcoming</option></select></label>
 <label>Trip <input name="trip" value="{{ f.trip }}" placeholder="Tokyo 2025"></label>
+<label>Seat <input name="seat" value="{{ f.seat }}" placeholder="23A" size="4" maxlength="4" pattern="[0-9]{1,3}[A-Za-z]" title="row number and letter, like 23A"></label>
+<label>Cabin <select name="cabin"><option value="">–</option>{% for (k, n) in cabins %}<option value="{{ k }}"{% if f.cabin == *k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
 {% endmacro %}
 {% block content %}
 <datalist id="dl-airline">{% for a in airline_options %}<option value="{{ a }}">{% endfor %}</datalist>
@@ -29,14 +31,14 @@
 <section class="card">
 {% if legs.is_empty() %}<h1>Add your first flight</h1>{% else %}<h1>My flights ({{ legs.len() }})</h1>
 <div class="scroll"><table>
-<thead><tr><th>Date</th><th>Flight</th><th>Airline</th><th>From</th><th>To</th><th>Aircraft</th><th>Status</th><th>Trip</th><th></th></tr></thead>
+<thead><tr><th>Date</th><th>Flight</th><th>Airline</th><th>From</th><th>To</th><th>Aircraft</th><th>Status</th><th>Trip</th><th>Seat</th><th></th></tr></thead>
 <tbody>
-{% for l in legs %}<tr><td>{{ l.date }}</td><td>{{ l.flight }}</td><td>{{ l.airline }}</td><td>{{ l.from }}</td><td>{{ l.to }}</td><td>{{ l.aircraft }}</td><td>{{ l.status }}</td><td>{{ l.trip }}</td>
+{% for l in legs %}<tr><td>{{ l.date }}</td><td>{{ l.flight }}</td><td>{{ l.airline }}</td><td>{{ l.from }}</td><td>{{ l.to }}</td><td>{{ l.aircraft }}</td><td>{{ l.status }}</td><td>{{ l.trip }}</td><td>{{ l.seat }}{% if !l.cabin.is_empty() %} {{ l.cabin }}{% endif %}</td>
 <td class="acts"><a href="/data?edit={{ l.id }}">Edit</a><form method="post" action="/legs/{{ l.id }}/delete"><button type="submit" class="link danger">Delete</button></form></td></tr>
 {% endfor %}</tbody></table></div>
 <h2>Add a flight</h2>{% endif %}
 <form method="post" action="/legs" class="leg">{% call fields(add) %}<button type="submit">Add</button></form>
-<p class="muted">Airports are 3-letter IATA codes. Dates are YYYY-MM-DD.</p>
+<p class="muted">Airports: type a code, city or airport name and pick from the list (New York finds JFK, LGA and EWR). Seat and cabin are optional: with a seat, the plane card shows it on the cabin map.</p>
 </section>
 
 <section class="card">
@@ -50,3 +52,4 @@
 <p><a href="/data/template.csv">Download template</a> · <a href="/data/export.csv">Export my flights</a></p>
 </section>
 {% endblock %}
+{% block scripts %}<script src="/static/forms.js" defer></script>{% endblock %}

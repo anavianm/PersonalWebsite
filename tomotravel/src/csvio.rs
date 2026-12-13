@@ -4,9 +4,13 @@
 use crate::airports;
 use crate::model::{Leg, Status};
 
-pub const TEMPLATE: &str = "date,flight,airline,from,to,aircraft,status,trip\n2025-01-10,JL5,Japan Airlines,JFK,HND,Boeing 777-300ER,flown,Tokyo 2025\n";
+pub const TEMPLATE: &str = "date,flight,airline,from,to,aircraft,status,trip,seat,cabin\n2025-01-10,JL5,Japan Airlines,JFK,HND,Boeing 777-300ER,flown,Tokyo 2025,23A,Y\n";
 
-const COLUMNS: [&str; 8] = ["date", "flight", "airline", "from", "to", "aircraft", "status", "trip"];
+/// The first 7 are required; trip, seat and cabin are optional.
+const COLUMNS: [&str; 10] = ["date", "flight", "airline", "from", "to", "aircraft", "status", "trip", "seat", "cabin"];
+
+/// Cabin codes and the names the form and CSV also accept (case-insensitive).
+pub const CABINS: [(&str, &str); 4] = [("F", "First"), ("J", "Business"), ("W", "Premium economy"), ("Y", "Economy")];
 const MAX_ROWS: usize = 5000;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -57,6 +61,8 @@ pub fn validate_leg(l: &mut Leg) -> Result<(), String> {
     l.to = l.to.trim().to_uppercase();
     l.aircraft = l.aircraft.trim().to_string();
     l.trip = l.trip.take().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+    l.seat = l.seat.take().map(|t| t.trim().to_uppercase()).filter(|t| !t.is_empty());
+    l.cabin = l.cabin.take().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
 
     let trip = l.trip.as_deref().unwrap_or("");
     for (name, v) in [
@@ -90,6 +96,21 @@ pub fn validate_leg(l: &mut Leg) -> Result<(), String> {
     }
     if l.from == l.to {
         return Err("from and to must differ".into());
+    }
+    if let Some(s) = l.seat.take() {
+        // row number + letter only: the dashboard places it on the cabin map
+        // (ASCII checked first: split_at counts bytes)
+        let (row, letter) = if s.is_ascii() { s.split_at(s.len().saturating_sub(1)) } else { ("", "") };
+        let ok = (1..=3).contains(&row.len()) && row.bytes().all(|b| b.is_ascii_digit()) && letter.bytes().all(|b| b.is_ascii_uppercase());
+        let row = row.trim_start_matches('0');
+        if !ok || row.is_empty() {
+            return Err(format!("invalid seat '{s}' (row number and letter, like 23A)"));
+        }
+        l.seat = Some(format!("{row}{letter}"));
+    }
+    if let Some(c) = l.cabin.take() {
+        let code = CABINS.iter().find(|(k, n)| c.eq_ignore_ascii_case(k) || c.eq_ignore_ascii_case(n)).map(|(k, _)| *k);
+        l.cabin = Some(code.ok_or_else(|| format!("invalid cabin '{c}' (F, J, W or Y: first, business, premium economy, economy)"))?.into());
     }
     Ok(())
 }
@@ -163,7 +184,7 @@ pub fn parse_csv(text: &str) -> Result<Vec<Leg>, Vec<RowError>> {
         let mut leg = Leg {
             id: 0, date: get("date"), flight: get("flight"), airline: get("airline"),
             from: get("from"), to: get("to"), aircraft: get("aircraft"), status,
-            trip: Some(get("trip")),
+            trip: Some(get("trip")), seat: Some(get("seat")), cabin: Some(get("cabin")),
         };
         match validate_leg(&mut leg) {
             Ok(()) => legs.push(leg),
@@ -178,7 +199,8 @@ pub fn to_csv(legs: &[Leg]) -> String {
     w.write_record(COLUMNS).unwrap();
     for l in legs {
         let status = match l.status { Status::Flown => "flown", Status::Upcoming => "upcoming" };
-        w.write_record([&l.date, &l.flight, &l.airline, &l.from, &l.to, &l.aircraft, status, l.trip.as_deref().unwrap_or("")]).unwrap();
+        w.write_record([&l.date, &l.flight, &l.airline, &l.from, &l.to, &l.aircraft, status, l.trip.as_deref().unwrap_or(""),
+            l.seat.as_deref().unwrap_or(""), l.cabin.as_deref().unwrap_or("")]).unwrap();
     }
     String::from_utf8(w.into_inner().unwrap()).unwrap()
 }
@@ -281,7 +303,7 @@ mod tests {
                 f[i] = bad;
                 let mut leg = Leg {
                     id: 0, date: "2025-01-10".into(), flight: f[0].into(), airline: f[1].into(), from: "JFK".into(),
-                    to: "HND".into(), aircraft: f[2].into(), status: Status::Flown, trip: Some(f[3].into()),
+                    to: "HND".into(), aircraft: f[2].into(), status: Status::Flown, trip: Some(f[3].into()), seat: None, cabin: None,
                 };
                 let e = validate_leg(&mut leg).unwrap_err();
                 assert!(e.starts_with(col) && e.contains('<') && e.contains('>') && e.contains('"'), "{col} {bad}: {e}");
@@ -294,6 +316,28 @@ mod tests {
         let mut ok = parse_csv(TEMPLATE).unwrap().remove(0);
         ok.airline = "Aer Lingus & Friends' Air".into();
         assert!(validate_leg(&mut ok).is_ok());
+    }
+
+    #[test]
+    fn seat_and_cabin() {
+        let v = parse_csv(TEMPLATE).unwrap();
+        assert_eq!((v[0].seat.as_deref(), v[0].cabin.as_deref()), (Some("23A"), Some("Y")));
+        // optional columns: an old 8-column file still imports, with no seat
+        let v = parse_csv(&format!("{H}2025-01-10,JL5,JAL,JFK,HND,,flown,\n")).unwrap();
+        assert_eq!((v[0].seat.as_deref(), v[0].cabin.as_deref()), (None, None));
+        let h = "date,flight,airline,from,to,aircraft,status,seat,cabin\n";
+        for (seat, cabin, want) in [("023a", "business", ("23A", "J")), (" 7K ", "j", ("7K", "J")), ("101D", "Premium Economy", ("101D", "W"))] {
+            let v = parse_csv(&format!("{h}2025-01-10,JL5,JAL,JFK,HND,,flown,{seat},{cabin}\n")).unwrap();
+            assert_eq!((v[0].seat.as_deref().unwrap(), v[0].cabin.as_deref().unwrap()), want);
+        }
+        for bad in ["A23", "23", "1234A", "23AB", "0A", "2 3A", "<b>", "2é", "é"] {
+            let e = parse_csv(&format!("{h}2025-01-10,JL5,JAL,JFK,HND,,flown,{bad},\n")).unwrap_err();
+            assert!(e[0].msg.starts_with("invalid seat"), "{bad}: {e:?}");
+        }
+        let e = parse_csv(&format!("{h}2025-01-10,JL5,JAL,JFK,HND,,flown,,Z\n")).unwrap_err();
+        assert!(e[0].msg.starts_with("invalid cabin"), "{e:?}");
+        let v = parse_csv(TEMPLATE).unwrap();
+        assert_eq!(parse_csv(&to_csv(&v)).unwrap(), v);
     }
 
     #[test]
