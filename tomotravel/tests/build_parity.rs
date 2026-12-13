@@ -14,6 +14,8 @@ fn leg(date: &str, flight: &str, airline: &str, from: &str, to: &str, aircraft: 
         aircraft: aircraft.into(),
         status: Status::Flown,
         trip: trip.map(Into::into),
+        seat: None,
+        cabin: None,
     }
 }
 
@@ -32,6 +34,8 @@ fn fixture_legs() -> Vec<Leg> {
             aircraft: f[5].clone(),
             status: if f[6] == "upcoming" { Status::Upcoming } else { Status::Flown },
             trip: if f[7].is_empty() { None } else { Some(f[7].clone()) },
+            seat: None,
+            cabin: None,
         })
         .collect()
 }

@@ -12,7 +12,7 @@ pub fn gc_miles(a: &Airport, b: &Airport) -> i64 {
 }
 
 /// Bump when `build_data` output changes: cached data.json rows with another version are rebuilt.
-pub const BUILD_VERSION: u32 = 1;
+pub const BUILD_VERSION: u32 = 2;
 
 /// Legs sorted by (date, flight). Callers must validate airport codes; a leg with an unknown code gets
 /// miles 0 and its code is left out of `airports`.
@@ -36,11 +36,19 @@ pub fn build_data(legs: &[Leg]) -> Value {
                 });
             }
         }
-        out_legs.push(json!({
+        let mut leg = json!({
             "date": l.date, "flight": l.flight, "airline": l.airline, "from": l.from, "to": l.to,
             "aircraft": if l.aircraft.is_empty() { "Unknown" } else { &l.aircraft },
             "status": l.status, "miles": miles,
-        }));
+        });
+        // like build.py: seat keys only when a seat is known (a friend's own entry, so no seat_conf)
+        if let Some(seat) = &l.seat {
+            leg["seat"] = json!(seat);
+            if let Some(c) = &l.cabin {
+                leg["cabin"] = json!(c);
+            }
+        }
+        out_legs.push(leg);
         if let Some(t) = l.trip.as_deref().filter(|t| !t.is_empty()) {
             match trips.iter_mut().find(|(n, _)| n == t) {
                 Some((_, idx)) => idx.push(i),

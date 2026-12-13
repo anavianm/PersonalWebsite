@@ -55,6 +55,8 @@ with tempfile.TemporaryDirectory() as td:
     assert html.count("<!--TT_HEADER-->") == 1, "TT_HEADER count"
     assert re.search(r"<body[^>]*>\s*<!--TT_HEADER-->", html), "TT_HEADER not right after <body>"
     assert "window.SPRITE_CACHE={};" in html, "SPRITE_CACHE not empty"
+    assert "<title>tomotravel</title>" in html and 'id="home">tomotravel</a>' in html, "tomotravel title"
+    assert 'id="home">tomotravel' not in normal and 'id="home">Flights</a>' in normal, "Max's page keeps Flights"
     assert PRIV_KEY not in html, "private livery leaked"
     assert FAKE_SPRITE not in html and "data:fake" not in html, "baked sprite leaked"
     assert not (tree.parent.parent / "flights").exists() and not (tree / "flights").exists()

@@ -241,7 +241,13 @@ if __name__ == "__main__":
         # server's origin check refuses it. same-origin still sends no Referer to other sites.
         meta = '<meta name="referrer" content="no-referrer">'
         assert html.count(meta) == 1, "template referrer meta"
-        pathlib.Path(sys.argv[2]).write_text(html.replace(meta, '<meta name="referrer" content="same-origin">'))
+        html = html.replace(meta, '<meta name="referrer" content="same-origin">')
+        # the friends' site is called tomotravel (the title links home to the globe either way)
+        for a, b in [('<title>Flights</title>', '<title>tomotravel</title>'),
+                     ('<h1><a href="#globe" id="home">Flights</a></h1>', '<h1 class="keep-case"><a href="#globe" id="home">tomotravel</a></h1>')]:
+            assert html.count(a) == 1, a
+            html = html.replace(a, b)
+        pathlib.Path(sys.argv[2]).write_text(html)
         sys.exit(0)
     OUT.mkdir(exist_ok=True)
     (OUT / "index.html").write_text(build_page())

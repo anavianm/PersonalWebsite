@@ -18,4 +18,10 @@ pub struct Leg {
     pub aircraft: String,
     pub status: Status,
     pub trip: Option<String>,
+    /// Seat flown: row + letter ("23A"), no leading zeros. Missing in older preload JSON = None.
+    #[serde(default)]
+    pub seat: Option<String>,
+    /// Cabin: F, J, W or Y.
+    #[serde(default)]
+    pub cabin: Option<String>,
 }

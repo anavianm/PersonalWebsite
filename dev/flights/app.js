@@ -1004,6 +1004,8 @@
       if (cfg) html += '<div class="p-seatmap" id="p-seatmap"></div><p class="note"><button class="linkish" id="p-seat-link">All my seats on this ' + esc(shortType(l.aircraft)) + ' →</button></p>';
     }
     $('#p-body').innerHTML = html;
+    var rq = requestBox(l.aircraft, l.airline);
+    if (rq) { var sh = $('#p-body').querySelector('h3:nth-of-type(3)'); if (sh) sh.before(rq); else $('#p-body').appendChild(rq); }
     if (cfg) mountPanelSeat(cfg, l);
     buildModel(l);
   }
@@ -1824,6 +1826,37 @@
   }
   function totalsText(g, unit) { return '<b>' + g.n + '</b> ' + (unit || 'flight') + (g.n === 1 ? '' : 's') + ' · <b>' + fmt(g.mi) + '</b> mi'; }
 
+  // ---------- tomotravel: ask for a missing 3D model / livery ----------
+  // only on a friend's own page there (its header bar is #tt-header; share links and Max's page have none).
+  // POST /requests stores it; Max gets a daily email of new ones.
+  function requestBox(type, airline) {
+    if (!document.getElementById('tt-header') || !window.Plane) return null;
+    var s = type && type !== 'Unknown' ? Plane.spec(type) : null;
+    var noModel = !!type && type !== 'Unknown' && (!s || s.name === Plane.GENERIC_NAME);
+    var noLivery = !!airline && !(Plane.livery && Plane.livery(airline));
+    if (!noModel && !noLivery) return null;
+    var wants = noModel && noLivery ? 'both' : noModel ? 'model' : 'livery';
+    var what = { model: 'a 3D model of the ' + type, livery: 'the ' + airline + ' livery', both: 'a 3D model of the ' + type + ' in ' + airline + ' colours' }[wants];
+    var box = el('div', 'req-box');
+    box.innerHTML = '<p class="note">' + (noModel ? 'No 3D model of this type yet' : 'No ' + esc(airline) + ' livery yet') + (noModel && noLivery ? ', and no ' + esc(airline) + ' livery' : '') +
+      '. </p><button type="button" class="linkish req-open">Request ' + esc(what) + ' →</button>' +
+      '<form class="req-form" hidden><label>Note (optional) <input name="note" maxlength="300" placeholder="e.g. a link to a photo"></label>' +
+      '<button type="submit">Send request</button></form><p class="note req-msg" role="status"></p>';
+    var f = box.querySelector('form'), msg = box.querySelector('.req-msg'), open = box.querySelector('.req-open');
+    open.onclick = function () { open.hidden = true; f.hidden = false; f.note.focus(); };
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var btn = f.querySelector('button'); btn.disabled = true;
+      var body = new URLSearchParams({ wants: wants, aircraft: noModel || type !== 'Unknown' ? type : '', airline: airline || '', note: f.note.value });
+      fetch('/requests', { method: 'POST', body: body, credentials: 'same-origin' }).then(function (r) {
+        return r.ok ? r.json() : r.text().then(function (t) { throw new Error(t || r.status); });
+      }).then(function (j) {
+        f.hidden = true; msg.textContent = j.stored ? 'Requested. Thanks!' : 'Already requested.';
+      }).catch(function (err) { btn.disabled = false; msg.textContent = 'Could not send: ' + err.message; });
+    };
+    return box;
+  }
+
   // ---------- seat maps: pixel cabin plans at true scale (seats/seatmap.js, layouts in seats/seatmaps.json) ----------
   var SM = window.SEATMAPS || { configs: {}, use: {} }, CABIN = { F: 'First', J: 'Business', W: 'Premium economy', Y: 'Economy' };
   var SEAT_CONF = { confirmed: 'Boarding pass or check-in', assigned: 'Picked at booking', estimated: 'Estimated (from memory)' };
@@ -2163,6 +2196,8 @@
       you: [['Flights', String(ls.length)], ['Miles', fmt(mi) + ' mi · ' + fmt(mi * 1.609) + ' km'],
         ['Top route', esc(rts[0].key) + (rts[0].n > 1 ? ' ×' + rts[0].n : '')], ['First', fdate(ds[0])], ['Last', ds.length > 1 ? fdate(ds[ds.length - 1]) : null]]
     });
+    var rq = requestBox(type, ls[0].airline);
+    if (rq) body.appendChild(rq);
     var seats = seatSection(ls);
     if (seats) body.appendChild(seats);
   }
@@ -2494,6 +2529,13 @@
   $('#z-out').onclick = function () { if (flat) flatZoom(1 / 1.6, innerWidth / 2, innerHeight / 2); else zoomBy(1.6); };
   $('#z-fit').onclick = function () { closePanel(); if (flat) { flatV = { s: 1, ox: 0, oy: 0 }; drawFlat(); return; } fit(); setTimeout(rescaleArcsSoon, reduceMotion ? 0 : 1150); };
   $('#z-flat').onclick = function () { setFlat(!flat); };
+  // the title goes home: globe view, panel closed, globe fitted to everything (as the fit button)
+  $('#home').onclick = function (e) {
+    e.preventDefault();
+    if (location.hash !== '#globe') location.hash = 'globe';
+    setView('globe');
+    $('#z-fit').click();
+  };
   $('#z-pixel').onclick = function () { setPixel(!pixel); };
   addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !chooser.hidden) { closeChooser(); return; }

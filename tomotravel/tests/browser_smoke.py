@@ -83,6 +83,7 @@ def main():
             page.fill(add + "input[name=date]", "2025-02-01")
             page.fill(add + "input[name=flight]", "NH9")
             page.fill(add + "input[name=airline]", "Smoke Air")
+            page.fill(add + "input[name=aircraft]", "Boeing 787-9")
             page.fill(add + "input[name=from]", "lax")
             page.fill(add + "input[name=to]", "nrt")
             page.select_option(add + "select[name=status]", "flown")
@@ -92,10 +93,66 @@ def main():
             assert page.locator("table td", has_text="LAX").count() == 1
             step("leg added through the /data form")
 
+            # search lists: a city finds its metro's airports, aircraft match on any part; date is a calendar input
+            assert page.get_attribute(add + "input[name=date]", "type") == "date"
+            page.fill(add + "input[name=date]", "2025-03-04")
+            page.click(add + "input[name=from]")
+            page.keyboard.type("New York")
+            opts = add + "input[name=from] ~ ul.srch li"
+            page.wait_for_selector(opts)
+            codes = page.locator(opts + " b").all_inner_texts()
+            assert {"JFK", "LGA", "EWR"} <= set(codes), codes
+            page.locator(opts, has_text="EWR").first.click()
+            assert page.input_value(add + "input[name=from]") == "EWR"
+            page.click(add + "input[name=to]")
+            page.keyboard.type("tokyo")
+            page.wait_for_selector(add + "input[name=to] ~ ul.srch li")
+            codes = page.locator(add + "input[name=to] ~ ul.srch li b").all_inner_texts()
+            assert codes[:2] == ["HND", "NRT"] or codes[:2] == ["NRT", "HND"], codes
+            page.keyboard.press("Enter")  # the first match
+            assert page.input_value(add + "input[name=to]") in ("HND", "NRT")
+            page.click(add + "input[name=aircraft]")
+            page.keyboard.type("777 300")
+            page.wait_for_selector(add + "input[name=aircraft] ~ ul.srch li")
+            page.locator(add + "input[name=aircraft] ~ ul.srch li", has_text="777-300ER").first.click()
+            assert page.input_value(add + "input[name=aircraft]") == "Boeing 777-300ER"
+            page.fill(add + "input[name=flight]", "UA79")
+            page.fill(add + "input[name=airline]", "United")
+            page.fill(add + "input[name=seat]", "23a")
+            page.select_option(add + "select[name=cabin]", "Y")
+            page.click(add + "button[type=submit]")
+            page.wait_for_url(BASE + "/data")
+            assert page.locator("table td", has_text="EWR").count() == 1 and page.locator("table td", has_text="23A Y").count() == 1
+            step("search lists: New York -> JFK/LGA/EWR, tokyo -> HND/NRT, '777 300' -> 777-300ER; date input; seat 23A saved")
+
             page.goto(BASE + "/")
             assert page.locator("#view-trips").count() == 1 and page.locator("#tt-header").count() == 1
             page.wait_for_function("document.querySelector('#totals b')", timeout=120_000)
             step("/ shows the real shell (globe loaded its data.json) with the header bar")
+            assert page.inner_text(".bar h1") .lower() == "tomotravel" and page.title() == "tomotravel"
+            page.click("nav.tabs a[data-view=stats]")
+            page.wait_for_function("location.hash === '#stats' && !document.querySelector('#view-stats').hidden", timeout=30_000)
+            page.click("#home")
+            page.wait_for_function("location.hash === '#globe' && document.querySelector('#view-stats').hidden")
+            step("title says tomotravel; clicking it goes back to the globe")
+
+            # request a livery: "Smoke Air" has none -> the plane card offers it; United's 777-300ER has both
+            page.goto(BASE + "/#hangar")
+            page.click("figure.bay[data-paint='United']", timeout=60_000)
+            page.wait_for_selector("dialog[open] .card-body")
+            assert page.locator("dialog[open] .req-box").count() == 0, "request offered for a model + livery that exist"
+            page.click("dialog[open] .card-x")
+            page.wait_for_selector("dialog.card[open]", state="hidden")
+            page.click("figure.bay[data-paint='Smoke Air']", timeout=60_000)
+            page.click("dialog[open] .req-box .req-open")
+            page.fill("dialog[open] .req-form input[name=note]", "see photo\tlink")
+            page.click("dialog[open] .req-form button[type=submit]")
+            page.wait_for_function("(document.querySelector('dialog[open] .req-msg') || {}).textContent === 'Requested. Thanks!'", timeout=30_000)
+            out = subprocess.check_output(common + ["requests"], text=True).strip().split("\t")
+            assert out[2:] == [USER, "livery", "Smoke Air", "Boeing 787-9", "see photo link"], out
+            step("plane card: livery request stored (shown only when something is missing)")
+            page.click("dialog[open] .card-x")
+            page.wait_for_selector("dialog.card[open]", state="hidden")
             page.click("#tt-header button", timeout=30_000)
             page.wait_for_url(BASE + "/", timeout=30_000)
             assert page.locator("form[action='/login']").count() == 1, page.content()[:500]
