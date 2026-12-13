@@ -1001,7 +1001,7 @@
     if (l.seat || cfg) {
       html += '<h3>Seat</h3>' + kv([['Seat', l.seat ? '<b>' + esc(l.seat) + '</b>' + (l.cabin ? ' · ' + CABIN[l.cabin] : '') : 'not known'],
         ['Source', l.seat_conf && SEAT_CONF[l.seat_conf]], ['Cabin layout', cfg && esc(cfg.name || '')]]);
-      if (cfg) html += '<div class="p-seatmap" id="p-seatmap"></div><p class="note"><a href="#seats" data-cfg="' + esc(cfgId(cfg)) + '" id="p-seat-link">All my seats on this layout →</a></p>';
+      if (cfg) html += '<div class="p-seatmap" id="p-seatmap"></div><p class="note"><button class="linkish" id="p-seat-link">All my seats on this ' + esc(shortType(l.aircraft)) + ' →</button></p>';
     }
     $('#p-body').innerHTML = html;
     if (cfg) mountPanelSeat(cfg, l);
@@ -1609,12 +1609,11 @@
   }
 
   // ---------- views ----------
-  var PAGES = ['trips', 'stats', 'hangar', 'seats', 'railyard', 'busdepot'], DEPOTS = { hangar: 'Hangar', seats: 'Seat maps', railyard: 'Rail yard', busdepot: 'Bus depot' };
+  var PAGES = ['trips', 'stats', 'hangar', 'railyard', 'busdepot'], DEPOTS = { hangar: 'Hangar', railyard: 'Rail yard', busdepot: 'Bus depot' };
   function renderPage() {
     if (view === 'trips') renderTrips();
     if (view === 'stats') renderStats();
     if (view === 'hangar') renderHangar();
-    if (view === 'seats') renderSeats();
     if (view === 'railyard') renderYard();
     if (view === 'busdepot') renderDepot();
   }
@@ -1635,6 +1634,7 @@
   }
   function route() {
     var h = location.hash.replace('#', '');
+    if (h === 'seats') h = 'hangar'; // the old Seat maps page: seat maps now live in the hangar's plane cards
     if ((h === 'railyard' || h === 'busdepot') && !rideKinds()[h === 'railyard' ? 'train' : 'bus']) h = 'hangar';
     setView(PAGES.indexOf(h) >= 0 ? h : 'globe');
   }
@@ -1858,59 +1858,45 @@
     var s = l.seat && sc.map.find(l.seat);
     if (s) requestAnimationFrame(function () { box.scrollLeft = (sc.canvas.width - s.y - s.h / 2) * k - box.clientWidth / 2; });
     else if (l.seat) box.insertAdjacentHTML('afterend', '<p class="note">Seat ' + esc(l.seat) + ' is not on this layout (the aircraft may have had another cabin)</p>');
-    $('#p-seat-link').addEventListener('click', function () { seatFocus = cfgId(cfg); });
+    $('#p-seat-link').addEventListener('click', function () { cardFrom = this; var p = paintKey(l); planeCard(l.aircraft, p, filtered().filter(function (x) { return x.aircraft === l.aircraft && paintKey(x) === p; })); });
   }
-  var seatFocus = '', seatZoom = +(localStorage.getItem('flights-seat-zoom') || 1);
-  // Seat maps page: one nose-up plan per cabin layout flown, all at the same scale (1 px = 3 in at 1x), my seats lit
-  function renderSeats() {
-    var box = $('#view-seats'), wrap = el('div', 'wrap'), ls = filtered().filter(function (l) { return l.status === 'flown' || l.seat; });
-    var by = dict(), order = [], nSeat = 0, noMap = 0;
+  // seat maps in the plane card: one nose-right cabin strip per layout these legs flew (1 px = 3 in, at 2x), my seats lit,
+  // scrolled to the first of them, with the legs and seats under it
+  function seatSection(ls) {
+    var by = dict(), order = [], k = 2;
     ls.forEach(function (l) {
       var cfg = seatCfg(l);
-      if (!cfg) { noMap++; return; }
+      if (!cfg) return;
       var id = cfgId(cfg);
       if (!by[id]) { by[id] = { cfg: cfg, legs: [] }; order.push(id); }
       by[id].legs.push(l);
-      if (l.seat) nSeat++;
     });
-    order.sort(function (a, b) {
-      var A = by[a], B = by[b];
-      return A.cfg.airline < B.cfg.airline ? -1 : A.cfg.airline > B.cfg.airline ? 1 : lengthOf(B.cfg.type) - lengthOf(A.cfg.type);
-    });
-    wrap.innerHTML = '<div class="hgr-head seat-head"><div><h2>Seat maps</h2><p>' + nSeat + ' seats on ' + order.length + ' cabin layouts · all drawn to the same scale' +
-      (noMap ? ' · ' + noMap + ' flight' + (noMap === 1 ? '' : 's') + ' without a layout' : '') + '</p></div>' +
-      '<div class="seg" role="group" aria-label="Zoom">' + [1, 2, 3].map(function (z) { return '<button data-z="' + z + '" aria-pressed="' + (z === seatZoom) + '">' + z + '×</button>'; }).join('') + '</div></div>' +
-      '<p class="seat-key"><i class="k-mine"></i>my seat · seats in each airline\'s own cabin colours</p>';
-    var grid = el('div', 'seat-grid');
+    if (!order.length) return null;
+    var sec = el('section', 'card-seats', '<h3>Seat map' + (order.length > 1 ? 's' : '') + '</h3>');
     order.forEach(function (id) {
-      var g = by[id], cfg = g.cfg, mine = [], col = colorOf[g.legs[0].airline];
+      var g = by[id], cfg = g.cfg, mine = [];
       g.legs.forEach(function (l) { if (l.seat) mine.push({ seat: l.seat, leg: l }); });
-      var sc = seatCanvas(cfg, mine, false), cv = sc.canvas, fig = el('figure', 'seat-card');
-      fig.id = 'seat-' + id; fig.style.setProperty('--al', col);
-      fig.innerHTML = '<figcaption><b>' + esc(cfg.airline) + '</b><span>' + esc(shortType(cfg.type)) + '</span><small>' + esc(cfg.name || '') + '</small></figcaption>';
-      cv.className = 'seatmap'; cv.style.width = cv.width * seatZoom + 'px';
-      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Seat map: ' + (cfg.name || cfg.type) + (mine.length ? '; my seats ' + mine.map(function (m) { return m.seat; }).join(', ') : ''));
+      var sc = seatCanvas(cfg, mine, true), cv = sc.canvas, fig = el('figure', 'seat-strip');
       var cabs = [];
       cfg.decks.forEach(function (d) { d.sections.forEach(function (x) { if (x.cabin && CABIN[x.cabin] && cabs.indexOf(x.cabin) < 0) cabs.push(x.cabin); }); });
-      fig.insertAdjacentHTML('beforeend', '<p class="seat-cabs">' + 'FJWY'.split('').filter(function (c) { return cabs.indexOf(c) >= 0; }).map(function (c) {
-        return '<span><i style="background:' + sc.map.colors[c][0] + '"></i>' + CABIN[c] + '</span>'; }).join('') + '</p>');
-      var pic = el('div', 'seat-pic'); pic.appendChild(cv); fig.appendChild(pic);
-      seatTip(cv, sc, seatZoom, function (s) {
+      fig.innerHTML = '<figcaption><b>' + esc(cfg.name || cfg.type) + '</b><span class="seat-cabs">' + 'FJWY'.split('').filter(function (c) { return cabs.indexOf(c) >= 0; }).map(function (c) {
+        return '<span><i style="background:' + sc.map.colors[c][0] + '"></i>' + CABIN[c] + '</span>'; }).join('') + '<span><i class="k-mine"></i>my seat</span></span></figcaption>';
+      cv.className = 'seatmap'; cv.style.width = cv.width * k + 'px';
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Seat map: ' + (cfg.name || cfg.type) + (mine.length ? '; my seats ' + mine.map(function (m) { return m.seat; }).join(', ') : ''));
+      var pic = el('div', 'p-seatmap'); pic.appendChild(cv); fig.appendChild(pic);
+      seatTip(cv, sc, k, function (s) {
         return s.mine.length ? '<br>' + s.mine.map(function (m) { return esc(m.leg.flight) + ' · ' + fdate(m.leg.date) + (m.leg.seat_conf === 'estimated' ? ' (est.)' : ''); }).join('<br>') : '';
       });
+      var first = mine.length && sc.map.find(mine[0].seat);
+      if (first) requestAnimationFrame(function () { pic.scrollLeft = (sc.canvas.width - first.y - first.h / 2) * k - pic.clientWidth / 2; });
       var list = g.legs.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (l) {
         return '<li><span class="st' + (l.seat ? '' : ' none') + '">' + (l.seat ? esc(l.seat) : '–') + '</span>' + esc(l.flight) + ' ' + esc(l.from) + '→' + esc(l.to) +
           '<small>' + fdate(l.date) + (l.seat_conf === 'estimated' ? ' · est.' : l.seat_conf === 'assigned' ? ' · booked' : '') + '</small></li>';
       }).join('');
       fig.insertAdjacentHTML('beforeend', '<ul class="seat-legs">' + list + '</ul>');
-      grid.appendChild(fig);
+      sec.appendChild(fig);
     });
-    wrap.appendChild(grid);
-    box.innerHTML = ''; box.appendChild(wrap);
-    wrap.querySelectorAll('.seg button').forEach(function (b) {
-      b.addEventListener('click', function () { seatZoom = +b.dataset.z; localStorage.setItem('flights-seat-zoom', seatZoom); renderSeats(); });
-    });
-    if (seatFocus) { var f = document.getElementById('seat-' + seatFocus); seatFocus = ''; if (f) { f.classList.add('focus'); f.scrollIntoView({ block: 'start' }); } }
+    return sec;
   }
 
   // the hangar page: one parking stand per airline x type flown, all at the same scale
@@ -1931,6 +1917,7 @@
         bay.title = (special ? paint : ga.key) + ' · ' + type + '\n' + g.n + ' flight' + (g.n === 1 ? '' : 's') + ' · ' + fmt(g.mi) + ' mi · last ' + monthOf(last);
         bay.innerHTML = '<div class="plaque"><b>' + esc(special ? paint : ga.key) + '</b><span>' + esc(shortType(type)) + (special ? ' · ' + esc(ga.key) : '') + '</span></div>';
         var spot = el('div', 'spot'), im = spriteImg(type, paint, 'sprite'); himgs.push(im); spot.appendChild(im); bay.appendChild(spot);
+        clicky(bay, (special ? paint : ga.key) + ' ' + type, (function (t, p, legs) { return function () { planeCard(t, p, legs); }; })(type, paint, g.legs));
         bay.insertAdjacentHTML('beforeend', '<figcaption><span class="stand">' + letter + (ti + 1) + '</span><span class="cnt">×' + g.n + '</span></figcaption>');
         floor.appendChild(bay);
       });
@@ -1963,7 +1950,8 @@
       refits.forEach(function (f) { f.fit(); });
     }, 150);
   });
-  function scaleTogether(imgs, room, fallbackW, maxH) {
+  // less: whole steps below the largest fit (the rail yard sits one step smaller so more roads fit on screen)
+  function scaleTogether(imgs, room, fallbackW, maxH, less) {
     var left = imgs.length;
     var fit = function () {
       var k = imgs.reduce(function (k, i) {
@@ -1971,7 +1959,7 @@
         var w = room(i) || fallbackW;
         return Math.min(k, Math.floor(w / i.naturalWidth), maxH ? Math.floor(maxH / i.naturalHeight) : 99);
       }, 8);
-      k = Math.max(1, k);
+      k = Math.max(1, k - (less || 0));
       imgs.forEach(function (i) { i.style.setProperty('--sprite-scale', k); placeWires(i); });
     };
     var done = function () { if (!--left) { fit(); refits.push({ imgs: imgs, fit: fit }); } };
@@ -2031,6 +2019,7 @@
       if (im) imgs.push(im);
       ln.appendChild(im || el('span', 'nosprite', esc(g.key)));
       fig.appendChild(ln);
+      clicky(fig, g.key, function () { vehCard(g.key, g.legs, own(mlines, g.key)); });
       fig.insertAdjacentHTML('beforeend', '<figcaption><b class="vn">' + esc(g.key) + ' <span class="cnt">×' + g.n + '</span></b><span class="meta">' + opChips(g) + (own(mlines, g.key) ? lineChips(mlines[g.key]) : '') + '</span></figcaption>');
       roads.appendChild(fig);
     });
@@ -2044,11 +2033,12 @@
       if (im) imgs.push(im);
       ln.appendChild(im || el('span', 'nosprite', esc(q.key)));
       fig.appendChild(ln);
+      clicky(fig, q.key, function () { vehCard(q.key, [], q.lines); });
       fig.insertAdjacentHTML('beforeend', '<figcaption><b class="vn">' + esc(q.key) + '</b><span class="meta">' + lineChips(q.lines) + '</span></figcaption>');
       roads.appendChild(fig);
     });
     yard.appendChild(roads);
-    scaleTogether(imgs, function (i) { return contentW(i.parentNode); }, maxW);
+    scaleTogether(imgs, function (i) { return contentW(i.parentNode); }, maxW, 0, 1);
     wrap.appendChild(yard);
     box.innerHTML = ''; box.appendChild(wrap);
   }
@@ -2070,6 +2060,7 @@
       if (im) imgs.push(im);
       spot.appendChild(im || el('span', 'nosprite', esc(g.key)));
       fig.appendChild(spot);
+      clicky(fig, g.key, function () { vehCard(g.key, g.legs, null); });
       fig.insertAdjacentHTML('beforeend', '<div class="paint" aria-hidden="true">' + (i + 1) + '</div><figcaption><b class="vn">' + esc(g.key) + ' <span class="cnt">×' + g.n + '</span></b><span class="meta">' + opChips(g) + '</span></figcaption>');
       apron.appendChild(fig);
     });
@@ -2077,6 +2068,136 @@
     scaleTogether(imgs, function () { return maxW; }, maxW, 60); // the depot keeps its normal-width bays
     wrap.appendChild(dep);
     box.innerHTML = ''; box.appendChild(wrap);
+  }
+
+  // ---------- spec card: click any sprite in the hangar, rail yard, bus depot or lineup for the machine's stats ----------
+  var card = null, cardFrom = null;
+  function cardEl() {
+    if (card) return card;
+    card = el('dialog', 'card');
+    card.setAttribute('aria-labelledby', 'card-title');
+    document.body.appendChild(card);
+    card.addEventListener('click', function (e) { if (e.target === card || e.target.closest('.card-x')) card.close(); }); // backdrop or ✕
+    card.addEventListener('close', function () { if (cardFrom && cardFrom.isConnected) cardFrom.focus(); });
+    return card;
+  }
+  // make a sprite tile open a card: click, Enter or Space
+  function clicky(fig, label, open) {
+    fig.classList.add('clicky'); fig.tabIndex = 0; fig.setAttribute('role', 'button');
+    fig.setAttribute('aria-label', label + ': show its stats');
+    fig.onclick = function () { cardFrom = fig; open(); };
+    fig.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fig.onclick(); } };
+  }
+  // where v ranks among vals, e.g. "longest of your 14 types" / "#3 shortest of your 14 types"; null with under 3 to compare
+  function rankText(v, vals, most, least, what) {
+    vals = vals.filter(function (x) { return typeof x === 'number' && isFinite(x); });
+    if (v == null || vals.length < 3) return null;
+    var r = 1 + vals.filter(function (x) { return x > v; }).length, n = vals.length;
+    return (r <= n / 2 ? (r > 1 ? '#' + r + ' ' : '') + most : (r < n ? '#' + (n - r + 1) + ' ' : '') + least) + ' of your ' + n + ' ' + what;
+  }
+  function yearsSince(y) { var n = new Date().getFullYear() - parseInt(y, 10); return isFinite(n) ? n : null; }
+  function firstNum(s) { var m = String(s == null ? '' : s).match(/[\d.]+/); return m ? parseFloat(m[0]) : null; }
+  function dur(min) { return min < 90 ? Math.round(min) + ' min' : (min / 60).toFixed(1) + ' h'; }
+  function m2ft(m) { return fmt(m * 3.281); }
+  // kv rows with notes (HTML) folded in under the row they are about: notes = {label: [text, ...]}
+  function kvNotes(rows, notes) {
+    return kv(rows.map(function (r) {
+      var ns = (notes[r[0]] || []).filter(Boolean);
+      return r[1] == null || r[1] === '' || !ns.length ? r : [r[0], r[1] + ns.map(function (n) { return '<small class="fact">' + n + '</small>'; }).join('')];
+    }));
+  }
+  function showCard(o) {
+    var c = cardEl();
+    c.innerHTML = '<header><div><h2 id="card-title">' + esc(o.title) + '</h2><p class="mut">' + o.sub + '</p></div>' +
+      '<button class="icon-btn card-x" aria-label="Close">✕</button></header>';
+    var stage = el('div', 'card-stage' + (o.bus ? ' bus' : o.plane ? ' apron' : ''));
+    if (o.img) {
+      stage.appendChild(o.img);
+      var fit = function () {
+        var im = o.img, w = im.naturalWidth || 1, h = im.naturalHeight || 1, k = Math.min((stage.clientWidth - 32) / w, 150 / h);
+        k = k >= 1 ? Math.floor(k) : k;
+        im.classList.toggle('shrunk', k < 1); im.classList.toggle('whole', k >= 1);
+        im.style.setProperty('--sprite-scale', k); placeWires(im);
+      };
+      o.img.onload = null; // trainImg's own fit would size it for another box
+      if (o.img.complete && o.img.naturalWidth) requestAnimationFrame(fit); else o.img.addEventListener('load', fit);
+    }
+    c.appendChild(stage);
+    var body = el('div', 'card-body'), notes = o.notes || {};
+    if (o.spec) body.insertAdjacentHTML('beforeend', '<h3>The machine</h3>' + kvNotes(o.spec, notes) + (o.note ? '<p class="note">' + esc(o.note) + '</p>' : ''));
+    else body.insertAdjacentHTML('beforeend', '<p class="note">No published specs for this one.</p>');
+    if (o.you) body.insertAdjacentHTML('beforeend', '<h3>You and it</h3>' + kvNotes(o.you, notes));
+    if (o.src) body.insertAdjacentHTML('beforeend', '<p class="note src">Specs: ' + o.src + '</p>');
+    c.appendChild(body);
+    if (!c.open) c.showModal();
+    c.scrollTop = 0;
+    return body;
+  }
+
+  // an aircraft type (in one paint): aircraft.json specs, how it ranks among the types flown, your flights on it, and
+  // the seat map of every cabin layout those flights had
+  function planeCard(type, paint, ls) {
+    var s = window.Plane ? Plane.spec(type) : null, all = filtered().filter(function (l) { return l.aircraft !== 'Unknown'; });
+    if (s && !s.length_m) s = null;
+    var types = groupLegs(all, function (l) { return l.aircraft; }).map(function (g) { return Plane.spec(g.key); }).filter(function (x) { return x && x.length_m; });
+    var mi = ls.reduce(function (t, l) { return t + l.miles; }, 0), ds = ls.map(function (l) { return l.date; }).sort();
+    var far = ls.reduce(function (a, b) { return b.miles > a.miles ? b : a; });
+    var rts = groupLegs(ls, function (l) { return [l.from, l.to].sort().join('–'); });
+    var kmh = s && s.cruise_mach ? s.cruise_mach * 1062 : null; // speed of sound at cruise altitude ≈ 1,062 km/h
+    var notes = s ? {
+      'First flight': [s.first_flight && yearsSince(s.first_flight) + ' years ago'],
+      'Length': [rankText(s.length_m, types.map(function (x) { return x.length_m; }), 'longest', 'shortest', 'types')],
+      'Wingspan': [rankText(s.wingspan_m, types.map(function (x) { return x.wingspan_m; }), 'widest', 'narrowest', 'wingspans'),
+        s.length_m && (s.wingspan_m >= s.length_m ? Math.round((s.wingspan_m / s.length_m - 1) * 100) + '% wider than it is long' : Math.round((1 - s.wingspan_m / s.length_m) * 100) + '% narrower than it is long')],
+      'Range': [s.range_km && 'your longest flight on it (' + esc(far.from) + '–' + esc(far.to) + ', ' + fmt(far.miles) + ' mi) used ' + Math.round(far.miles * 1.609 / s.range_km * 100) + '% of it'],
+      'Miles': [kmh && 'non-stop at cruise: ' + dur(mi * 1.609 / kmh * 60)]
+    } : {};
+    var body = showCard({
+      plane: true, title: type, sub: '<span class="sw sq" style="background:' + (colorOf[ls[0].airline] || 'var(--other)') + '"></span>' + esc(paint) + (paint !== ls[0].airline ? ' · ' + esc(ls[0].airline) : ''),
+      img: spriteImg(type, paint, 'sprite'), notes: notes,
+      spec: s && [['Maker', s.manufacturer && esc(s.manufacturer)], ['Model', s.model && esc(s.model)], ['First flight', s.first_flight && esc(String(s.first_flight))],
+        ['Length', s.length_m && s.length_m + ' m · ' + m2ft(s.length_m) + ' ft'], ['Wingspan', s.wingspan_m && s.wingspan_m + ' m · ' + m2ft(s.wingspan_m) + ' ft'],
+        ['Height', s.height_m && s.height_m + ' m · ' + m2ft(s.height_m) + ' ft'], ['Seats', s.typical_seats && esc(String(s.typical_seats)) + ' typical'],
+        ['Range', s.range_km && fmt(s.range_km) + ' km · ' + fmt(s.range_km / 1.609) + ' mi'], ['Engines', s.engines && esc(s.engines)],
+        ['Cruise', s.cruise_mach && 'Mach ' + s.cruise_mach + ' · ≈' + fmt(kmh) + ' km/h · ' + fmt(kmh / 1.609) + ' mph']],
+      you: [['Flights', String(ls.length)], ['Miles', fmt(mi) + ' mi · ' + fmt(mi * 1.609) + ' km'],
+        ['Top route', esc(rts[0].key) + (rts[0].n > 1 ? ' ×' + rts[0].n : '')], ['First', fdate(ds[0])], ['Last', ds.length > 1 ? fdate(ds[ds.length - 1]) : null]]
+    });
+    var seats = seatSection(ls);
+    if (seats) body.appendChild(seats);
+  }
+
+  // a train or bus: vehicles.json specs, its rank in your yard, and your rides on it (metro trains: lines only, no dates)
+  function vehCard(vehicle, rides, lines) {
+    var s = vehSpec(vehicle), bus = s ? s.kind === 'bus' : rides.length && isBus(rides[0]), yard = [];
+    if (!bus) {
+      var seen = dict();
+      depotRides('train').forEach(function (x) { seen[x.vehicle] = 1; });
+      metroVehicles(D.metros).forEach(function (q) { seen[q.key] = 1; });
+      yard = Object.keys(seen).map(vehSpec).filter(Boolean);
+    }
+    var trainLen = function (x) { var m = firstNum(x.car_length); return typeof x.formation === 'number' && m ? x.formation * m : null; };
+    var len = s && !bus ? trainLen(s) : null, age = s && s.in_service ? yearsSince(s.in_service) : null, notes = {};
+    if (s && !bus) notes = {
+      'Max speed': [rankText(s.max_kmh, yard.map(function (x) { return x.max_kmh; }), 'fastest', 'slowest', 'trains'), s.max_kmh && 'a kilometre every ' + (3600 / s.max_kmh).toFixed(1) + ' s flat out'],
+      'Formation': [len && 'a full train is about ' + fmt(len) + ' m (' + m2ft(len) + ' ft) long', rankText(len, yard.map(trainLen), 'longest', 'shortest', 'trains')],
+      'Seats': [typeof s.seats === 'number' && typeof s.formation === 'number' && 'about ' + Math.round(s.seats / s.formation) + ' a car']
+    };
+    if (age != null) notes['In service'] = [age ? plural(age, 'year', 'years') + ' in service' : 'brand new'];
+    var you = null;
+    if (rides.length) {
+      var mi = rides.reduce(function (t, x) { return t + rideMi(x); }, 0), mins = rides.reduce(function (t, x) { return t + rideMins(x); }, 0), ds = rides.map(function (x) { return x.date; }).sort();
+      var far = rides.reduce(function (a, b) { return rideMi(b) > rideMi(a) ? b : a; });
+      if (s && s.max_kmh && !bus) notes['On board'] = ['flat out it would have taken ' + dur(mi * 1.609 / s.max_kmh * 60)];
+      you = [['Rides', String(rides.length)], ['Miles', fmt(mi) + ' mi · ' + fmt(mi * 1.609) + ' km'], ['On board', '~' + dur(mins) + ' (est.)'],
+        ['Longest', esc(st(far.from).name) + ' → ' + esc(st(far.to).name)], ['Operators', groupLegs(rides, function (x) { return x.operator; }).map(function (q) { return esc(q.key); }).join(', ')],
+        ['First', fdate(ds[0])], ['Last', ds.length > 1 ? fdate(ds[ds.length - 1]) : null]];
+    }
+    if (lines && lines.length) (you = you || []).push(['Lines', '<span class="meta">' + lineChips(lines) + '</span>']);
+    showCard({
+      bus: bus, title: vehicle, sub: esc(s && s.model && s.model !== vehicle ? s.model : lines && lines.length ? lines[0].operator || 'Metro train' : bus ? 'Bus' : 'Train'),
+      img: trainImg(vehicle, 'whole', 600, 150), notes: notes, spec: s && specRows(s), note: s && s.speed_note, src: s && srcLinks(s), you: you
+    });
   }
 
   function renderStats() {
@@ -2110,6 +2231,7 @@
       fig.title = g.key + ' · ' + g.n + ' flight' + (g.n === 1 ? '' : 's') + ' · ' + fmt(g.mi) + ' mi\n' +
         groupLegs(g.legs, function (l) { return l.airline; }).map(function (q) { return q.key + ' ×' + q.n; }).join(', ');
       var pl = el('div', 'pl'); pl.appendChild(spriteImg(g.key, al, 'sprite')); fig.appendChild(pl); fig.appendChild(el('div', 'rw'));
+      clicky(fig, g.key, function () { planeCard(g.key, al, g.legs.filter(function (l) { return paintKey(l) === al; })); });
       fig.appendChild(el('figcaption', null, '<span class="sg loc">' + esc(shortType(g.key)) + '</span><span class="sg dir">×' + g.n + '</span>'));
       strip.appendChild(fig);
     });
@@ -2361,7 +2483,6 @@
     if (renderer && texCanvas) { drawWorld(texCanvas.getContext('2d'), texCanvas.width, texCanvas.height); globeTex.needsUpdate = true; styleArcs(); if (detail) updateDetail(true); }
     if (flyer) startFlyer();
     if (model && selLeg) buildModel(selLeg);
-    if (view === 'seats') renderSeats();
     if (selLeg && !panel.hidden && $('#p-seatmap')) { $('#p-seatmap').innerHTML = ''; mountPanelSeat(seatCfg(selLeg), selLeg); }
     buildLegend();
     if (flat) drawFlat();
