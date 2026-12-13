@@ -486,7 +486,10 @@ with sync_playwright() as p:
     def fill_checks(pg, tag, img_sel, room_js):
         r = pg.evaluate(FILL_JS, [img_sel, room_js])
         check(f"{tag}: one shared whole-number scale", len(r["ks"]) == 1 and r["ks"][0] >= 1 and r["ks"][0] == int(r["ks"][0]), r["ks"])
-        check(f"{tag}: widest sprite fits, one step bigger would not (fills the width)", r["fits"] and (r["slack"] < 1 or r["ks"][0] >= 8), r)
+        if "yard" in tag:  # the rail yard sits one size under the largest fit
+            check(f"{tag}: widest sprite fits, one step under the largest fit", r["fits"] and (1 <= r["slack"] < 2 or r["ks"][0] == 1 or r["ks"][0] >= 7), r)
+        else:
+            check(f"{tag}: widest sprite fits, one step bigger would not (fills the width)", r["fits"] and (r["slack"] < 1 or r["ks"][0] >= 8), r)
     YARD_ROOM, PLAT_ROOM = "return cw(i.parentNode)", "return cw(document.querySelector('.platform')) - 20"
     for q, dark, tag in (("", False, "wires"), ("?pixel=1", False, "wires pixel"), ("", True, "wires dark")):
         pg, errs = new_page(b, q, mode="both", dark=dark)
