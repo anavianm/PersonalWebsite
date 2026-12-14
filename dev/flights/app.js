@@ -61,8 +61,20 @@
   function paintFor(airline) { return (Plane.livery && Plane.livery(airline)) || colorOf[airline]; }
   // what a leg's plane is painted in: its special livery (l.livery, e.g. a promotional jet) when liveries.json has it,
   // else the airline. Only paint uses this; stats, legend and filters stay on l.airline
+  // A leg that names no livery flies the paint of its date: a liveries.json record with "of" (the airline) and
+  // "from" / "until" (ISO dates, either may be left open) stands in for the airline's current livery on legs in that range.
   function paintKey(l) {
-    return l.livery && window.Plane && Plane.livery && Plane.livery(l.livery) ? l.livery : l.airline;
+    if (l.livery && window.Plane && Plane.livery && Plane.livery(l.livery)) return l.livery;
+    return eraLivery(l) || l.airline;
+  }
+  function eraLivery(l) {
+    var L = window.LIVERIES, P = window.Plane, a = L && P && P.livery && P.livery(l.airline);
+    if (!a || !l.date) return null;
+    for (var k in L) {
+      var r = own(L, k);
+      if (r && r.of && P.livery(r.of) === a && (!r.from || l.date >= r.from) && (!r.until || l.date <= r.until)) return k;
+    }
+    return null;
   }
   // photo credit of a special livery whose texture comes from photos (liveries record "credit")
   function liveryCredit(name) {
@@ -989,7 +1001,7 @@
       (l.est ? '<p class="note est-note">Reconstructed from memory and schedules; date and aircraft approximate</p>' : '') +
       '<h3>Leg</h3>' + kv([['Distance', fmt(l.miles) + ' mi · ' + fmt(l.miles * 1.609) + ' km'], ['Block time', 'est. ' + Math.floor(mins / 60) + 'h ' + String(mins % 60).padStart(2, '0') + 'm'],
         ['Date', fdate(l.date)], ['Status', esc(l.status)]]) +
-      '<h3>Aircraft</h3><div class="route">' + esc(l.aircraft) + (l.livery ? '<small>' + esc(l.livery) + ' livery</small>' + liveryCredit(l.livery) : '') + '</div>';
+      '<h3>Aircraft</h3><div class="route">' + esc(l.aircraft) + (paintKey(l) !== l.airline ? '<small>' + esc(paintKey(l)) + ' livery</small>' + liveryCredit(paintKey(l)) : '') + '</div>';
     if (s && s.name !== (window.Plane && Plane.GENERIC_NAME)) {
       html += kv([['Manufacturer', s.manufacturer && esc(s.manufacturer)], ['Model', s.model && esc(s.model)], ['First flight', s.first_flight],
         ['Length', s.length_m && s.length_m.toFixed(1) + ' m'], ['Wingspan', s.wingspan_m && s.wingspan_m.toFixed(1) + ' m'],

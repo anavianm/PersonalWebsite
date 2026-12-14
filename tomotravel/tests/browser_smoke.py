@@ -93,6 +93,19 @@ def main():
             assert page.locator("table td", has_text="LAX").count() == 1
             step("leg added through the /data form")
 
+            # a 2005 Japan Airlines leg names no livery: it is painted in the scheme of its date (JAL Arc of the Sun)
+            page.fill(add + "input[name=date]", "2005-06-01")
+            page.fill(add + "input[name=flight]", "JL5")
+            page.fill(add + "input[name=airline]", "Japan Airlines")
+            page.fill(add + "input[name=aircraft]", "Boeing 737-800")
+            page.fill(add + "input[name=from]", "hnd")
+            page.fill(add + "input[name=to]", "itm")
+            page.keyboard.press("Escape")  # close the airport list, which covers the submit button
+            page.select_option(add + "select[name=status]", "flown")
+            page.click(add + "button[type=submit]")
+            page.wait_for_url(BASE + "/data")
+            assert page.locator("table td", has_text="JL5").count() == 1
+
             # search lists: a city finds its metro's airports, aircraft match on any part; date is a calendar input
             assert page.get_attribute(add + "input[name=date]", "type") == "date"
             page.fill(add + "input[name=date]", "2025-03-04")
@@ -138,6 +151,9 @@ def main():
 
             # request a livery: "Smoke Air" has none -> the plane card offers it; United's 777-300ER has both
             page.goto(BASE + "/#hangar")
+            page.wait_for_selector("figure.bay[data-paint='JAL Arc of the Sun']", timeout=60_000)
+            assert page.locator("figure.bay[data-paint='Japan Airlines']").count() == 0
+            step("2005 Japan Airlines leg is painted in its era livery (JAL Arc of the Sun) without naming it")
             page.click("figure.bay[data-paint='United']", timeout=60_000)
             page.wait_for_selector("dialog[open] .card-body")
             assert page.locator("dialog[open] .req-box").count() == 0, "request offered for a model + livery that exist"

@@ -119,6 +119,9 @@
    "JAL Arc of the Sun (2002-2011)",
    "Japan Airlines 2002"
   ],
+  "of": "Japan Airlines",
+  "from": "2002-04-01",
+  "until": "2011-03-31",
   "body": {
    "base": "#f6f7f9"
   },
