@@ -171,10 +171,28 @@ def sprite_cache():
     return d.get("sprites", {}) if d.get("hash") == sprite_hash() else {}
 
 
+def paint_key(leg, livs, alias):
+    """What a leg is painted in, as app.js paintKey(): its named livery, else a record whose "of" is the leg's airline
+    and whose "from"/"until" dates cover the leg's date (an older or newer scheme), else the airline."""
+    if leg.get("livery") and alias.get(leg["livery"].strip().lower()):
+        return leg["livery"]
+    a = alias.get(leg["airline"].strip().lower())
+    for k, r in livs.items():
+        if a and isinstance(r, dict) and r.get("of") and alias.get(r["of"].strip().lower()) == a \
+                and (not r.get("from") or leg["date"] >= r["from"]) and (not r.get("until") or leg["date"] <= r["until"]):
+            return k
+    return leg["airline"]
+
+
 def sprite_pairs(data):
-    """Every type|paint key the page can ask for: paint is the leg's special livery if it has one, else its airline
-    (Unknown types draw a generic narrow-body)."""
-    return sorted({l["aircraft"] + "|" + (l.get("livery") or l["airline"]) for l in data["legs"]})
+    """Every type|paint key the page can ask for (Unknown types draw a generic narrow-body)."""
+    livs = {k: v for k, v in liveries().items() if not k.startswith("_")}
+    alias = {}
+    for k, v in livs.items():
+        alias[k.lower()] = k
+        for a in v.get("aliases", []):
+            alias[a.lower()] = k
+    return sorted({l["aircraft"] + "|" + paint_key(l, livs, alias) for l in data["legs"]})
 
 
 def js_json(obj, **kw):
