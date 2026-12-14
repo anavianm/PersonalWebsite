@@ -32,6 +32,7 @@ All optional; with a param absent the model is exactly as before. Angles are rad
 | `window_round` | 0 | Cabin (and door) window corner rounding: 0 rectangle, 1 full oval/stadium. Rounded windows are a 12-triangle fan. |
 | `window_w`, `window_h` | 0.3, 0.42 × `window_scale` | Cabin window size in metres (override `window_scale`). |
 | `window_y` | 0.218 (sin 0.22); -0.218 on double-deck | Height of the (main-deck) window line. E-jets about 0.37. |
+| `window_end` | none | Fraction of the length where the cabin window row stops (CRJ900 0.71: none under the rear engines). |
 | `door_round` | 0.3 | Door corner radius as a fraction of door width (also used for exits). |
 | `door_y` | 0 | Moves the doors (and their windows) up or down, metres. |
 | `exits` | none | Over-wing exits, fractions of the length: small rounded hatches with a window on the window line; they gap the window row. |
