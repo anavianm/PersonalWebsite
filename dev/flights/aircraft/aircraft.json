@@ -5782,6 +5782,201 @@
    ]
   }
  },
+ "Bombardier CRJ900": {
+  "manufacturer": "Bombardier",
+  "model": "CRJ900",
+  "first_flight": 2001,
+  "length_m": 36.2,
+  "wingspan_m": 24.9,
+  "height_m": 7.5,
+  "typical_seats": "76–90",
+  "range_km": 2950,
+  "engines": "2 × GE CF34-8C5",
+  "cruise_mach": 0.78,
+  "note": "Range is for the CRJ900ER (the LR flies about 3,400 km). Built by Bombardier, now supported by Mitsubishi.",
+  "aliases": [
+   "CRJ900",
+   "CRJ-900",
+   "CRJ 900",
+   "CR9",
+   "CRJ9",
+   "CRJ900ER",
+   "CRJ900LR",
+   "CRJ-900ER",
+   "CRJ-900LR",
+   "CRJ900NG",
+   "Bombardier CRJ-900",
+   "Bombardier CRJ900ER",
+   "Canadair CRJ900",
+   "Mitsubishi CRJ900",
+   "CL-600-2D24"
+  ],
+  "params": {
+   "fuselage_length": 34.6,
+   "fuselage_diameter": 2.69,
+   "wingspan": 24.85,
+   "wing_sweep_deg": 26.0,
+   "wing_root_chord": 4.6,
+   "wing_station": 0.47,
+   "wing_taper": 0.27,
+   "wing_kink": true,
+   "dihedral_deg": 4,
+   "engine_count": 2,
+   "engine_mount": "tail",
+   "engine_diameter": 1.42,
+   "nose_len": 1.6,
+   "tail_len": 3.0,
+   "stab_span": 8.5,
+   "tail": "t-tail",
+   "winglet": "blended",
+   "double_deck": false,
+   "window_pitch": 0.56,
+   "window_scale": 0.9,
+   "doors": [
+    0.15,
+    0.725
+   ],
+   "nose_droop": 0.6,
+   "fin_chord": 3.9,
+   "fin_taper": 0.62,
+   "engine_station": 0.79,
+   "cockpit_high": 0.7,
+   "cockpit_back": 0.99,
+   "fin_height": 3.6,
+   "engine_height": 0.62,
+   "tail_overhang": 1.6,
+   "fin_sweep_deg": 40,
+   "fin_dorsal": 2.6,
+   "nacelle_length": 3.6,
+   "window_y": 0.22,
+   "window_w": 0.25,
+   "window_h": 0.33,
+   "window_round": 0.7,
+   "door_width": 0.86,
+   "door_height": 1.75,
+   "door_round": 0.25,
+   "door_y": 0.2,
+   "exits": [
+    0.455,
+    0.49
+   ],
+   "exit_w": 0.48,
+   "exit_h": 0.78,
+   "cockpit_panes": [
+    0.5,
+    1.15
+   ],
+   "cockpit_round": 0.25,
+   "cockpit_low": 0.2,
+   "nose_crown": 1.0,
+   "cockpit_post": 0.04,
+   "nose_crown_shape": 0.75,
+   "nose_fullness": -0.5,
+   "cockpit_polys": [
+    [
+     [
+      3.445,
+      1.533
+     ],
+     [
+      3.554,
+      1.241
+     ],
+     [
+      3.666,
+      1.11
+     ],
+     [
+      3.775,
+      1.011
+     ],
+     [
+      3.601,
+      0.878
+     ],
+     [
+      3.428,
+      0.754
+     ],
+     [
+      3.254,
+      0.632
+     ],
+     [
+      3.019,
+      0.791
+     ],
+     [
+      2.784,
+      1.008
+     ],
+     [
+      2.55,
+      1.527
+     ],
+     [
+      2.848,
+      1.529
+     ],
+     [
+      3.146,
+      1.531
+     ]
+    ],
+    [
+     [
+      3.798,
+      0.96
+     ],
+     [
+      3.961,
+      0.855
+     ],
+     [
+      4.123,
+      0.767
+     ],
+     [
+      4.286,
+      0.691
+     ],
+     [
+      4.29,
+      0.515
+     ],
+     [
+      4.294,
+      0.355
+     ],
+     [
+      4.297,
+      0.205
+     ],
+     [
+      3.99,
+      0.322
+     ],
+     [
+      3.683,
+      0.46
+     ],
+     [
+      3.376,
+      0.63
+     ],
+     [
+      3.517,
+      0.736
+     ],
+     [
+      3.657,
+      0.845
+     ]
+    ]
+   ],
+   "window_end": 0.705
+  }
+ },
  "Generic narrow-body": {
   "manufacturer": null,
   "model": "Unknown type",

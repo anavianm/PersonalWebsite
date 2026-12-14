@@ -453,6 +453,8 @@
     // window_start: metres from the nose where the main (and, as [main, upper], the upper-deck) window rows begin (747 nose)
     var wSt = Array.isArray(P.window_start) ? P.window_start : [P.window_start];
     if (num(wSt[0], 0) > 0) s0 = wSt[0];
+    // window_end: fraction of the length where the cabin window row stops (CRJ: ahead of the rear engines)
+    if (num(P.window_end, 0) > 0) s1 = Math.min(s1, P.window_end * L);
     var winW = num(P.window_w, 0.3 * num(P.window_scale, 1)), winH = num(P.window_h, 0.42 * num(P.window_scale, 1));
     var winR = clamp(fnum(P.window_round, 0), 0, 1);
     // one window centred at (sc, thc); w along the body, h in metres mapped to angle; rounded = a fan of triangles
