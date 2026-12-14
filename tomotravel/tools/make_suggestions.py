@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Write data/suggestions.json (the /data form's <datalist> options) from the public dev/flights aircraft data:
-airlines = dev/flights/aircraft/liveries.json keys, aircraft = dev/flights/aircraft/aircraft.json type names
+airlines = dev/flights/aircraft/liveries.json keys except dated older schemes (records with "of", which legs get
+from their date, e.g. JAL Arc of the Sun), aircraft = dev/flights/aircraft/aircraft.json type names
 (keys starting with "_" are notes, not entries). Public files only; liveries.private.json is never read.
 
   python3 tomotravel/tools/make_suggestions.py        (commit the result; the binary include_str!s it)
@@ -12,7 +13,8 @@ AC = ROOT.parent / "dev" / "flights" / "aircraft"
 
 
 def names(path):
-    keys = [k for k in json.loads(path.read_text(encoding="utf-8")) if not k.startswith("_")]
+    d = json.loads(path.read_text(encoding="utf-8"))
+    keys = [k for k in d if not k.startswith("_") and not (isinstance(d[k], dict) and d[k].get("of"))]
     bad = [k for k in keys if set(k) & set('<>"')]
     assert not bad, f"{path.name}: names with < > \" would fail validation: {bad}"
     return sorted(keys, key=lambda k: (k.casefold(), k))
