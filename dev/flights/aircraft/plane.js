@@ -911,10 +911,7 @@
     var down = along && d.tilt === -1; if (down) sa = -sa;
     var fy = num(d.y, 0.48), c0 = F.c(fy), cz = F.le(fy) - num(d.x, 0.5) * c0, cyF = F.y + fy * F.h, asp = art.aspect;
     // text that reads toward the leading edge on the mirrored side sits further aft to keep its size
-    // flip: the art turned 180 degrees on the same line (along mode: reads down the leading edge on the left side, Spirit)
-    var turn = d.flip === true ? -1 : 1;
     function at(p, q, sd) {
-      p *= turn; q *= turn;
       var shift = along && sd < 0 && !down ? 0.14 * c0 : 0;
       return along ? [cyF + p * sa + q * ca, cz - shift + sd * (-p * ca + q * sa)] : [cyF + q, cz - sd * p];
     }
