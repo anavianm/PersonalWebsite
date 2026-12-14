@@ -1,5 +1,7 @@
 {
  "airlines": [
+  "Aeromexico",
+  "Air India",
   "Alaska",
   "American",
   "ANA",
@@ -10,6 +12,8 @@
   "Cathay Pacific",
   "China Airlines",
   "Delta",
+  "Emirates",
+  "Etihad",
   "EVA Air",
   "Hawaiian",
   "JAL Arc of the Sun",
@@ -18,7 +22,10 @@
   "Jetstar Japan",
   "KLM",
   "Korean Air",
+  "Nok Air",
   "Peach",
+  "Qantas",
+  "Qatar Airways",
   "Saudia",
   "Scoot",
   "Solaseed Air",
