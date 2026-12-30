@@ -1018,8 +1018,26 @@
     $('#p-body').innerHTML = html;
     var rq = requestBox(l.aircraft, l.airline);
     if (rq) { var sh = $('#p-body').querySelector('h3:nth-of-type(3)'); if (sh) sh.before(rq); else $('#p-body').appendChild(rq); }
+    panelStamp(l, placeOf(l.to), D.trips.filter(function (t) { return t.legs.some(function (i) { return legs[i] === l; }); })[0]);
     if (cfg) mountPanelSeat(cfg, l);
     buildModel(l);
+  }
+
+  // under the first facts: the stamp of the city this went to, which opens its passport page, and the trip's stamp book
+  function panelStamp(x, p, trip) {
+    var at = null, i = 0, box = el('div', 'p-stamps');
+    if (x.status !== 'upcoming') ppGroups(passportCities()).forEach(function (g) {
+      g.cities.forEach(function (c, k) { if (cityKey(c) === cityKey(p)) { at = c; i = k; } });
+    });
+    if (at) {
+      var b = stampEl(at, i), r = el('button', 'p-stamp', '<span class="pp-stamp" aria-hidden="true">' + b.innerHTML + '</span><span><b>' + esc(at.name) + '</b><small>See it in the passport →</small></span>');
+      r.type = 'button'; r.setAttribute('aria-label', 'The stamp of ' + at.name + '. See it in the passport');
+      r.onclick = function () { ppOpen(cityKey(at)); };
+      box.appendChild(r);
+    }
+    var bl = trip && bookLink(trip.name); if (bl) box.appendChild(bl);
+    if (!box.firstChild) return;
+    var h = $('#p-body').querySelectorAll('h3')[1]; if (h) h.before(box); else $('#p-body').appendChild(box);
   }
 
   // ---------- ride panel: train or bus sprite on a platform instead of the 3D model ----------
@@ -1094,6 +1112,7 @@
       '<h3>' + rideKind(x) + '</h3><div class="route">' + esc(x.vehicle) + '</div>' +
       (spec ? '<div class="vspec">' + kv(specRows(spec)) + (spec.speed_note ? '<p class="note">' + esc(spec.speed_note) + '</p>' : '') +
         '<p class="note src">Specs: ' + srcLinks(spec) + '</p></div>' : '');
+    panelStamp(x, placeOf(x.to, true));
     slotPlatform(x.vehicle, A.name, isBus(x));
   }
   // platform (or bus bay) in the panel slot with the vehicle's sprite and a station sign; no 3D model and no flyer
@@ -1625,17 +1644,41 @@
   }
 
   // ---------- views ----------
-  var PAGES = ['trips', 'stats', 'passport', 'hangar', 'railyard', 'busdepot'], DEPOTS = { hangar: 'Hangar', railyard: 'Rail yard', busdepot: 'Bus depot' };
+  var PAGES = ['trips', 'stats', 'passport', 'stampbook', 'hangar', 'railyard', 'busdepot'], DEPOTS = { hangar: 'Hangar', railyard: 'Rail yard', busdepot: 'Bus depot' };
   function renderPage() {
     if (view === 'trips') renderTrips();
     if (view === 'stats') renderStats();
     if (view === 'passport') renderPassport();
+    if (view === 'stampbook') renderStampBook();
     if (view === 'hangar') renderHangar();
     if (view === 'railyard') renderYard();
     if (view === 'busdepot') renderDepot();
   }
+  // the stamp book is a page of its own (/stampbook/), loaded the first time its tab opens and then kept as it is.
+  // Somebody looking at a shared link has no book there, so no tab either.
+  var SHARED = /^\/s\//.test(location.pathname);
+  if (SHARED) $('#tab-stampbook').hidden = true;
+  function renderStampBook(at) { // at: '#trip=name' opens that trip's book
+    var box = $('#view-stampbook'), f = box.firstChild;
+    if (f) { if (at) f.contentWindow.location.replace('/stampbook/' + at); return; }
+    f = document.createElement('iframe');
+    f.src = '/stampbook/' + (at || ''); f.title = 'Stamp book';
+    box.appendChild(f);
+  }
+  // a button to the stamp book of a trip, or null when it has none. The stamp book leaves the names of its trip books in localStorage
+  function bookLink(name) {
+    var L = null;
+    try { L = SHARED ? null : JSON.parse(localStorage.getItem('stampbook-trips')); } catch (e) { /* no storage: no links */ }
+    if (!Array.isArray(L) || L.indexOf(name) < 0) return null;
+    var b = el('button', 'linkish book-link', 'Open its stamp book →');
+    b.type = 'button'; b.setAttribute('aria-label', 'Open the stamp book of ' + name);
+    b.onclick = function () { renderStampBook('#trip=' + encodeURIComponent(name)); location.hash = 'stampbook'; setView('stampbook'); };
+    return b;
+  }
   function setView(v) {
     view = v;
+    document.body.classList.toggle('view-stamps', v === 'stampbook');
+    if (v !== 'stampbook') document.body.classList.remove('book-full'); // set by the stamp book itself (setFull)
     document.querySelectorAll('.tabs a').forEach(function (a) { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     PAGES.forEach(function (p) { $('#view-' + p).hidden = v !== p; });
     // the Hangar / Rail yard / Bus depot dropdown: its button shows the current one of the three
@@ -1653,6 +1696,7 @@
     var h = location.hash.replace('#', '');
     if (h === 'seats') h = 'hangar'; // the old Seat maps page: seat maps now live in the hangar's plane cards
     if ((h === 'railyard' || h === 'busdepot') && !rideKinds()[h === 'railyard' ? 'train' : 'bus']) h = 'hangar';
+    if (h === 'stampbook' && SHARED) h = 'globe';
     setView(PAGES.indexOf(h) >= 0 ? h : 'globe');
   }
 
@@ -1700,6 +1744,7 @@
       var c = el('section', 'trip');
       c.appendChild(el('h3', null, esc(t.name)));
       c.appendChild(el('div', 'meta', fdate(a) + (a !== b ? ' – ' + fdate(b) : '') + ' · ' + t.legs.length + (t.legs.length > 1 ? ' legs' : ' leg') + ' · ' + fmt(mi) + ' mi'));
+      var bl = bookLink(t.name); if (bl) c.appendChild(bl);
       t.legs.forEach(function (l) {
         var row = el('button', 'leg' + (l.status === 'upcoming' ? ' up' : ''),
           '<span class="sw" style="background:' + colorOf[l.airline] + '" title="' + esc(l.airline) + '"></span>' +
@@ -2060,7 +2105,7 @@
     return '<svg viewBox="-102 -72 204 144" aria-hidden="true" style="color:' + ink + ';transform:rotate(' + rot + 'deg)"><g class="ink">' + out + '</g></g></svg>';
   }
   function stampEl(c, i) {
-    var how = { plane: 'plane', train: 'train', bus: 'bus', metro: 'metro' }, b = el('button', 'pp-stamp' + (c.transit ? ' transit' : ''), stampSvg(c, i));
+    var how = { plane: 'plane', train: 'train', bus: 'bus', metro: 'metro' }, b = el('button', 'pp-stamp' + (c.transit ? ' transit' : '') + (pp.mark && pp.mark === cityKey(c) ? ' mark' : ''), stampSvg(c, i));
     var by = Object.keys(how).filter(function (k) { return c.by[k]; }).join(', ');
     var facts = c.transit ? [plural(c.conn, 'connection', 'connections') + ' only'] : [c.n ? plural(c.n, 'arrival', 'arrivals') : '', 'by ' + by];
     if (c.codes.length) facts.push(c.codes.join(', '));
@@ -2077,20 +2122,34 @@
     return b;
   }
 
-  var pp = { i: 0, pages: [], per: 2, turn: null, key: '' };
+  var pp = { i: 0, pages: [], per: 2, turn: null, key: '', mark: '' };
+  function ppByDate(a, b) { return (a.first || '9999') < (b.first || '9999') ? -1 : (a.first || '9999') > (b.first || '9999') ? 1 : 0; }
+  // the cities by country in the order of the pages; the place in its country decides a stamp's shape and ink
+  function ppGroups(cs) {
+    var m = dict(), groups = [];
+    cs.forEach(function (c) { if (!m[c.country]) { m[c.country] = { country: c.country, cities: [] }; groups.push(m[c.country]); } m[c.country].cities.push(c); });
+    groups.forEach(function (g) {
+      g.cities.sort(function (a, b) { return a.transit - b.transit || ppByDate(a, b); });
+      g.transit = g.cities[0].transit;
+    });
+    groups.sort(function (a, b) { return a.transit - b.transit || ppByDate(a.cities[0], b.cities[0]); });
+    return groups;
+  }
+  function cityKey(c) { return c.name.toLowerCase() + '|' + c.country; }
+  // the passport, open at the page of one city, whose stamp lights up for a moment
+  function ppOpen(key) {
+    pp.mark = key; location.hash = 'passport'; setView('passport');
+    pp.pages.forEach(function (p, i) { if (p.querySelector('.pp-stamp.mark')) pp.i = i - i % pp.per; });
+    ppShow();
+    setTimeout(function () { var b = document.querySelector('.pp-stamp.mark'); if (b) b.focus({ preventScroll: true }); }, 60); // the hash change draws it once more
+    setTimeout(function () { pp.mark = ''; }, 1000);
+  }
   function ppPer() { return innerWidth < 760 ? 1 : 2; }
   function renderPassport() {
     var box = $('#view-passport'), cs = passportCities(), stay = cs.filter(function (c) { return !c.transit; });
     if (pp.turn) { pp.turn.onfinish = null; pp.turn.cancel(); pp.turn = null; }
     if (!cs.length) { box.innerHTML = '<div class="wrap"><p class="empty">' + (F.status === 'upcoming' ? 'No stamps yet: upcoming trips are stamped once taken.' : 'No stamps match the filters.') + '</p></div>'; return; }
-    var byDate = function (a, b) { return (a.first || '9999') < (b.first || '9999') ? -1 : (a.first || '9999') > (b.first || '9999') ? 1 : 0; };
-    var m = dict(), groups = [];
-    cs.forEach(function (c) { if (!m[c.country]) { m[c.country] = { country: c.country, cities: [] }; groups.push(m[c.country]); } m[c.country].cities.push(c); });
-    groups.forEach(function (g) {
-      g.cities.sort(function (a, b) { return a.transit - b.transit || byDate(a, b); });
-      g.transit = g.cities[0].transit;
-    });
-    groups.sort(function (a, b) { return a.transit - b.transit || byDate(a.cities[0], b.cities[0]); });
+    var groups = ppGroups(cs), byDate = ppByDate;
 
     // stamp pages: 3 rows of 2 to a page; short country groups share one (a heading takes 0.3 of a row)
     var pages = [ppDataPage(stay, cs, groups, byDate)], cur = null, room = 0;

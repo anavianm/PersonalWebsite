@@ -83,6 +83,9 @@ pub struct RequestRow {
     pub created: i64,
 }
 
+/// Pictures in one user's stamp book, together.
+pub const MAX_BOOK_IMG_BYTES: usize = 40 * 1024 * 1024;
+
 /// Most requests one user may have stored.
 pub const MAX_REQUESTS: usize = 100;
 
@@ -250,6 +253,29 @@ impl Db {
                    UNIQUE(user_id, wants, aircraft, airline)
                  ); PRAGMA user_version=5; COMMIT;",
             )?;
+        }
+        if v < 6 {
+            // each user's stamp book (web/book.rs); its pictures apart from it, so saving the book stays small
+            conn.execute_batch(
+                "BEGIN; CREATE TABLE stampbook (
+                   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                   rev INTEGER NOT NULL,
+                   json TEXT NOT NULL,
+                   updated INTEGER NOT NULL
+                 );
+                 CREATE TABLE stampbook_img (
+                   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                   id TEXT NOT NULL,
+                   mime TEXT NOT NULL,
+                   data BLOB NOT NULL,
+                   created INTEGER NOT NULL,
+                   PRIMARY KEY (user_id, id)
+                 ); PRAGMA user_version=6; COMMIT;",
+            )?;
+        }
+        if v < 7 {
+            // 1 once the user has closed the quick guide to the stamp book (static/guide.js)
+            conn.execute_batch("BEGIN; ALTER TABLE users ADD COLUMN guide_seen INTEGER NOT NULL DEFAULT 0; PRAGMA user_version=7; COMMIT;")?;
         }
         Ok(Db { conn: Arc::new(Mutex::new(conn)), clock: Arc::new(OffsetDateTime::now_utc) })
     }
@@ -585,9 +611,77 @@ impl Db {
         }
     }
 
+    pub fn guide_seen(&self, user_id: i64) -> rusqlite::Result<bool> {
+        self.lock().query_row("SELECT guide_seen FROM users WHERE id=?1", [user_id], |r| r.get(0))
+    }
+
+    pub fn set_guide_seen(&self, user_id: i64) -> rusqlite::Result<()> {
+        self.lock().execute("UPDATE users SET guide_seen=1 WHERE id=?1", [user_id]).map(|_| ())
+    }
+
     // ---- shares ----
 
     /// Replaces any existing share link for the user.
+    /// The user's stamp book: (revision, JSON).
+    pub fn book(&self, user_id: i64) -> Result<Option<(i64, String)>> {
+        self.lock().query_row("SELECT rev,json FROM stampbook WHERE user_id=?1", [user_id], |r| Ok((r.get(0)?, r.get(1)?))).optional()
+    }
+
+    /// Stores the book if `rev` is the stored revision (0: none yet) and returns the new one; `None`: somebody
+    /// saved in between, nothing is written. Pictures the book no longer names go after a day (undo, open tabs).
+    pub fn save_book(&self, user_id: i64, rev: i64, json: &str) -> Result<Option<i64>> {
+        let now = self.now();
+        let mut c = self.lock();
+        let tx = c.transaction()?;
+        let (have, before): (i64, String) = tx
+            .query_row("SELECT rev,json FROM stampbook WHERE user_id=?1", [user_id], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()?
+            .unwrap_or_default();
+        if have != rev {
+            return Ok(None);
+        }
+        tx.execute(
+            "INSERT INTO stampbook(user_id,rev,json,updated) VALUES(?1,?2,?3,?4)
+             ON CONFLICT(user_id) DO UPDATE SET rev=excluded.rev, json=excluded.json, updated=excluded.updated",
+            params![user_id, rev + 1, json, now],
+        )?;
+        // the day starts when the book stops naming a picture; at most twice a day, because this rewrites the picture
+        tx.execute(
+            "UPDATE stampbook_img SET created=?2 WHERE user_id=?1 AND created<?2-43200 AND (instr(?3,id)>0 OR instr(?4,id)>0)",
+            params![user_id, now, before, json],
+        )?;
+        tx.execute(
+            "DELETE FROM stampbook_img WHERE user_id=?1 AND created<?2 AND instr(?3,id)=0",
+            params![user_id, now - 86400, json],
+        )?;
+        tx.commit()?;
+        Ok(Some(rev + 1))
+    }
+
+    /// Stores a picture under an id made from its content; `None`: over `MAX_BOOK_IMG_BYTES`, not stored.
+    pub fn add_book_img(&self, user_id: i64, mime: &str, data: &[u8]) -> Result<Option<String>> {
+        use sha2::{Digest, Sha256};
+        let id: String = Sha256::new().chain_update(mime).chain_update([0]).chain_update(data).finalize()[..16].iter().map(|b| format!("{b:02x}")).collect();
+        let now = self.now();
+        let c = self.lock();
+        // a picture that is there already counts as new again, so it is not cleaned up before the book names it
+        if c.execute("UPDATE stampbook_img SET created=?3 WHERE user_id=?1 AND id=?2", params![user_id, id, now])? == 1 {
+            return Ok(Some(id));
+        }
+        let used: i64 = c.query_row("SELECT coalesce(sum(length(data)),0) FROM stampbook_img WHERE user_id=?1", [user_id], |r| r.get(0))?;
+        if used as usize + data.len() > MAX_BOOK_IMG_BYTES {
+            return Ok(None);
+        }
+        c.execute("INSERT INTO stampbook_img(user_id,id,mime,data,created) VALUES(?1,?2,?3,?4,?5)", params![user_id, id, mime, data, now])?;
+        Ok(Some(id))
+    }
+
+    pub fn book_img(&self, user_id: i64, id: &str) -> Result<Option<(String, Vec<u8>)>> {
+        self.lock()
+            .query_row("SELECT mime,data FROM stampbook_img WHERE user_id=?1 AND id=?2", params![user_id, id], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()
+    }
+
     pub fn share_create(&self, user_id: i64) -> Result<String> {
         let (plain, h) = token::new();
         self.lock().execute(
@@ -884,6 +978,31 @@ mod tests {
     }
 
     #[test]
+    fn book_pictures_nobody_uses_go_after_a_day() {
+        let (db, clock) = mk();
+        let a = user(&db, "alice");
+        let keep = db.add_book_img(a, "image/png", b"keep").unwrap().unwrap();
+        let old = db.add_book_img(a, "image/png", b"old").unwrap().unwrap();
+        let book = format!(r#"{{"x":"img:{keep}"}}"#);
+        assert_eq!(db.save_book(a, 0, &book).unwrap(), Some(1));
+        assert!(db.book_img(a, &old).unwrap().is_some());
+        clock.fetch_add(86401, std::sync::atomic::Ordering::SeqCst);
+        let new = db.add_book_img(a, "image/png", b"new").unwrap().unwrap();
+        assert_eq!(db.save_book(a, 0, "{}").unwrap(), None); // an old tab: nothing written, nothing deleted
+        assert!(db.book_img(a, &old).unwrap().is_some());
+        assert_eq!(db.save_book(a, 1, &book).unwrap(), Some(2));
+        assert!(db.book_img(a, &old).unwrap().is_none());
+        assert!(db.book_img(a, &keep).unwrap().is_some() && db.book_img(a, &new).unwrap().is_some());
+        // a picture that was in the book for long is still there for a day after it is removed
+        clock.fetch_add(20 * 86400, std::sync::atomic::Ordering::SeqCst);
+        assert_eq!(db.save_book(a, 2, "{}").unwrap(), Some(3));
+        assert!(db.book_img(a, &keep).unwrap().is_some());
+        clock.fetch_add(86401, std::sync::atomic::Ordering::SeqCst);
+        assert_eq!(db.save_book(a, 3, "{}").unwrap(), Some(4));
+        assert!(db.book_img(a, &keep).unwrap().is_none());
+    }
+
+    #[test]
     fn delete_user_cascades() {
         let (db, _) = mk();
         let a = user(&db, "alice");
@@ -892,12 +1011,14 @@ mod tests {
             db.add_leg(u, &leg("2026-01-01", "NH1", "HND", "LHR")).unwrap().unwrap();
             db.create_session(u).unwrap();
             db.share_create(u).unwrap();
+            db.save_book(u, 0, "{}").unwrap().unwrap();
+            db.add_book_img(u, "image/png", b"x").unwrap().unwrap();
         }
         assert_eq!(db.list_users().unwrap().iter().find(|u| u.username == "alice").unwrap().legs, 1);
         assert!(db.delete_user("alice").unwrap());
         assert!(!db.delete_user("alice").unwrap());
         assert_eq!(db.user_by_name("alice").unwrap(), None);
-        for t in ["legs", "sessions", "shares", "data_cache"] {
+        for t in ["legs", "sessions", "shares", "data_cache", "stampbook", "stampbook_img"] {
             assert_eq!(count(&db, t), 1, "{t}");
         }
         assert_eq!(db.legs(b).unwrap().len(), 1);
@@ -1150,7 +1271,7 @@ mod tests {
             let tok = db.create_invite("keep", InviteKind::Invite).unwrap();
             db.redeem_invite(&tok, "keeper", "HASH").unwrap();
             let c = db.conn.lock().unwrap();
-            c.execute_batch("DROP TABLE requests; DROP TABLE invite_preload; ALTER TABLE legs DROP COLUMN seat; ALTER TABLE legs DROP COLUMN cabin; PRAGMA user_version=2;")
+            c.execute_batch("ALTER TABLE users DROP COLUMN guide_seen; DROP TABLE stampbook; DROP TABLE stampbook_img; DROP TABLE requests; DROP TABLE invite_preload; ALTER TABLE legs DROP COLUMN seat; ALTER TABLE legs DROP COLUMN cabin; PRAGMA user_version=2;")
                 .unwrap();
         }
         let db = Db::open(p).unwrap();
@@ -1158,7 +1279,7 @@ mod tests {
         db.create_invite("next", InviteKind::Invite).unwrap();
         assert_eq!(db.preload_invite("next", &[leg("2026-01-01", "NH1", "HND", "LHR")]).unwrap(), Ok(1));
         let v: i64 = db.conn.lock().unwrap().query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
-        assert_eq!(v, 5);
+        assert_eq!(v, 7);
         drop(db);
         std::fs::remove_dir_all(&dir).unwrap();
     }
@@ -1199,7 +1320,7 @@ mod tests {
             let c = db.conn.lock().unwrap();
             // a v3 database: no seat columns, a preload written before Leg had seat/cabin
             c.execute_batch(
-                "DROP TABLE requests; ALTER TABLE legs DROP COLUMN seat; ALTER TABLE legs DROP COLUMN cabin; PRAGMA user_version=3;
+                "ALTER TABLE users DROP COLUMN guide_seen; DROP TABLE stampbook; DROP TABLE stampbook_img; DROP TABLE requests; ALTER TABLE legs DROP COLUMN seat; ALTER TABLE legs DROP COLUMN cabin; PRAGMA user_version=3;
                  INSERT INTO invite_preload(invite_hash,legs_json) SELECT token_hash,
                    '[{\"id\":0,\"date\":\"2025-02-02\",\"flight\":\"JL5\",\"airline\":\"JAL\",\"from\":\"JFK\",\"to\":\"HND\",\"aircraft\":\"\",\"status\":\"flown\",\"trip\":null}]'
                    FROM invites WHERE label='pre';",

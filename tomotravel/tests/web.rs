@@ -898,3 +898,88 @@ async fn shell_served_gzipped_from_cache_and_reloaded_on_change() {
     let r = send(&t, get(&format!("/s/{tok}/"), None)).await;
     assert!(r.body.contains("REDEPLOYED") && !r.body.contains("Log out"));
 }
+
+fn raw_post(path: &str, cookie: Option<&str>, origin: &str, mime: &str, body: &[u8]) -> Request<Body> {
+    let mut b = Request::post(path).header(header::CONTENT_TYPE, mime).header(header::ORIGIN, origin);
+    if let Some(c) = cookie {
+        b = b.header(header::COOKIE, c);
+    }
+    b.body(Body::from(body.to_vec())).unwrap()
+}
+
+#[tokio::test]
+async fn stamp_books_are_separate_and_need_a_login() {
+    let t = setup();
+    let (a, b) = (signup(&t, "alice").await, signup(&t, "bob").await);
+    let js = "application/json";
+    assert_eq!(send(&t, get("/book", Some(&a))).await.body, r#"{"rev":0,"book":null}"#);
+    let r = send(&t, raw_post("/book/img", Some(&a), BASE, "image/png", b"PNG1")).await;
+    assert_eq!(r.status, StatusCode::OK, "{}", r.body);
+    let id = r.body.trim_start_matches(r#"{"id":""#).trim_end_matches(r#""}"#).to_string();
+    let book = format!(r#"{{"img":"img:{id}"}}"#);
+    assert_eq!(send(&t, raw_post("/book?rev=0", Some(&a), BASE, js, book.as_bytes())).await.body, r#"{"rev":1}"#);
+    assert_eq!(send(&t, get("/book", Some(&a))).await.body, format!(r#"{{"rev":1,"book":{book}}}"#));
+    let r = send(&t, get(&format!("/book/img/{id}"), Some(&a))).await;
+    assert_eq!((r.status, r.body.as_str()), (StatusCode::OK, "PNG1"));
+    assert_eq!(r.headers[header::CONTENT_TYPE], "image/png");
+    assert!(r.headers[header::CONTENT_SECURITY_POLICY].to_str().unwrap().contains("sandbox"));
+    // bob sees none of it, and writing his own changes nothing of hers
+    assert_eq!(send(&t, get("/book", Some(&b))).await.body, r#"{"rev":0,"book":null}"#);
+    assert_eq!(send(&t, get(&format!("/book/img/{id}"), Some(&b))).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(send(&t, raw_post("/book?rev=0", Some(&b), BASE, js, b"{}")).await.status, StatusCode::OK);
+    assert!(send(&t, get("/book", Some(&a))).await.body.contains(&id));
+    // no login: the same 404 as any unknown page; nor from another site
+    for r in [get("/book", None), get(&format!("/book/img/{id}"), None), raw_post("/book?rev=1", None, BASE, js, b"{}"), raw_post("/book/img", None, BASE, "image/png", b"x")] {
+        let r = send(&t, r).await;
+        assert_eq!((r.status, r.body.as_str()), (StatusCode::NOT_FOUND, NOTFOUND));
+    }
+    assert_eq!(send(&t, raw_post("/book?rev=1", Some(&a), "https://evil.example", js, b"{}")).await.status, StatusCode::NOT_FOUND);
+    // a share link shows flights, never the book
+    let tok = make_share(&t, &a).await;
+    assert_eq!(send(&t, get(&format!("/s/{tok}/book"), None)).await.status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn stamp_book_refuses_old_revisions_and_bad_bodies() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let js = "application/json";
+    assert_eq!(send(&t, raw_post("/book?rev=0", Some(&a), BASE, js, br#"{"n":1}"#)).await.status, StatusCode::OK);
+    assert_eq!(send(&t, raw_post("/book?rev=0", Some(&a), BASE, js, br#"{"n":2}"#)).await.status, StatusCode::CONFLICT);
+    for bad in [&b"[1]"[..], b"{", b"", b"\xff"] {
+        assert_eq!(send(&t, raw_post("/book?rev=1", Some(&a), BASE, js, bad)).await.status, StatusCode::BAD_REQUEST);
+    }
+    assert_eq!(send(&t, get("/book", Some(&a))).await.body, r#"{"rev":1,"book":{"n":1}}"#);
+    for mime in ["text/html", "image/gif", ""] {
+        assert_eq!(send(&t, raw_post("/book/img", Some(&a), BASE, mime, b"x")).await.status, StatusCode::BAD_REQUEST, "{mime}");
+    }
+    let big = vec![b'x'; 2 * 1024 * 1024 + 256 * 1024 + 1];
+    assert_eq!(send(&t, raw_post("/book/img", Some(&a), BASE, "image/png", &big)).await.status, StatusCode::PAYLOAD_TOO_LARGE);
+    // the room for pictures is limited
+    let id = t.db.user_by_name("alice").unwrap().unwrap().id;
+    let mut n = 0u8;
+    while t.db.add_book_img(id, "image/png", &vec![n; 2 * 1024 * 1024]).unwrap().is_some() { n += 1 }
+    assert_eq!(n, 20);
+    assert_eq!(send(&t, raw_post("/book/img", Some(&a), BASE, "image/png", b"one more")).await.status, StatusCode::INSUFFICIENT_STORAGE);
+}
+
+#[tokio::test]
+async fn guide_shows_until_it_is_closed_once() {
+    let t = setup();
+    let (a, b) = (signup(&t, "alice").await, signup(&t, "bob").await);
+    for c in [&a, &b] {
+        assert_eq!(send(&t, form("/legs", Some(c), &leg_form("ANA"))).await.status, StatusCode::SEE_OTHER);
+        assert!(send(&t, get("/", Some(c))).await.body.contains("/static/guide.js"));
+    }
+    // looking does not count as closing; not from another site or without a login either
+    assert_eq!(send(&t, raw_post("/guide", None, BASE, "text/plain", b"")).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(send(&t, raw_post("/guide", Some(&a), "https://evil.example", "text/plain", b"")).await.status, StatusCode::NOT_FOUND);
+    assert!(send(&t, get("/", Some(&a))).await.body.contains("/static/guide.js"));
+    assert_eq!(send(&t, raw_post("/guide", Some(&a), BASE, "text/plain", b"")).await.status, StatusCode::NO_CONTENT);
+    let r = send(&t, get("/", Some(&a))).await;
+    assert!(!r.body.contains("guide.js") && r.body.contains("Log out"));
+    assert!(send(&t, get("/", Some(&b))).await.body.contains("/static/guide.js"), "bob has his own");
+    let tok = make_share(&t, &b).await;
+    assert!(!send(&t, get(&format!("/s/{tok}/"), None)).await.body.contains("guide.js"), "never on a shared page");
+    assert!(send(&t, get("/static/guide.js", None)).await.body.contains("showModal"));
+}

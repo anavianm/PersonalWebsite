@@ -637,7 +637,7 @@ body.pixel .canopy { background: linear-gradient(var(--canopy) 0 18px, transpare
 
 /* estimated (reconstructed) flights */
 .badge.est { color: var(--muted); border-style: dotted; font-weight: 500; }
-.leg b { min-width: 0; overflow-wrap: anywhere; }
+.leg b { min-width: 0; overflow-wrap: anywhere; } .leg b:not(:has(small)) { white-space: nowrap; }
 .leg small.est { display: block; font-size: 10.5px; line-height: 1.1; font-weight: 500; color: var(--muted); font-style: italic; }
 .est-note { margin: 4px 0 0; }
 .bay.special .plaque { border-left-style: double; border-left-width: 7px; }
@@ -828,3 +828,28 @@ body.pixel .pp-page h3 small, body.pixel .pp-no, body.pixel .pp-nav, body.pixel 
 body.pixel .pp-data h2 { font-size: 16px; }
 body.pixel .pp-data dd { font-size: 11px; line-height: 1.6; }
 body.pixel .pp-data dl > div:nth-child(-n+3) dd { font-size: 18px; }
+
+/* ---------- stamp book: a page in a frame, under the header and above the phone's tab bar ---------- */
+#view-stampbook, body:has(#tt-header) #view-stampbook { padding: 48px 0 0; overflow: hidden; }
+#view-stampbook iframe { display: block; width: 100%; height: 100%; border: 0; }
+.view-stamps #tt-header { display: none !important; }
+.view-stamps .filters, .view-stamps #filter-btn { visibility: hidden; }
+@media (max-width: 899px) { #view-stampbook, body:has(#tt-header) #view-stampbook { padding: 42px 0 calc(44px + env(safe-area-inset-bottom)); } }
+
+/* ---------- from a flight or ride to its passport stamp, and from a trip to its stamp book ---------- */
+.p-stamps { margin: 14px 0 4px; }
+.p-stamp { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #f4efe2; color: #1c2b4d; text-align: left; cursor: pointer; }
+.p-stamp .pp-stamp { flex: none; width: 112px; }
+.p-stamp .pp-stamp .ink { filter: none; }
+.p-stamp b, .p-stamp small { display: block; }
+.p-stamp:hover small { text-decoration: underline; }
+.book-link { display: inline-block; min-height: 44px; font: inherit; }
+.trip > .book-link { margin: -8px 0 0; }
+.pp-stamp.mark svg { animation: pp-mark .9s ease 2; }
+@keyframes pp-mark { 50% { transform: rotate(0deg) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .pp-stamp.mark svg { animation: none; } }
+body.pixel .p-stamp { border: 2px solid var(--line); border-radius: 0; }
+body.pixel .p-stamp b { font-size: 10px; } body.pixel .p-stamp small { font-size: 8px; line-height: 1.7; }
+/* the stamp book asked for the full page: the site's own bars go too */
+.book-full header.bar, .book-full .tabs, .book-full #tt-header { display: none !important; }
+.book-full #view-stampbook, .book-full:has(#tt-header) #view-stampbook { padding: 0; }
