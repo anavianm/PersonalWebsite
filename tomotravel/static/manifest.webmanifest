@@ -1,0 +1,11 @@
+{
+  "id": "/", "start_url": "/", "scope": "/", "display": "standalone",
+  "name": "tomotravel", "short_name": "tomotravel", "description": "Your flights, trips and stamp book.", "lang": "en",
+  "background_color": "#e9edf2", "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Stamp book", "url": "/#stampbook" }, { "name": "My data", "url": "/data" }]
+}

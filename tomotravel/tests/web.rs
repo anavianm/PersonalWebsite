@@ -983,3 +983,31 @@ async fn guide_shows_until_it_is_closed_once() {
     assert!(!send(&t, get(&format!("/s/{tok}/"), None)).await.body.contains("guide.js"), "never on a shared page");
     assert!(send(&t, get("/static/guide.js", None)).await.body.contains("showModal"));
 }
+
+#[tokio::test]
+async fn can_be_installed_as_an_app() {
+    let t = setup();
+    std::fs::write(t._dir.path().join("shell.html"), "<html><head><title>x</title></head><body><!--TT_HEADER--><p>SHELL</p></body></html>").unwrap();
+    let r = send(&t, get("/manifest.webmanifest", None)).await;
+    assert_eq!((r.status, r.headers[header::CONTENT_TYPE].to_str().unwrap()), (StatusCode::OK, "application/manifest+json"));
+    let m: serde_json::Value = serde_json::from_str(&r.body).unwrap();
+    assert_eq!((m["display"].as_str(), m["scope"].as_str(), m["start_url"].as_str()), (Some("standalone"), Some("/"), Some("/")));
+    let mut icons: Vec<&str> = m["icons"].as_array().unwrap().iter().map(|i| i["src"].as_str().unwrap()).collect();
+    icons.push("/static/icon-180.png");
+    for i in icons {
+        let r = send(&t, get(i, None)).await;
+        assert_eq!((r.status, r.headers[header::CONTENT_TYPE].to_str().unwrap()), (StatusCode::OK, "image/png"), "{i}");
+    }
+    // the login page, the forms pages and the map: all belong to the app
+    assert!(send(&t, get("/", None)).await.body.contains("rel=\"manifest\""));
+    let a = signup(&t, "alice").await;
+    let r = send(&t, get("/data", Some(&a))).await;
+    assert!(r.body.contains("rel=\"manifest\"") && r.body.contains("id=\"tt-app\"") && r.body.contains("/static/app.js"));
+    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap().unwrap();
+    let r = send(&t, get("/", Some(&a))).await;
+    assert!(r.body.find("rel=\"manifest\"").unwrap() < r.body.find("</head>").unwrap() && r.body.contains("id=\"tt-app\""));
+    // a shared page is not the visitor's app
+    let tok = make_share(&t, &a).await;
+    let r = send(&t, get(&format!("/s/{tok}/"), None)).await;
+    assert!(r.body.contains("SHELL") && !r.body.contains("manifest") && !r.body.contains("tt-app"));
+}
