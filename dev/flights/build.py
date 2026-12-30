@@ -6,9 +6,10 @@
 Writes:
   flights/index.html  page code + vendored libraries, no personal data (committed)
   --public OUT.html   shell only (no sprites, no private liveries) for the tomotravel server
-  flights/data.json   legs and trips from flights.csv + trips.json (git-ignored; upload with scp)
+  flights/data.json   legs and trips from flights.csv + trips.json (git-ignored; upload with scp). The site is PUBLIC:
+                      upcoming travel and trips still under way are left out (past_only), so nobody can read when the user is away
 """
-import base64, csv, hashlib, json, math, pathlib, sys
+import base64, csv, datetime, hashlib, json, math, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "flights"
@@ -70,6 +71,26 @@ def build_data():
     return out
 
 
+def past_only(data, today=None):
+    """data without any travel still marked upcoming or dated after today, nor the trips, airports, stations and paths
+    only that travel uses. A leg stays hidden until its status is changed in the CSV, even once its date has passed.
+    A trip with any hidden leg is hidden whole: an outbound flight without its return says "away right now"."""
+    today = today or datetime.date.today().isoformat()
+    ok = lambda x: x["status"].strip().lower() != "upcoming" and x["date"] <= today
+    under_way = {i for t in data["trips"] if not all(ok(data["legs"][i]) for i in t["legs"]) for i in t["legs"]}
+    keep = [i for i, l in enumerate(data["legs"]) if ok(l) and i not in under_way]
+    new = {old: i for i, old in enumerate(keep)}
+    trips = [{**t, "legs": [new[i] for i in t["legs"] if i in new]} for t in data["trips"]]
+    out = {**data, "legs": [data["legs"][i] for i in keep], "trips": [t for t in trips if t["legs"]],
+           "rides": [r for r in data["rides"] if ok(r)]}
+    for table, rows in (("airports", out["legs"]), ("stations", out["rides"])):
+        used = {c for r in rows for c in (r["from"], r["to"])}
+        out[table] = {c: v for c, v in data[table].items() if c in used}
+    used = {r.get("path") for r in out["rides"]} | {ln.get("path") for s in data.get("metros", []) for ln in s["lines"]}
+    out["paths"] = {k: v for k, v in data["paths"].items() if k in used}
+    return out
+
+
 def build_ground():
     """Trains and buses from the git-ignored ground.csv + stations.json (both optional)."""
     gp, sp = HERE / "ground.csv", HERE / "stations.json"
@@ -98,7 +119,8 @@ def build_ground():
             r["path"] = k
             r["track_miles"] = round(sum(_hav_mi(p, q) for p, q in zip(allp[k], allp[k][1:])))
     used = {c for r in rides for c in (r["from"], r["to"])}
-    stations = {c: {"lat": st[c][0], "lon": st[c][1], "name": st[c][2], "country": st[c][3]} for c in sorted(used)}
+    stations = {c: {"lat": st[c][0], "lon": st[c][1], "name": st[c][2], "country": st[c][3],
+                    **({"city": st[c][4]} if len(st[c]) > 4 else {})} for c in sorted(used)}  # city: its passport stamp
     return rides, stations, paths
 
 
@@ -206,7 +228,9 @@ def _read_json(f):
     return json.loads(f.read_text())
 
 
-def build_page(baked=True, private_liveries=True):
+def build_page(baked=True, private_liveries=True, pairs=None):
+    """pairs: bake in only these sprites (the cache may also hold types only upcoming flights use)."""
+    cache = {k: v for k, v in sprite_cache().items() if pairs is None or k in pairs} if baked else {}
     v = HERE / "vendor"
     css = font_face() + (HERE / "app.css").read_text()
     assert "</style" not in css.lower(), "CSS contains </style"
@@ -222,7 +246,7 @@ def build_page(baked=True, private_liveries=True):
                              if (HERE / "aircraft" / "liveries.json").exists() else ""),
         "/*__PLANE__*/": (HERE / "aircraft" / "plane.js").read_text() if (HERE / "aircraft" / "plane.js").exists() else "",
         "/*__SPRITE__*/": (HERE / "aircraft" / "sprite.js").read_text() if (HERE / "aircraft" / "sprite.js").exists() else "",
-        "/*__SPRITES__*/": "window.SPRITE_CACHE=" + js_json(sprite_cache() if baked else {}, separators=(",", ":")) + ";",
+        "/*__SPRITES__*/": "window.SPRITE_CACHE=" + js_json(cache, separators=(",", ":")) + ";",
         # trains/buses sprites (window.TrainSprite); optional, and not part of the baked plane cache or its hash
         "/*__TRAINSPRITE__*/": (HERE / "trains" / "trainsprite.js").read_text() if (HERE / "trains" / "trainsprite.js").exists() else "",
         # public specs per train / bus type (trains/vehicles.json), shown in the ride panel and Stats
@@ -244,7 +268,7 @@ def build_page(baked=True, private_liveries=True):
 if __name__ == "__main__":
     if sys.argv[1:] == ["--missing-sprites"]:  # keys tools/bake_sprites.py must render (all of them when the hash changed)
         have = sprite_cache()
-        print(json.dumps({"hash": sprite_hash(), "keys": [k for k in sprite_pairs(build_data()) if k not in have]}))
+        print(json.dumps({"hash": sprite_hash(), "keys": [k for k in sprite_pairs(past_only(build_data())) if k not in have]}))
         sys.exit(0)
     if sys.argv[1:2] == ["--merge-sprites"]:  # merge a bake result into sprites.json
         new = json.loads(pathlib.Path(sys.argv[2]).read_text())
@@ -268,9 +292,9 @@ if __name__ == "__main__":
         pathlib.Path(sys.argv[2]).write_text(html)
         sys.exit(0)
     OUT.mkdir(exist_ok=True)
-    (OUT / "index.html").write_text(build_page())
-    if (HERE / "flights.csv").exists():
-        data = build_data()
+    data = past_only(build_data()) if (HERE / "flights.csv").exists() else None
+    (OUT / "index.html").write_text(build_page(pairs=set(sprite_pairs(data)) if data else None))
+    if data:
         (OUT / "data.json").write_text(json.dumps(data, separators=(",", ":")))
         print(f"data.json: {len(data['legs'])} legs, {len(data['trips'])} trips, {len(data['rides'])} rides")
         have = sprite_cache()

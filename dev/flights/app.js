@@ -1589,6 +1589,8 @@
     Object.keys(years).sort().reverse().forEach(function (y) { $('#f-year').appendChild(new Option(y, y)); });
     var byCount = dict(); legs.forEach(function (l) { byCount[l.airline] = (byCount[l.airline] || 0) + 1; });
     airlines.slice().sort().forEach(function (a) { $('#f-airline').appendChild(new Option(a, a)); });
+    // no upcoming travel in the data (the public page never has any): nothing to choose
+    $('#f-status').hidden = !legs.concat(D.rides || []).some(function (l) { return l.status === 'upcoming'; });
     document.querySelectorAll('#f-status button').forEach(function (b) {
       b.onclick = function () {
         F.status = b.dataset.v;
@@ -1623,10 +1625,11 @@
   }
 
   // ---------- views ----------
-  var PAGES = ['trips', 'stats', 'hangar', 'railyard', 'busdepot'], DEPOTS = { hangar: 'Hangar', railyard: 'Rail yard', busdepot: 'Bus depot' };
+  var PAGES = ['trips', 'stats', 'passport', 'hangar', 'railyard', 'busdepot'], DEPOTS = { hangar: 'Hangar', railyard: 'Rail yard', busdepot: 'Bus depot' };
   function renderPage() {
     if (view === 'trips') renderTrips();
     if (view === 'stats') renderStats();
+    if (view === 'passport') renderPassport();
     if (view === 'hangar') renderHangar();
     if (view === 'railyard') renderYard();
     if (view === 'busdepot') renderDepot();
@@ -1945,6 +1948,252 @@
   }
 
   // the hangar page: one parking stand per airline x type flown, all at the same scale
+  // ---------- passport: one ink stamp per city, in a booklet that turns its pages ----------
+  // airports whose own "city" is a suburb or an airport name -> the city they serve (public facts, any airport)
+  var AP_CITY = dict();
+  ('New York:JFK LGA EWR|Tokyo:HND NRT|Osaka:KIX ITM|Sapporo:CTS OKD|Nagoya:NGO NKM|Seoul:ICN GMP|Taipei:TPE TSA|Chicago:ORD MDW|Washington:DCA IAD|' +
+    'London:LHR LGW STN LTN LCY SEN|Paris:CDG ORY BVA|Milan:MXP LIN BGY|Rome:FCO CIA|Moscow:SVO DME VKO ZIA|Istanbul:IST SAW|Dubai:DXB DWC|' +
+    'Shanghai:PVG SHA|Beijing:PEK PKX|Bangkok:BKK DMK|Jakarta:CGK HLP|Kuala Lumpur:KUL SZB|Dallas:DFW DAL|Houston:IAH HOU|Seattle:SEA PAE|' +
+    'Toronto:YYZ YTZ|Montreal:YUL|São Paulo:GRU CGH VCP|Rio de Janeiro:GIG SDU|Buenos Aires:EZE AEP|Mexico City:MEX NLU|Honolulu:HNL|Kona:KOA|' +
+    'Stockholm:ARN BMA|Oslo:OSL|Cincinnati:CVG|Manila:MNL|Tel Aviv:TLV|Zurich:ZRH').split('|').forEach(function (x) {
+    var q = x.split(':'); q[1].split(' ').forEach(function (c) { AP_CITY[c] = q[0]; });
+  });
+  function placeOf(code, ground) {
+    var s = ground ? st(code) : ap(code);
+    var name = ground ? s.city || s.name : AP_CITY[code] || String(s.city || code).replace(/\s*\(.*$/, '').replace(/,.*$/, '');
+    return { name: String(name), country: String(s.country || ''), lat: +s.lat, lon: +s.lon };
+  }
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { /* old browser: show the code */ }
+  function countryName(c) {
+    if (c === 'HK') return 'Hong Kong';
+    if (c === 'MO') return 'Macau';
+    try { return regionNames && /^[A-Z]{2}$/.test(c) ? regionNames.of(c) : c; } catch (e) { return c; }
+  }
+  function nextDay(d) { return new Date(Date.parse(d + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10); }
+  // the cities the current filters leave: {name, country, n arrivals, first, last, est, by: {plane, train, bus, metro}, transit}.
+  // A stop between two flights is a connection, not a visit: the next flight leaves on the same day (or the day after a
+  // long flight, which can land a day later) and does not go back where the first one came from.
+  // Data has departure dates only, so stamps show months.
+  function passportCities() {
+    var m = dict(), past = function (x) { return x.status !== 'upcoming'; };
+    var at = function (p) {
+      var k = p.name.toLowerCase() + '|' + p.country;
+      return m[k] || (m[k] = { name: p.name, country: p.country, lat: p.lat, lon: p.lon, n: 0, first: null, last: null, est: false, by: dict(), stay: false, conn: 0 });
+    };
+    var seen = function (c, x, kind) {
+      c.stay = true; c.by[kind] = 1;
+      if (!c.first || x.date < c.first) { c.first = x.date; c.est = !!x.est; }
+      if (!c.last || x.date > c.last) c.last = x.date;
+    };
+    var all = legs.filter(past), from = dict(), through = new Set(), onward = new Set();
+    all.forEach(function (l) { var k = at0(l.from) + '|' + l.date; (from[k] = from[k] || []).push(l); });
+    function at0(code) { var p = placeOf(code); return p.name.toLowerCase() + '|' + p.country; }
+    all.forEach(function (l) {
+      var here = at0(l.to), back = at0(l.from), next = from[here + '|' + l.date] || [];
+      if (l.miles >= 2500) next = next.concat(from[here + '|' + nextDay(l.date)] || []);
+      next.forEach(function (b) { if (b !== l && at0(b.to) !== back) { through.add(l); onward.add(b); } });
+    });
+    filtered().filter(past).forEach(function (l) {
+      var a = at(placeOf(l.from)), b = at(placeOf(l.to));
+      if (!onward.has(l)) seen(a, l, 'plane');
+      if (through.has(l)) { b.conn++; if (!b.connDate || l.date < b.connDate) { b.connDate = l.date; b.connEst = !!l.est; } }
+      else { seen(b, l, 'plane'); if (a !== b) b.n++; }
+    });
+    ridesFiltered().filter(past).forEach(function (r) {
+      var a = at(placeOf(r.from, true)), b = at(placeOf(r.to, true)), kind = isBus(r) ? 'bus' : 'train';
+      seen(a, r, kind); seen(b, r, kind); if (a !== b) b.n++;
+    });
+    // metros have no dates, so they only count when nothing is filtered
+    if (F.status !== 'upcoming' && F.year === 'all' && F.airline === 'all') D.metros.forEach(function (sy) {
+      var c = at({ name: sy.city, country: sy.country, lat: NaN, lon: NaN }); c.stay = true; c.by.metro = 1;
+    });
+    return Object.keys(m).map(function (k) {
+      var c = m[k];
+      c.transit = !c.stay;
+      if (c.transit) { c.first = c.connDate; c.est = c.connEst; c.by.plane = 1; }
+      return c;
+    });
+  }
+
+  var INKS = ['#1f3f8f', '#a3262e', '#1d6b47', '#5b2f83', '#0f6674', '#8a4a12'];
+  var STAMP_SHAPES = [ // outline at scale s, and the text width it leaves
+    { w: 102, d: function (s) { return '<circle r="' + 66 * s + '"/>'; } },
+    { w: 156, d: function (s) { var w = 88 * s, h = 58 * s; return '<rect x="' + -w + '" y="' + -h + '" width="' + 2 * w + '" height="' + 2 * h + '" rx="6"/>'; } },
+    { w: 146, d: function (s) { return '<ellipse rx="' + 94 * s + '" ry="' + 64 * s + '"/>'; } },
+    { w: 146, d: function (s) { return poly([[-94, 0], [-62, -60], [62, -60], [94, 0], [62, 60], [-62, 60]], s); } },
+    { w: 154, d: function (s) { return poly([[-90, -38], [-70, -58], [70, -58], [90, -38], [90, 38], [70, 58], [-70, 58], [-90, 38]], s); } }
+  ];
+  function poly(ps, s) { return '<polygon points="' + ps.map(function (p) { return p[0] * s + ',' + p[1] * s; }).join(' ') + '"/>'; }
+  var STAMP_ICONS = {
+    plane: '<path d="M0-8 1.5-2.5 8 1.5v2L1.5 1.8 1 5.5l2 1.6V8.5L0 7.6-3 8.5V7.1l2-1.6-.5-3.7L-8 3.5v-2l6.5-4z"/>',
+    train: '<path fill-rule="evenodd" d="M-5-7h10v11l2 4H5L4 6h-8l-1 2h-2l2-4zM-3-5v4h6v-4zM-3 1v2h2V1zM1 1v2h2V1z"/>',
+    bus: '<path fill-rule="evenodd" d="M-7-6H7V5H5v3H2V5h-4v3h-3V5h-2zM-5-4v4h4v-4zM1-4v4h4v-4z"/>',
+    metro: '<path fill-rule="evenodd" d="M0-8a8 8 0 1 1 0 16A8 8 0 1 1 0-8zM-4.5 4.5h2v-5L0 3l2.500-3.500v5h2v-9h-2L0-.8-2.500-4.500h-2z"/>'
+  };
+  function strHash(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function stampSvg(c, i) {
+    var hc = strHash(c.country), h = strHash(c.name + c.country), S = STAMP_SHAPES[(hc + i) % STAMP_SHAPES.length];
+    var ink = c.transit ? '#5d6066' : INKS[(hc + i) % INKS.length], rot = h % 15 - 7;
+    var fit = function (t, max, w) { return Math.min(max, w / (Math.max(1, t.length) * 0.66)); };
+    var lines = [c.name], size = fit(c.name, 25, S.w);
+    if (size < 17 && /[ -]/.test(c.name)) { // a long name takes two lines, split near the middle
+      var mid = c.name.length / 2, cut = -1;
+      for (var j = 1; j < c.name.length - 1; j++) if (/[ -]/.test(c.name[j]) && (cut < 0 || Math.abs(j - mid) < Math.abs(cut - mid))) cut = j;
+      if (cut > 0) { lines = [c.name.slice(0, cut + 1).trim(), c.name.slice(cut + 1)]; size = Math.min(19, fit(lines[0], 19, S.w), fit(lines[1], 19, S.w)); }
+    }
+    var cn = c.transit ? 'Transit · ' + c.country : countryName(c.country), date = c.first ? (c.est ? 'c. ' : '') + monthOf(c.first) : 'Metro';
+    var kinds = ['plane', 'train', 'bus', 'metro'].filter(function (k) { return c.by[k]; }), cnt = c.n > 1 ? '×' + c.n : '';
+    var span = kinds.length * 19 + (cnt ? cnt.length * 7 + 2 : 0), x = -span / 2 + 9, sq = Math.min(1, S.w * 0.72 / span);
+    var out = '<g fill="none" stroke="currentColor"><g stroke-width="3"' + (c.transit ? ' stroke-dasharray="8 5"' : '') + '>' + S.d(1) + '</g>' + (c.transit ? '' : '<g stroke-width="1">' + S.d(0.925) + '</g>') + '</g><g fill="currentColor" text-anchor="middle">';
+    out += '<text class="s-cn" y="-31" font-size="' + fit(cn, 10.5, S.w * 0.82).toFixed(1) + '">' + esc(cn.toUpperCase()) + '</text>';
+    lines.forEach(function (t, k) { out += '<text class="s-city" y="' + (lines.length > 1 ? -9 + k * size * 1.02 : size * 0.3 - 3).toFixed(1) + '" font-size="' + size.toFixed(1) + '">' + esc(t.toUpperCase()) + '</text>'; });
+    out += '<text class="s-date" y="28" font-size="12.5">' + date.toUpperCase() + '</text>';
+    out += '<g transform="translate(0 42) scale(' + sq.toFixed(2) + ')">';
+    kinds.forEach(function (k) { out += '<g transform="translate(' + x + ' 0) scale(.8)">' + STAMP_ICONS[k] + '</g>'; x += 19; });
+    if (cnt) out += '<text class="s-date" x="' + (x - 7) + '" y="4" font-size="11.5" text-anchor="start">' + cnt + '</text>';
+    out += '</g>';
+    return '<svg viewBox="-102 -72 204 144" aria-hidden="true" style="color:' + ink + ';transform:rotate(' + rot + 'deg)"><g class="ink">' + out + '</g></g></svg>';
+  }
+  function stampEl(c, i) {
+    var how = { plane: 'plane', train: 'train', bus: 'bus', metro: 'metro' }, b = el('button', 'pp-stamp' + (c.transit ? ' transit' : ''), stampSvg(c, i));
+    var by = Object.keys(how).filter(function (k) { return c.by[k]; }).join(', ');
+    var facts = c.transit ? [plural(c.conn, 'connection', 'connections') + ' only'] : [c.n ? plural(c.n, 'arrival', 'arrivals') : '', 'by ' + by];
+    if (c.first) facts.push((c.last && monthOf(c.last) !== monthOf(c.first) ? 'first ' : '') + (c.est ? 'c. ' : '') + monthOf(c.first));
+    if (c.last && monthOf(c.last) !== monthOf(c.first)) facts.push('last ' + monthOf(c.last));
+    facts = facts.filter(Boolean);
+    b.type = 'button'; b.dataset.city = c.name;
+    b.setAttribute('data-tip', '<b>' + esc(c.name) + '</b><span class="mut">' + esc(countryName(c.country)) + '</span><br>' + facts.join('<br>'));
+    b.setAttribute('aria-label', c.name + ', ' + countryName(c.country) + ': ' + facts.join(', ') + '. Show on the globe');
+    b.onclick = function () {
+      location.hash = 'globe'; setView('globe');
+      if (renderer && !flat && isFinite(c.lat) && isFinite(c.lon)) { flyTo(c.lat, c.lon, 1.6); setTimeout(rescaleArcsSoon, reduceMotion ? 0 : 1150); }
+    };
+    return b;
+  }
+
+  var pp = { i: 0, pages: [], per: 2, turn: null, key: '' };
+  function ppPer() { return innerWidth < 760 ? 1 : 2; }
+  function renderPassport() {
+    var box = $('#view-passport'), cs = passportCities(), stay = cs.filter(function (c) { return !c.transit; });
+    if (pp.turn) { pp.turn.onfinish = null; pp.turn.cancel(); pp.turn = null; }
+    if (!cs.length) { box.innerHTML = '<div class="wrap"><p class="empty">' + (F.status === 'upcoming' ? 'No stamps yet: upcoming trips are stamped once taken.' : 'No stamps match the filters.') + '</p></div>'; return; }
+    var byDate = function (a, b) { return (a.first || '9999') < (b.first || '9999') ? -1 : (a.first || '9999') > (b.first || '9999') ? 1 : 0; };
+    var m = dict(), groups = [];
+    cs.forEach(function (c) { if (!m[c.country]) { m[c.country] = { country: c.country, cities: [] }; groups.push(m[c.country]); } m[c.country].cities.push(c); });
+    groups.forEach(function (g) {
+      g.cities.sort(function (a, b) { return a.transit - b.transit || byDate(a, b); });
+      g.transit = g.cities[0].transit;
+    });
+    groups.sort(function (a, b) { return a.transit - b.transit || byDate(a.cities[0], b.cities[0]); });
+
+    // stamp pages: 3 rows of 2 to a page; short country groups share one (a heading takes 0.3 of a row)
+    var pages = [ppDataPage(stay, cs, groups, byDate)], cur = null, room = 0;
+    groups.forEach(function (g) {
+      for (var i = 0; i < g.cities.length; i += 6) {
+        var part = g.cities.slice(i, i + 6), need = Math.ceil(part.length / 2) + 0.3;
+        if (!cur || need > room + 1e-6) { cur = el('section', 'pp-page'); pages.push(cur); room = 3.7; }
+        if (!i) g.page = pages.length - 1;
+        room -= need;
+        cur.appendChild(el('h3', null, '<span>' + esc(countryName(g.country)) + '</span>' + (i ? '<small>continued</small>' : '')));
+        var grid = el('div', 'pp-grid' + (part.length === 1 ? ' one' : ''));
+        part.forEach(function (c, k) { grid.appendChild(stampEl(c, i + k)); });
+        cur.appendChild(grid);
+      }
+    });
+    pp.per = ppPer();
+    if (pp.per === 2 && pages.length % 2) pages.push(el('section', 'pp-page blank', '<p>Room for more stamps</p>'));
+    pages.forEach(function (p, i) { p.appendChild(el('span', 'pp-no', String(i + 1))); });
+    pp.pages = pages;
+    var key = F.status + '|' + F.year + '|' + F.airline; // other filters: back to the first page
+    if (key !== pp.key) { pp.i = 0; pp.key = key; }
+    pp.i = Math.min(pp.i, pages.length - 1); pp.i -= pp.i % pp.per;
+
+    var wrap = el('div', 'wrap pp-wrap');
+    // rough, unevenly inked edges for the stamps
+    wrap.innerHTML = '<svg class="pp-defs" aria-hidden="true"><filter id="pp-ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="n"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -1.7 0 0 1.75" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>' +
+      '<div class="pp-jump" role="group" aria-label="Go to a country"></div><div class="pp-book" role="group" aria-label="Passport"></div>' +
+      '<div class="pp-nav"><button class="icon-btn" id="pp-prev" type="button">‹ Back</button><span id="pp-at" aria-live="polite"></span><button class="icon-btn" id="pp-next" type="button">Next ›</button></div>';
+    groups.forEach(function (g) {
+      var b = el('button', 'chip', esc(countryName(g.country)) + ' <span class="mut">' + g.cities.length + '</span>');
+      b.type = 'button'; b.onclick = function () { ppGo(g.page); };
+      wrap.querySelector('.pp-jump').appendChild(b);
+    });
+    box.innerHTML = ''; box.appendChild(wrap);
+    $('#pp-prev').onclick = function () { ppGo(pp.i - pp.per); };
+    $('#pp-next').onclick = function () { ppGo(pp.i + pp.per); };
+    var x0 = null, y0 = 0, bk = wrap.querySelector('.pp-book');
+    bk.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+    bk.addEventListener('touchend', function (e) {
+      if (x0 == null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) ppGo(pp.i + (dx < 0 ? pp.per : -pp.per));
+    });
+    ppShow();
+  }
+  // the first page: the recap
+  function ppDataPage(stay, cs, groups, byDate) {
+    var dated = stay.filter(function (c) { return c.first; }).sort(byDate), top = stay.slice().sort(function (a, b) { return b.n - a.n; })[0];
+    var nC = groups.filter(function (g) { return !g.transit; }).length, lay = cs.length - stay.length;
+    var rows = [['Cities', stay.length], ['Countries', nC], ['Arrivals', fmt(stay.reduce(function (s, c) { return s + c.n; }, 0))]];
+    if (dated.length) {
+      var a = dated[0], z = dated[dated.length - 1];
+      rows.push(['First stamp', esc(a.name) + '<small>' + (a.est ? 'c. ' : '') + monthOf(a.first) + '</small>']);
+      if (z !== a) rows.push(['Newest city', esc(z.name) + '<small>' + (z.est ? 'c. ' : '') + monthOf(z.first) + '</small>']);
+    }
+    if (top && top.n > 1) rows.push(['Most visited', esc(top.name) + '<small>' + top.n + ' arrivals</small>']);
+    if (lay) rows.push(['Transit only', plural(lay, 'city', 'cities')]);
+    var mrz = function (s) { return esc((s.toUpperCase().replace(/[^A-Z0-9<]/g, '<') + new Array(37).join('<')).slice(0, 36)); };
+    var codes = groups.filter(function (g) { return !g.transit; }).map(function (g) { return g.country; }).join('<');
+    return el('section', 'pp-page pp-data',
+      '<header><svg viewBox="-20 -20 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle r="17"/><ellipse rx="7.500" ry="17"/><path d="M-17 0H17M-14.500-9h29M-14.500 9h29M0-17V17"/></g></svg>' +
+      '<div><h2>Passport</h2><p>' + (F.year === 'all' ? 'Every city so far' : 'The cities of ' + esc(F.year)) + (F.airline === 'all' ? '' : ', flying ' + esc(F.airline)) + '</p></div></header>' +
+      '<dl>' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>' +
+      '<p class="pp-mrz" aria-hidden="true">' + mrz('P<TRAVEL<<' + codes) + '<br>' + mrz(stay.length + 'CITIES<' + nC + 'COUNTRIES') + '</p>');
+  }
+  function ppSide(p, side) { p.classList.remove('l', 'r'); p.classList.add(side); return p; }
+  function ppAt() { // buttons and page numbers
+    var n = pp.pages.length, last = Math.min(pp.i + pp.per, n);
+    $('#pp-prev').disabled = pp.i <= 0; $('#pp-next').disabled = last >= n;
+    $('#pp-at').textContent = (last - pp.i > 1 ? 'Pages ' + (pp.i + 1) + '–' + last : 'Page ' + last) + ' of ' + n;
+  }
+  function ppShow() {
+    var bk = document.querySelector('.pp-book'); if (!bk) return;
+    bk.innerHTML = ''; bk.classList.toggle('single', pp.per === 1);
+    for (var k = 0; k < pp.per; k++) bk.appendChild(ppSide(pp.pages[pp.i + k], k ? 'r' : pp.per === 1 ? 'r' : 'l'));
+    ppAt();
+  }
+  // turn to the spread that holds page i: one leaf swings over, its back showing the page it reveals
+  function ppGo(i) {
+    if (pp.turn) pp.turn.finish();
+    i = Math.max(0, Math.min(pp.pages.length - 1, i)); i -= i % pp.per;
+    if (i === pp.i) return;
+    var fwd = i > pp.i, old = pp.i, bk = document.querySelector('.pp-book');
+    hideTip();
+    pp.i = i;
+    if (reduceMotion || !bk.animate) { ppShow(); return; }
+    var P = pp.pages, leaf = el('div', 'pp-leaf ' + (pp.per === 1 ? 'full' : fwd ? 'r' : 'l')), face = function (p, side, cls) { var f = el('div', 'pp-face ' + cls); f.appendChild(ppSide(p, side)); leaf.appendChild(f); };
+    bk.innerHTML = ''; leaf.inert = true;
+    if (pp.per === 1) {
+      bk.appendChild(ppSide(P[fwd ? i : old], 'r')); face(P[fwd ? old : i], 'r', 'front');
+    } else {
+      bk.appendChild(ppSide(P[fwd ? old : i], 'l')); bk.appendChild(ppSide(P[(fwd ? i : old) + 1], 'r'));
+      face(P[fwd ? old + 1 : old], fwd ? 'r' : 'l', 'front'); face(P[fwd ? i : i + 1], fwd ? 'l' : 'r', 'back');
+    }
+    bk.appendChild(leaf); ppAt();
+    var rot = function (d) { return { transform: 'rotateY(' + d + 'deg)' }; };
+    var t = leaf.animate(pp.per === 1 ? (fwd ? [rot(0), rot(-120)] : [rot(-120), rot(0)]) : [rot(0), rot(fwd ? -180 : 180)], { duration: pp.per === 1 ? 420 : 650, easing: 'cubic-bezier(.45,.05,.35,1)' });
+    pp.turn = t;
+    t.onfinish = function () { if (pp.turn === t) { pp.turn = null; ppShow(); } };
+  }
+  addEventListener('keydown', function (e) {
+    if (view !== 'passport' || !pp.pages.length || !document.querySelector('.pp-book') || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.closest('#dd')) return;
+    if (e.key === 'ArrowRight') ppGo(pp.i + pp.per); else if (e.key === 'ArrowLeft') ppGo(pp.i - pp.per); else return;
+    e.preventDefault();
+  });
+  addEventListener('resize', function () { if (view === 'passport' && ppPer() !== pp.per) renderPassport(); });
+
   function renderHangar() {
     var box = $('#view-hangar'), ls = filtered().filter(function (l) { return l.aircraft !== 'Unknown'; }), wrap = el('div', 'wrap');
     if (!ls.length) { box.innerHTML = '<div class="wrap"><p class="empty">No flights match the filters.</p></div>'; return; }
