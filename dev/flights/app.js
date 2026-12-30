@@ -1979,7 +1979,7 @@
     var m = dict(), past = function (x) { return x.status !== 'upcoming'; };
     var at = function (p) {
       var k = p.name.toLowerCase() + '|' + p.country;
-      return m[k] || (m[k] = { name: p.name, country: p.country, lat: p.lat, lon: p.lon, n: 0, first: null, last: null, est: false, by: dict(), stay: false, conn: 0 });
+      return m[k] || (m[k] = { name: p.name, country: p.country, lat: p.lat, lon: p.lon, n: 0, first: null, last: null, est: false, by: dict(), ap: dict(), stay: false, conn: 0 });
     };
     var seen = function (c, x, kind) {
       c.stay = true; c.by[kind] = 1;
@@ -1996,6 +1996,7 @@
     });
     filtered().filter(past).forEach(function (l) {
       var a = at(placeOf(l.from)), b = at(placeOf(l.to));
+      a.ap[l.from] = (a.ap[l.from] || 0) + 1; b.ap[l.to] = (b.ap[l.to] || 0) + 1;
       if (!onward.has(l)) seen(a, l, 'plane');
       if (through.has(l)) { b.conn++; if (!b.connDate || l.date < b.connDate) { b.connDate = l.date; b.connEst = !!l.est; } }
       else { seen(b, l, 'plane'); if (a !== b) b.n++; }
@@ -2011,6 +2012,7 @@
     return Object.keys(m).map(function (k) {
       var c = m[k];
       c.transit = !c.stay;
+      c.codes = Object.keys(c.ap).sort(function (a, b) { return c.ap[b] - c.ap[a]; }); // airports used there, most used first
       if (c.transit) { c.first = c.connDate; c.est = c.connEst; c.by.plane = 1; }
       return c;
     });
@@ -2042,12 +2044,14 @@
       for (var j = 1; j < c.name.length - 1; j++) if (/[ -]/.test(c.name[j]) && (cut < 0 || Math.abs(j - mid) < Math.abs(cut - mid))) cut = j;
       if (cut > 0) { lines = [c.name.slice(0, cut + 1).trim(), c.name.slice(cut + 1)]; size = Math.min(19, fit(lines[0], 19, S.w), fit(lines[1], 19, S.w)); }
     }
+    var codes = c.codes.slice(0, 4).join(' ');
     var cn = c.transit ? 'Transit · ' + c.country : countryName(c.country), date = c.first ? (c.est ? 'c. ' : '') + monthOf(c.first) : 'Metro';
     var kinds = ['plane', 'train', 'bus', 'metro'].filter(function (k) { return c.by[k]; }), cnt = c.n > 1 ? '×' + c.n : '';
     var span = kinds.length * 19 + (cnt ? cnt.length * 7 + 2 : 0), x = -span / 2 + 9, sq = Math.min(1, S.w * 0.72 / span);
     var out = '<g fill="none" stroke="currentColor"><g stroke-width="3"' + (c.transit ? ' stroke-dasharray="8 5"' : '') + '>' + S.d(1) + '</g>' + (c.transit ? '' : '<g stroke-width="1">' + S.d(0.925) + '</g>') + '</g><g fill="currentColor" text-anchor="middle">';
-    out += '<text class="s-cn" y="-31" font-size="' + fit(cn, 10.5, S.w * 0.82).toFixed(1) + '">' + esc(cn.toUpperCase()) + '</text>';
-    lines.forEach(function (t, k) { out += '<text class="s-city" y="' + (lines.length > 1 ? -9 + k * size * 1.02 : size * 0.3 - 3).toFixed(1) + '" font-size="' + size.toFixed(1) + '">' + esc(t.toUpperCase()) + '</text>'; });
+    out += '<text class="s-cn" y="' + (codes ? -37 : -31) + '" font-size="' + fit(cn, 10.5, S.w * (codes ? 0.76 : 0.82)).toFixed(1) + '">' + esc(cn.toUpperCase()) + '</text>';
+    if (codes) out += '<text class="s-date s-ap" y="-22" font-size="' + fit(codes, 12.5, S.w * 0.9).toFixed(1) + '">' + esc(codes) + '</text>';
+    lines.forEach(function (t, k) { out += '<text class="s-city" y="' + (lines.length > 1 ? (codes ? -4 : -9) + k * size * 1.02 : size * 0.3 - (codes ? 1 : 3)).toFixed(1) + '" font-size="' + size.toFixed(1) + '">' + esc(t.toUpperCase()) + '</text>'; });
     out += '<text class="s-date" y="28" font-size="12.5">' + date.toUpperCase() + '</text>';
     out += '<g transform="translate(0 42) scale(' + sq.toFixed(2) + ')">';
     kinds.forEach(function (k) { out += '<g transform="translate(' + x + ' 0) scale(.8)">' + STAMP_ICONS[k] + '</g>'; x += 19; });
@@ -2059,6 +2063,7 @@
     var how = { plane: 'plane', train: 'train', bus: 'bus', metro: 'metro' }, b = el('button', 'pp-stamp' + (c.transit ? ' transit' : ''), stampSvg(c, i));
     var by = Object.keys(how).filter(function (k) { return c.by[k]; }).join(', ');
     var facts = c.transit ? [plural(c.conn, 'connection', 'connections') + ' only'] : [c.n ? plural(c.n, 'arrival', 'arrivals') : '', 'by ' + by];
+    if (c.codes.length) facts.push(c.codes.join(', '));
     if (c.first) facts.push((c.last && monthOf(c.last) !== monthOf(c.first) ? 'first ' : '') + (c.est ? 'c. ' : '') + monthOf(c.first));
     if (c.last && monthOf(c.last) !== monthOf(c.first)) facts.push('last ' + monthOf(c.last));
     facts = facts.filter(Boolean);

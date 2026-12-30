@@ -85,6 +85,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     pg, errs = opened(b, "all")
     head = pg.locator(".pp-data dl").inner_text()
+    codes = pg.locator(".pp-book .pp-stamp .s-ap").first.text_content()
     s = pg.evaluate(ALL_STAMPS)
     evil = A["SYR"][2]
     check("cities merged, upcoming left out", set(s) == {"New York", "Tokyo", "Fukuoka", "Seoul", "Boston", "Kyoto", "Rome", evil}, list(s))
@@ -92,6 +93,7 @@ with sync_playwright() as p:
     check("Seoul: transit stamp", "connection" in s.get("Seoul", ""), s.get("Seoul"))
     check("Boston: day trip and return count", "2 arrivals" in s.get("Boston", ""), s.get("Boston"))
     check("one-night return trip is a visit", "1 arrival" in s.get(evil, ""), s.get(evil))
+    check("airport codes used, on the stamp and in its label", "JFK, EWR" in s.get("New York", "") and "NRT, HND" in s.get("Tokyo", "").replace("HND, NRT", "NRT, HND") and "JFK EWR" in codes, [codes, s.get("Tokyo")])
     check("New York: estimated first date", "c. Jul 2010" in s.get("New York", ""), s.get("New York"))
     check("Rome: metro only, no date", "by metro" in s.get("Rome", "") and "20" not in s.get("Rome", ""), s.get("Rome"))
     check("recap: 7 cities, 3 countries", "Cities\n7" in head and "Countries\n3" in head, head)
