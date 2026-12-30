@@ -102,7 +102,7 @@ if [ $DRY = 1 ]; then
   echo "== smoke checks (not run in dry-run)"
   for p in / /data.json /s/notatoken/; do echo "+ curl -s -o /dev/null -w %{http_code} $U$p"; done
   echo "+ curl -sI $U/ | grep -i '^x-robots-tag: noindex'"
-  echo "+ curl -s -o /dev/null -w %{http_code} https://travel.maxwellanavian.com/   (expect 401; WARNING only, never a rollback)"
+  echo "+ curl -s -o /dev/null -w %{http_code} https://travel.maxwellanavian.com/   (expect 200; WARNING only, never a rollback)"
   [ $SHELL_ONLY = 1 ] || echo "+ (on failure: restore tomotravel.prev and restart, exit 1)"
   [ $SHELL_ONLY = 1 ] || echo "+ ssh pc 'ssh lightsail \"systemctl is-active tomotravel; free -m\"'"
   exit 0
@@ -120,8 +120,8 @@ check "/s/notatoken/" "$(code $U/s/notatoken/)" 404
 if curl -sI --max-time 15 $U/ | tr -d '\r' | grep -qi '^x-robots-tag: noindex'; then echo "ok   x-robots-tag: noindex"; else echo "FAIL x-robots-tag missing"; fail=1; fi
 # Max's own page is not ours to roll back for: a wrong answer there is a warning, never a failure
 tc=$(code https://travel.maxwellanavian.com/ || true)  # curl exits non-zero on no answer; set -e must not stop here
-if [ "$tc" = 401 ]; then echo "ok   travel.maxwellanavian.com (no auth): 401"
-else echo "WARNING travel.maxwellanavian.com (no auth): got $tc, want 401 (not tomotravel; no rollback)" >&2; fi
+if [ "$tc" = 200 ]; then echo "ok   travel.maxwellanavian.com: 200"
+else echo "WARNING travel.maxwellanavian.com: got $tc, want 200 (not tomotravel; no rollback)" >&2; fi
 if [ $SHELL_ONLY = 0 ]; then
   st=$(ssh pc 'ssh lightsail "systemctl is-active tomotravel"' || true)
   check "systemctl is-active tomotravel" "$st" active

@@ -18,6 +18,8 @@
     hanoi: svg(`<rect x="2" y="25" width="28" height="4" fill="#0b0b0b"/><rect x="3" y="26" width="26" height="2" fill="#a0652b"/><rect x="7" y="7" width="2" height="18" fill="#5a3a1a"/><rect x="15" y="7" width="2" height="18" fill="#5a3a1a"/><rect x="23" y="7" width="2" height="18" fill="#5a3a1a"/><rect x="2" y="21" width="12" height="4" fill="#0b0b0b"/><rect x="3" y="22" width="10" height="2" fill="#d43a2f"/><rect x="3" y="17" width="10" height="4" fill="#0b0b0b"/><rect x="4" y="18" width="8" height="2" fill="#f2c94c"/><rect x="19" y="21" width="10" height="4" fill="#0b0b0b"/><rect x="20" y="22" width="8" height="2" fill="#3fc46b"/><rect x="5" y="13" width="6" height="4" fill="#0b0b0b"/><rect x="6" y="14" width="4" height="2" fill="#2a7fd4"/>`),
     wallpaper: svg(`<rect x="3" y="5" width="26" height="22" fill="#0b0b0b"/><rect x="4" y="6" width="24" height="20" fill="#2a3a7a"/><rect x="18" y="9" width="4" height="4" fill="#ffd23f"/><rect x="4" y="19" width="24" height="7" fill="#3a8a4a"/><rect x="8" y="15" width="8" height="4" fill="#3a8a4a"/>`),
     shutdown: svg(`<rect x="7" y="7" width="18" height="18" fill="#0b0b0b"/><rect x="8" y="8" width="16" height="16" fill="#d43a2f"/><rect x="15" y="10" width="2" height="7" fill="#fff"/><rect x="11" y="13" width="2" height="7" fill="#fff"/><rect x="19" y="13" width="2" height="7" fill="#fff"/><rect x="12" y="20" width="8" height="2" fill="#fff"/>`),
+    // desktop shortcut to my travel map: a globe with a plane over it
+    "web-travel": svg(`<rect x="11" y="3" width="10" height="26" fill="#0b0b0b"/><rect x="7" y="5" width="18" height="22" fill="#0b0b0b"/><rect x="5" y="7" width="22" height="18" fill="#0b0b0b"/><rect x="3" y="11" width="26" height="10" fill="#0b0b0b"/><rect x="11" y="4" width="10" height="24" fill="#2a7fd4"/><rect x="7" y="6" width="18" height="20" fill="#2a7fd4"/><rect x="6" y="8" width="20" height="16" fill="#2a7fd4"/><rect x="4" y="11" width="24" height="10" fill="#2a7fd4"/><rect x="7" y="8" width="7" height="3" fill="#3fc46b"/><rect x="5" y="11" width="7" height="4" fill="#3fc46b"/><rect x="8" y="15" width="3" height="2" fill="#3fc46b"/><rect x="10" y="20" width="5" height="4" fill="#3fc46b"/><rect x="11" y="24" width="2" height="3" fill="#3fc46b"/><rect x="21" y="20" width="4" height="4" fill="#3fc46b"/><rect x="19" y="7" width="3" height="16" fill="#0b0b0b"/><rect x="12" y="12" width="17" height="5" fill="#0b0b0b"/><rect x="17" y="19" width="7" height="4" fill="#0b0b0b"/><rect x="20" y="8" width="1" height="14" fill="#fff"/><rect x="13" y="14" width="15" height="2" fill="#fff"/><rect x="17" y="13" width="7" height="2" fill="#fff"/><rect x="18" y="20" width="5" height="2" fill="#fff"/>`),
     // desktop shortcuts to my profiles (the tray keeps the small monochrome versions above)
     "web-github": svg(`<rect x="3" y="3" width="26" height="26" fill="#0b0b0b"/><rect x="4" y="4" width="24" height="24" fill="#24292f"/><g transform="translate(6 6) scale(1.25)"><path fill="#fff" d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0Z"/></g>`),
     "web-linkedin": svg(`<rect x="3" y="3" width="26" height="26" fill="#0b0b0b"/><rect x="4" y="4" width="24" height="24" fill="#0a66c2"/><rect x="8" y="8" width="4" height="4" fill="#fff"/><rect x="8" y="14" width="4" height="10" fill="#fff"/><rect x="15" y="14" width="4" height="10" fill="#fff"/><rect x="17" y="14" width="6" height="3" fill="#fff"/><rect x="21" y="16" width="4" height="8" fill="#fff"/>`),
@@ -1226,13 +1228,14 @@ Edits last until you reload the page.
     };
     ICONS[projectApp(p)] = folderIcon(p.color);
   }
-  const DESKTOP_ORDER = ["about", "projects", "photos", "resume", "contact", "terminal", "hanoi", "web-github", "web-linkedin"];
+  const DESKTOP_ORDER = ["about", "projects", "photos", "resume", "contact", "terminal", "hanoi", "web-travel", "web-github", "web-linkedin"];
   // desktop shortcuts that open a website in a new tab instead of a window
   const LINKS = {
+    "web-travel": "https://travel.maxwellanavian.com/",
     "web-github": "https://github.com/anavianm",
     "web-linkedin": "https://www.linkedin.com/in/maxwell-anavian/",
   };
-  const LABEL = { about: "About me", projects: "Projects", photos: "Photos", resume: "Resume", contact: "Contact", terminal: "Terminal", hanoi: "Hanoi", "web-github": "GitHub", "web-linkedin": "LinkedIn" };
+  const LABEL = { about: "About me", projects: "Projects", photos: "Photos", resume: "Resume", contact: "Contact", terminal: "Terminal", hanoi: "Hanoi", "web-travel": "Travel", "web-github": "GitHub", "web-linkedin": "LinkedIn" };
 
   // landscape photos offered as wallpapers (photo_29 is black-and-white: skins keep their own colors)
   const WALLPAPERS = ["photo_01", "photo_25", "photo_17", "photo_20", "photo_10", "photo_13",

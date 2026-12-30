@@ -21,6 +21,9 @@ const HEADER: &str = concat!(
     r#"background:none;border:1px solid #d5dbe2;border-radius:8px;padding:2px 8px;cursor:pointer">Log out</button></form></nav>"#,
 );
 
+/// After the header for users who have not closed the quick guide to the stamp book yet.
+const GUIDE: &str = r#"<script src="/static/guide.js" defer></script>"#;
+
 /// Owner view: marker -> header; no marker -> header right after `<body ...>`.
 fn with_header(shell: &str) -> String {
     if shell.contains(MARKER) {
@@ -48,11 +51,13 @@ impl Variant {
     }
 }
 
-/// The shell file, read once per (mtime, length): share view (marker removed) and owner view (header in).
+/// The shell file, read once per (mtime, length): share view (marker removed), owner view (header in) and the
+/// owner view that also shows the guide.
 pub struct Shell {
     key: (Option<SystemTime>, u64),
     share: Variant,
     owner: Variant,
+    guide: Variant,
 }
 
 /// Last read shell. Max redeploys the shell without restarting the app: a new mtime or length reloads it.
@@ -70,10 +75,12 @@ fn shell(st: &AppState) -> Result<Arc<Shell>, AppError> {
     }
     // Read after the stat: the content is never older than the key, so a change is never missed.
     let raw = std::fs::read_to_string(&path).map_err(err)?;
+    let owner = with_header(&raw);
     let s = Arc::new(Shell {
         key,
         share: Variant::new(raw.replace(MARKER, "")).map_err(err)?,
-        owner: Variant::new(with_header(&raw)).map_err(err)?,
+        guide: Variant::new(owner.replacen(HEADER, &format!("{HEADER}{GUIDE}"), 1)).map_err(err)?,
+        owner: Variant::new(owner).map_err(err)?,
     });
     *cache.lock().unwrap_or_else(|e| e.into_inner()) = Some(s.clone());
     Ok(s)
@@ -107,7 +114,14 @@ pub async fn root(State(st): State<AppState>, MaybeOwner(o): MaybeOwner, h: Head
     if st.db.legs(o.id)?.is_empty() {
         return Ok(see_other("/data"));
     }
-    Ok(shell_response(&shell(&st)?.owner, &h))
+    let s = shell(&st)?;
+    Ok(shell_response(if st.db.guide_seen(o.id)? { &s.owner } else { &s.guide }, &h))
+}
+
+/// The guide was closed: it does not come back.
+pub async fn guide_seen(State(st): State<AppState>, o: Owner) -> Res {
+    st.db.set_guide_seen(o.id)?;
+    Ok(axum::http::StatusCode::NO_CONTENT.into_response())
 }
 
 pub async fn data_json(State(st): State<AppState>, o: Owner) -> Res {
