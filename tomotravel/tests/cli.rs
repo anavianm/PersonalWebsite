@@ -198,3 +198,18 @@ fn requests_list_after_and_done() {
     cmd(&db).args(["requests", "--done", &first.to_string()]).assert().failure();
     assert_eq!(stdout_of(cmd(&db).arg("requests")).lines().count(), 1);
 }
+
+#[test]
+fn session_prints_a_working_login_for_as_many_days() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("t.db");
+    seed(&db, "alice");
+    let out = stdout_of(cmd(&db).args(["session", "alice", "--days", "3650"]));
+    let d = Db::open(db.to_str().unwrap()).unwrap();
+    let id = d.user_by_name("alice").unwrap().unwrap().id;
+    assert_eq!(d.session_user(out.trim_end()).unwrap(), Some(id));
+    // still good long after an ordinary login has ended
+    let later = d.with_clock(|| time::OffsetDateTime::now_utc() + time::Duration::days(3000));
+    assert_eq!(later.session_user(out.trim_end()).unwrap(), Some(id));
+    cmd(&db).args(["session", "nobody", "--days", "1"]).assert().code(1).stdout("").stderr("no such user: nobody\n");
+}

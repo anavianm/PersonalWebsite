@@ -86,8 +86,19 @@ pub struct RequestRow {
 /// Pictures in one user's stamp book, together.
 pub const MAX_BOOK_IMG_BYTES: usize = 40 * 1024 * 1024;
 
+/// Most stamp books one user may have shared by link.
+pub const MAX_BOOK_SHARES: i64 = 100;
+
 /// Most requests one user may have stored.
 pub const MAX_REQUESTS: usize = 100;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SharedBook {
+    pub user_id: i64,
+    pub by: String,
+    pub name: String,
+    pub json: String,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UserRow {
@@ -211,6 +222,23 @@ fn insert_leg(c: &Connection, uid: i64, l: &Leg) -> Result<i64> {
     Ok(c.last_insert_rowid())
 }
 
+/// Deletes the pictures that for a day neither the user's stamp book nor one of the shared copies has named.
+/// `before` and `after`: what was just replaced, and by what.
+fn sweep_book_imgs(c: &Connection, user_id: i64, now: i64, before: &str, after: &str) -> Result<()> {
+    // the day starts when a book stops naming a picture; at most twice a day, because this rewrites the picture
+    c.execute(
+        "UPDATE stampbook_img SET created=?2 WHERE user_id=?1 AND created<?2-43200 AND (instr(?3,id)>0 OR instr(?4,id)>0)",
+        params![user_id, now, before, after],
+    )?;
+    c.execute(
+        "DELETE FROM stampbook_img WHERE user_id=?1 AND created<?2
+           AND NOT EXISTS (SELECT 1 FROM stampbook b WHERE b.user_id=?1 AND instr(b.json,stampbook_img.id)>0)
+           AND NOT EXISTS (SELECT 1 FROM book_shares s WHERE s.user_id=?1 AND instr(s.json,stampbook_img.id)>0)",
+        params![user_id, now - 86400],
+    )?;
+    Ok(())
+}
+
 impl Db {
     pub fn open(path: &str) -> Result<Db> {
         let conn = Connection::open(path)?;
@@ -276,6 +304,19 @@ impl Db {
         if v < 7 {
             // 1 once the user has closed the quick guide to the stamp book (static/guide.js)
             conn.execute_batch("BEGIN; ALTER TABLE users ADD COLUMN guide_seen INTEGER NOT NULL DEFAULT 0; PRAGMA user_version=7; COMMIT;")?;
+        }
+        if v < 8 {
+            // one stamp book shown to everybody with its link: a copy of it, which the owner's page keeps up to date
+            conn.execute_batch(
+                "BEGIN; CREATE TABLE book_shares (
+                   token_hash TEXT PRIMARY KEY,
+                   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                   name TEXT NOT NULL,
+                   json TEXT NOT NULL,
+                   updated INTEGER NOT NULL
+                 );
+                 CREATE INDEX book_shares_user ON book_shares(user_id); PRAGMA user_version=8; COMMIT;",
+            )?;
         }
         Ok(Db { conn: Arc::new(Mutex::new(conn)), clock: Arc::new(OffsetDateTime::now_utc) })
     }
@@ -486,11 +527,15 @@ impl Db {
 
     /// Also deletes every expired session (all users), so the table does not grow without bound.
     pub fn create_session(&self, user_id: i64) -> Result<String> {
+        self.create_session_for(user_id, SESSION_SECS)
+    }
+
+    pub fn create_session_for(&self, user_id: i64, secs: i64) -> Result<String> {
         let (plain, h) = token::new();
         let now = self.now();
         let c = self.lock();
         c.execute("DELETE FROM sessions WHERE expires<=?1", [now])?;
-        c.execute("INSERT INTO sessions(token_hash,user_id,expires) VALUES(?1,?2,?3)", params![h, user_id, now + SESSION_SECS])?;
+        c.execute("INSERT INTO sessions(token_hash,user_id,expires) VALUES(?1,?2,?3)", params![h, user_id, now + secs])?;
         Ok(plain)
     }
 
@@ -645,15 +690,7 @@ impl Db {
              ON CONFLICT(user_id) DO UPDATE SET rev=excluded.rev, json=excluded.json, updated=excluded.updated",
             params![user_id, rev + 1, json, now],
         )?;
-        // the day starts when the book stops naming a picture; at most twice a day, because this rewrites the picture
-        tx.execute(
-            "UPDATE stampbook_img SET created=?2 WHERE user_id=?1 AND created<?2-43200 AND (instr(?3,id)>0 OR instr(?4,id)>0)",
-            params![user_id, now, before, json],
-        )?;
-        tx.execute(
-            "DELETE FROM stampbook_img WHERE user_id=?1 AND created<?2 AND instr(?3,id)=0",
-            params![user_id, now - 86400, json],
-        )?;
+        sweep_book_imgs(&tx, user_id, now, &before, json)?;
         tx.commit()?;
         Ok(Some(rev + 1))
     }
@@ -679,6 +716,48 @@ impl Db {
     pub fn book_img(&self, user_id: i64, id: &str) -> Result<Option<(String, Vec<u8>)>> {
         self.lock()
             .query_row("SELECT mime,data FROM stampbook_img WHERE user_id=?1 AND id=?2", params![user_id, id], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()
+    }
+
+    /// Shares a copy of one book by link, or with `tok` replaces the copy behind that link. Returns the link's token;
+    /// `None`: no such link of this user, or `MAX_BOOK_SHARES` reached.
+    pub fn share_book(&self, user_id: i64, tok: Option<&str>, name: &str, json: &str) -> Result<Option<String>> {
+        let now = self.now();
+        let mut c = self.lock();
+        let tx = c.transaction()?;
+        let (plain, h) = tok.map_or_else(token::new, |t| (t.to_string(), token::hash(t)));
+        let before: Option<String> =
+            tx.query_row("SELECT json FROM book_shares WHERE token_hash=?1 AND user_id=?2", params![h, user_id], |r| r.get(0)).optional()?;
+        if before.is_some() != tok.is_some() {
+            return Ok(None);
+        }
+        let n = tx.execute(
+            "INSERT INTO book_shares(token_hash,user_id,name,json,updated)
+             SELECT ?1,?2,?3,?4,?5 WHERE ?7 OR (SELECT count(*) FROM book_shares WHERE user_id=?2)<?6
+             ON CONFLICT(token_hash) DO UPDATE SET name=excluded.name, json=excluded.json, updated=excluded.updated",
+            params![h, user_id, name, json, now, MAX_BOOK_SHARES, tok.is_some()],
+        )?;
+        if n == 0 {
+            return Ok(None);
+        }
+        sweep_book_imgs(&tx, user_id, now, before.as_deref().unwrap_or(""), json)?;
+        tx.commit()?;
+        Ok(Some(plain))
+    }
+
+    pub fn unshare_book(&self, user_id: i64, tok: &str) -> Result<()> {
+        self.lock().execute("DELETE FROM book_shares WHERE token_hash=?1 AND user_id=?2", params![token::hash(tok), user_id])?;
+        Ok(())
+    }
+
+    /// The book behind a link; `None` if unknown or its owner is disabled.
+    pub fn shared_book(&self, tok: &str) -> Result<Option<SharedBook>> {
+        self.lock()
+            .query_row(
+                "SELECT u.id,u.username,s.name,s.json FROM book_shares s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?1 AND u.disabled=0",
+                [token::hash(tok)],
+                |r| Ok(SharedBook { user_id: r.get(0)?, by: r.get(1)?, name: r.get(2)?, json: r.get(3)? }),
+            )
             .optional()
     }
 
@@ -978,6 +1057,49 @@ mod tests {
     }
 
     #[test]
+    fn pictures_of_a_shared_book_stay() {
+        let (db, clock) = mk();
+        let a = user(&db, "alice");
+        let id = db.add_book_img(a, "image/png", b"shared").unwrap().unwrap();
+        let tok = db.share_book(a, None, "Japan", &format!(r#"{{"x":"img:{id}"}}"#)).unwrap().unwrap();
+        clock.fetch_add(3 * 86400, std::sync::atomic::Ordering::SeqCst);
+        // neither saving the own books, where it is no longer named, nor another shared book takes it away
+        db.save_book(a, 0, "{}").unwrap().unwrap();
+        db.share_book(a, None, "Peru", "{}").unwrap().unwrap();
+        assert!(db.book_img(a, &id).unwrap().is_some());
+        // it goes a day after the link has stopped
+        db.unshare_book(a, &tok).unwrap();
+        clock.fetch_add(2 * 86400, std::sync::atomic::Ordering::SeqCst);
+        db.save_book(a, 1, "{}").unwrap().unwrap();
+        assert!(db.book_img(a, &id).unwrap().is_none());
+    }
+
+    #[test]
+    fn pictures_no_longer_in_a_shared_book_go_after_a_day() {
+        let (db, clock) = mk();
+        let a = user(&db, "alice");
+        let id = db.add_book_img(a, "image/png", b"old").unwrap().unwrap();
+        let tok = db.share_book(a, None, "Japan", &format!(r#"{{"x":"img:{id}"}}"#)).unwrap().unwrap();
+        clock.fetch_add(3 * 86400, std::sync::atomic::Ordering::SeqCst);
+        db.share_book(a, Some(&tok), "Japan", "{}").unwrap().unwrap();
+        assert!(db.book_img(a, &id).unwrap().is_some());
+        clock.fetch_add(86401, std::sync::atomic::Ordering::SeqCst);
+        db.share_book(a, Some(&tok), "Japan", "{}").unwrap().unwrap();
+        assert!(db.book_img(a, &id).unwrap().is_none());
+    }
+
+    #[test]
+    fn pictures_only_the_saved_books_name_survive_sharing() {
+        let (db, clock) = mk();
+        let a = user(&db, "alice");
+        let id = db.add_book_img(a, "image/png", b"mine").unwrap().unwrap();
+        db.save_book(a, 0, &format!(r#"{{"x":"img:{id}"}}"#)).unwrap().unwrap();
+        clock.fetch_add(3 * 86400, std::sync::atomic::Ordering::SeqCst);
+        db.share_book(a, None, "Peru", "{}").unwrap().unwrap();
+        assert!(db.book_img(a, &id).unwrap().is_some());
+    }
+
+    #[test]
     fn book_pictures_nobody_uses_go_after_a_day() {
         let (db, clock) = mk();
         let a = user(&db, "alice");
@@ -1012,13 +1134,14 @@ mod tests {
             db.create_session(u).unwrap();
             db.share_create(u).unwrap();
             db.save_book(u, 0, "{}").unwrap().unwrap();
+            db.share_book(u, None, "Japan", "{}").unwrap().unwrap();
             db.add_book_img(u, "image/png", b"x").unwrap().unwrap();
         }
         assert_eq!(db.list_users().unwrap().iter().find(|u| u.username == "alice").unwrap().legs, 1);
         assert!(db.delete_user("alice").unwrap());
         assert!(!db.delete_user("alice").unwrap());
         assert_eq!(db.user_by_name("alice").unwrap(), None);
-        for t in ["legs", "sessions", "shares", "data_cache", "stampbook", "stampbook_img"] {
+        for t in ["legs", "sessions", "shares", "data_cache", "stampbook", "stampbook_img", "book_shares"] {
             assert_eq!(count(&db, t), 1, "{t}");
         }
         assert_eq!(db.legs(b).unwrap().len(), 1);
@@ -1271,7 +1394,7 @@ mod tests {
             let tok = db.create_invite("keep", InviteKind::Invite).unwrap();
             db.redeem_invite(&tok, "keeper", "HASH").unwrap();
             let c = db.conn.lock().unwrap();
-            c.execute_batch("ALTER TABLE users DROP COLUMN guide_seen; DROP TABLE stampbook; DROP TABLE stampbook_img; DROP TABLE requests; DROP TABLE invite_preload; ALTER TABLE legs DROP COLUMN seat; ALTER TABLE legs DROP COLUMN cabin; PRAGMA user_version=2;")
+            c.execute_batch("ALTER TABLE users DROP COLUMN guide_seen; DROP TABLE stampbook; DROP TABLE book_shares; DROP TABLE stampbook_img; DROP TABLE requests; DROP TABLE invite_preload; ALTER TABLE legs DROP COLUMN seat; ALTER TABLE legs DROP COLUMN cabin; PRAGMA user_version=2;")
                 .unwrap();
         }
         let db = Db::open(p).unwrap();
@@ -1279,7 +1402,7 @@ mod tests {
         db.create_invite("next", InviteKind::Invite).unwrap();
         assert_eq!(db.preload_invite("next", &[leg("2026-01-01", "NH1", "HND", "LHR")]).unwrap(), Ok(1));
         let v: i64 = db.conn.lock().unwrap().query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
-        assert_eq!(v, 7);
+        assert_eq!(v, 8);
         drop(db);
         std::fs::remove_dir_all(&dir).unwrap();
     }
@@ -1320,7 +1443,7 @@ mod tests {
             let c = db.conn.lock().unwrap();
             // a v3 database: no seat columns, a preload written before Leg had seat/cabin
             c.execute_batch(
-                "ALTER TABLE users DROP COLUMN guide_seen; DROP TABLE stampbook; DROP TABLE stampbook_img; DROP TABLE requests; ALTER TABLE legs DROP COLUMN seat; ALTER TABLE legs DROP COLUMN cabin; PRAGMA user_version=3;
+                "ALTER TABLE users DROP COLUMN guide_seen; DROP TABLE stampbook; DROP TABLE book_shares; DROP TABLE stampbook_img; DROP TABLE requests; ALTER TABLE legs DROP COLUMN seat; ALTER TABLE legs DROP COLUMN cabin; PRAGMA user_version=3;
                  INSERT INTO invite_preload(invite_hash,legs_json) SELECT token_hash,
                    '[{\"id\":0,\"date\":\"2025-02-02\",\"flight\":\"JL5\",\"airline\":\"JAL\",\"from\":\"JFK\",\"to\":\"HND\",\"aircraft\":\"\",\"status\":\"flown\",\"trip\":null}]'
                    FROM invites WHERE label='pre';",
