@@ -34,8 +34,11 @@ srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(tar
 U = f"http://127.0.0.1:{srv.server_address[1]}/"
 with sync_playwright() as p:
     b = p.chromium.launch()
+    # the stamp book is private: no tab, and no way in by its address, in a browser that has not been in it
+    q = b.new_page(); q.goto(U + "#stampbook"); q.wait_for_timeout(2000); check("a visitor has no stamp book tab", not q.is_visible("#tab-stampbook") and not q.is_visible("#view-stampbook") and hits == [], hits); q.close()
+    OWN = "localStorage.getItem('stampbook-trips')||localStorage.setItem('stampbook-trips','[]')"
     for nm, w, h in (("m", 390, 780), ("d", 1280, 800)):
-        q = b.new_page(viewport={"width": w, "height": h}); q.on("pageerror", lambda e: check("no page errors", False, e)); hits.clear()
+        q = b.new_page(viewport={"width": w, "height": h}); q.add_init_script(OWN); q.on("pageerror", lambda e: check("no page errors", False, e)); hits.clear()
         q.goto(U); q.wait_for_timeout(2500); check(f"{nm}: the book is not loaded before its tab is opened", hits == [], hits)
         q.click("#tab-stampbook"); q.wait_for_timeout(2500); check(f"{nm}: then it is", "/stampbook/" in hits)
         r = q.evaluate("()=>{const f=document.querySelector('#view-stampbook iframe').getBoundingClientRect(),bar=document.querySelector('header.bar').getBoundingClientRect(),t=document.querySelector('.tabs').getBoundingClientRect();return[f.top-bar.bottom,innerWidth<900?t.top-f.bottom:0,f.width,innerWidth,document.querySelector('.tabs').scrollWidth<=innerWidth]}")
@@ -60,8 +63,8 @@ with sync_playwright() as p:
         q.evaluate("document.querySelector('#view-stampbook iframe').contentWindow.mark=1;document.querySelector('#view-stampbook iframe').contentWindow.location.replace('/stampbook/#')"); q.click('.tabs a[data-view="trips"]'); q.click(".trip .book-link"); q.wait_for_timeout(500)
         check(f"{nm}: also when the stamp book was open already, without loading it again", q.evaluate("document.querySelector('#view-stampbook iframe').contentWindow.mark") == 1 and (BOOK or q.evaluate(F) == "#trip=" + name)); c.close()
     # full page: the site's own bars go away with it, and come back on leaving the tab
-    q = b.new_page(viewport={"width": 390, "height": 780}); q.goto(U + "#stampbook"); q.wait_for_selector("#view-stampbook iframe"); q.wait_for_timeout(800); q.evaluate("document.querySelector('#view-stampbook iframe').contentWindow.parent.document.body.classList.toggle('book-full',true)")
+    q = b.new_page(viewport={"width": 390, "height": 780}); q.add_init_script(OWN); q.goto(U + "#stampbook"); q.wait_for_selector("#view-stampbook iframe"); q.wait_for_timeout(800); q.evaluate("document.querySelector('#view-stampbook iframe').contentWindow.parent.document.body.classList.toggle('book-full',true)")
     r = q.evaluate("(()=>{const r=document.querySelector('#view-stampbook iframe').getBoundingClientRect();return[r.x,r.y,r.width,r.height]})()"); check("full page covers the whole screen", r == [0, 0, 390, 780] and not q.is_visible("header.bar") and not q.is_visible(".tabs"), r)
     q.evaluate("location.hash='trips'"); q.wait_for_timeout(400); check("leaving the tab brings the bars back", q.is_visible(".tabs")); q.close()
-    hits.clear(); q = b.new_page(); q.goto(U + "s/tok/#stampbook"); q.wait_for_timeout(2000); check("a shared link has no stamp book", not q.is_visible("#tab-stampbook") and hits == [], hits); b.close()
+    hits.clear(); q = b.new_page(); q.add_init_script(OWN); q.goto(U + "s/tok/#stampbook"); q.wait_for_timeout(2000); check("a shared link has no stamp book", not q.is_visible("#tab-stampbook") and hits == [], hits); b.close()
 sys.exit(bool(fails))
