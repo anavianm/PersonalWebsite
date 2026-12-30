@@ -1657,7 +1657,10 @@
   // the stamp book is a page of its own (/stampbook/), loaded the first time its tab opens and then kept as it is.
   // Somebody looking at a shared link has no book there, so no tab either.
   var SHARED = /^\/s\//.test(location.pathname);
-  if (SHARED) $('#tab-stampbook').hidden = true;
+  // On Max's own page the stamp book asks for a login: its tab is only there in a browser that has been in it (it leaves its trips in localStorage)
+  var NOBOOK = SHARED || !document.getElementById('tt-header') && !stored('stampbook-trips');
+  function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  if (NOBOOK) $('#tab-stampbook').hidden = true;
   function renderStampBook(at) { // at: '#trip=name' opens that trip's book
     var box = $('#view-stampbook'), f = box.firstChild;
     if (f) { if (at) f.contentWindow.location.replace('/stampbook/' + at); return; }
@@ -1696,7 +1699,7 @@
     var h = location.hash.replace('#', '');
     if (h === 'seats') h = 'hangar'; // the old Seat maps page: seat maps now live in the hangar's plane cards
     if ((h === 'railyard' || h === 'busdepot') && !rideKinds()[h === 'railyard' ? 'train' : 'bus']) h = 'hangar';
-    if (h === 'stampbook' && SHARED) h = 'globe';
+    if (h === 'stampbook' && NOBOOK) h = 'globe';
     setView(PAGES.indexOf(h) >= 0 ? h : 'globe');
   }
 

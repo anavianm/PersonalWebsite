@@ -30,6 +30,12 @@ pub enum Cmd {
     },
     /// Create a password-reset link
     Reset { username: String },
+    /// Print a login (session token) of a user that lasts --days, for another program on this server
+    Session {
+        username: String,
+        #[arg(long)]
+        days: u16,
+    },
     /// List users
     List,
     Disable { username: String },
@@ -102,6 +108,10 @@ pub fn run(cli: Cli) -> Result<String, String> {
             let u = db.user_by_name(&username).map_err(e)?.ok_or_else(|| no_user(&username))?;
             let t = db.create_invite(&username, InviteKind::Reset { user_id: u.id }).map_err(e)?;
             Ok(format!("{base}/invite/{t}\n"))
+        }
+        Cmd::Session { username, days } => {
+            let u = db.user_by_name(&username).map_err(e)?.ok_or_else(|| no_user(&username))?;
+            Ok(format!("{}\n", db.create_session_for(u.id, i64::from(days) * 86400).map_err(e)?))
         }
         Cmd::List => {
             let mut out = String::new();

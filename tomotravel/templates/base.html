@@ -7,15 +7,16 @@
 <meta name="referrer" content="same-origin">
 <title>{% block title %}tomotravel{% endblock %}</title>
 <link rel="stylesheet" href="/static/forms.css">
-</head>
+{% include "app_head.html" %}</head>
 <body>
 <header class="top">
 <a class="brand" href="/">tomotravel</a>
-{% if nav %}<nav><a href="/">Map</a><a href="/data">My data</a><a href="/share">Share</a><form method="post" action="/logout"><button type="submit" class="link">Log out</button></form></nav>{% endif %}
+{% if nav %}<nav><a href="/">Map</a><a href="/data">My data</a><a href="/share">Share</a><button type="button" id="tt-app" class="link" hidden>Get the app</button><form method="post" action="/logout"><button type="submit" class="link">Log out</button></form></nav>{% endif %}
 </header>
 <main>
 {% block content %}{% endblock %}
 </main>
+{% if nav %}<script src="/static/app.js" defer></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

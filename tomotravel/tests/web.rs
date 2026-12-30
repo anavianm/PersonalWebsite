@@ -983,3 +983,140 @@ async fn guide_shows_until_it_is_closed_once() {
     assert!(!send(&t, get(&format!("/s/{tok}/"), None)).await.body.contains("guide.js"), "never on a shared page");
     assert!(send(&t, get("/static/guide.js", None)).await.body.contains("showModal"));
 }
+
+#[tokio::test]
+async fn can_be_installed_as_an_app() {
+    let t = setup();
+    std::fs::write(t._dir.path().join("shell.html"), "<html><head><title>x</title></head><body><!--TT_HEADER--><p>SHELL</p></body></html>").unwrap();
+    let r = send(&t, get("/manifest.webmanifest", None)).await;
+    assert_eq!((r.status, r.headers[header::CONTENT_TYPE].to_str().unwrap()), (StatusCode::OK, "application/manifest+json"));
+    let m: serde_json::Value = serde_json::from_str(&r.body).unwrap();
+    assert_eq!((m["display"].as_str(), m["scope"].as_str(), m["start_url"].as_str()), (Some("standalone"), Some("/"), Some("/")));
+    let mut icons: Vec<&str> = m["icons"].as_array().unwrap().iter().map(|i| i["src"].as_str().unwrap()).collect();
+    icons.push("/static/icon-180.png");
+    for i in icons {
+        let r = send(&t, get(i, None)).await;
+        assert_eq!((r.status, r.headers[header::CONTENT_TYPE].to_str().unwrap()), (StatusCode::OK, "image/png"), "{i}");
+    }
+    // the login page, the forms pages and the map: all belong to the app
+    assert!(send(&t, get("/", None)).await.body.contains("rel=\"manifest\""));
+    let a = signup(&t, "alice").await;
+    let r = send(&t, get("/data", Some(&a))).await;
+    assert!(r.body.contains("rel=\"manifest\"") && r.body.contains("id=\"tt-app\"") && r.body.contains("/static/app.js"));
+    t.db.add_leg(uid(&t, "alice"), &leg("AliceAir")).unwrap().unwrap();
+    let r = send(&t, get("/", Some(&a))).await;
+    assert!(r.body.find("rel=\"manifest\"").unwrap() < r.body.find("</head>").unwrap() && r.body.contains("id=\"tt-app\""));
+    // a shared page is not the visitor's app
+    let tok = make_share(&t, &a).await;
+    let r = send(&t, get(&format!("/s/{tok}/"), None)).await;
+    assert!(r.body.contains("SHELL") && !r.body.contains("manifest") && !r.body.contains("tt-app"));
+}
+
+// ---- sharing one stamp book by link ----
+
+const JS: &str = "application/json";
+
+async fn share_book(t: &T, cookie: &str, body: &str) -> Resp {
+    send(t, raw_post("/book/share", Some(cookie), BASE, JS, body.as_bytes())).await
+}
+
+/// The token in `{"url":".../stampbook/#b=TOKEN"}`: after the #, so it never reaches a server log.
+fn book_token(r: &Resp) -> String {
+    let v: serde_json::Value = serde_json::from_str(&r.body).unwrap();
+    let tok = v["url"].as_str().unwrap().strip_prefix(&format!("{BASE}/stampbook/#b=")).expect("link to the stamp book").to_string();
+    assert_eq!(tok.len(), 43);
+    tok
+}
+
+#[tokio::test]
+async fn shared_book_opens_without_a_login() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let r = share_book(&t, &a, r#"{"name":"Japan","book":{"pages":[1]}}"#).await;
+    assert_eq!(r.status, StatusCode::OK, "{}", r.body);
+    let r = send(&t, get(&format!("/s/b/{}", book_token(&r)), None)).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert_eq!(r.headers[header::CACHE_CONTROL], "no-store");
+    let v: serde_json::Value = serde_json::from_str(&r.body).unwrap();
+    assert_eq!(v, serde_json::json!({"by":"alice","mine":false,"name":"Japan","book":{"pages":[1]}}));
+}
+
+#[tokio::test]
+async fn shared_book_knows_its_owner() {
+    let t = setup();
+    let (a, b) = (signup(&t, "alice").await, signup(&t, "bobby").await);
+    let url = format!("/s/b/{}", book_token(&share_book(&t, &a, r#"{"name":"Japan","book":{}}"#).await));
+    assert!(send(&t, get(&url, Some(&a))).await.body.contains(r#""mine":true"#));
+    assert!(send(&t, get(&url, Some(&b))).await.body.contains(r#""mine":false"#));
+}
+
+#[tokio::test]
+async fn sharing_again_with_the_token_updates_the_same_link() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let tok = book_token(&share_book(&t, &a, r#"{"name":"Japan","book":{"n":1}}"#).await);
+    let r = share_book(&t, &a, &format!(r#"{{"token":"{tok}","name":"Japan","book":{{"n":2}}}}"#)).await;
+    assert_eq!(book_token(&r), tok);
+    assert!(send(&t, get(&format!("/s/b/{tok}"), None)).await.body.contains(r#"{"n":2}"#));
+}
+
+#[tokio::test]
+async fn nobody_else_can_change_or_stop_a_shared_book() {
+    let t = setup();
+    let (a, b) = (signup(&t, "alice").await, signup(&t, "bobby").await);
+    let tok = book_token(&share_book(&t, &a, r#"{"name":"Japan","book":{"n":1}}"#).await);
+    let mine = format!(r#"{{"token":"{tok}","name":"x","book":{{}}}}"#);
+    assert_eq!(share_book(&t, &b, &mine).await.status, StatusCode::NOT_FOUND);
+    let off = |c: Option<&str>, o: &str| raw_post("/book/share/off", c, o, JS, format!(r#"{{"token":"{tok}"}}"#).as_bytes());
+    for r in [off(Some(&b), BASE), off(None, BASE), off(Some(&a), "https://evil.example"), raw_post("/book/share", None, BASE, JS, mine.as_bytes())] {
+        send(&t, r).await;
+    }
+    assert!(send(&t, get(&format!("/s/b/{tok}"), None)).await.body.contains(r#"{"n":1}"#));
+}
+
+#[tokio::test]
+async fn a_stopped_link_is_gone() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let tok = book_token(&share_book(&t, &a, r#"{"name":"Japan","book":{}}"#).await);
+    let r = send(&t, raw_post("/book/share/off", Some(&a), BASE, JS, format!(r#"{{"token":"{tok}"}}"#).as_bytes())).await;
+    assert_eq!(r.status, StatusCode::NO_CONTENT);
+    let r = send(&t, get(&format!("/s/b/{tok}"), None)).await;
+    assert_eq!((r.status, r.body.as_str()), (StatusCode::NOT_FOUND, NOTFOUND));
+    assert_eq!(share_book(&t, &a, &format!(r#"{{"token":"{tok}","name":"Japan","book":{{}}}}"#)).await.status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn shared_book_gives_only_its_own_pictures() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    let uid = uid(&t, "alice");
+    let shown = t.db.add_book_img(uid, "image/png", b"SHOWN").unwrap().unwrap();
+    let hidden = t.db.add_book_img(uid, "image/png", b"HIDDEN").unwrap().unwrap();
+    let tok = book_token(&share_book(&t, &a, &format!(r#"{{"name":"Japan","book":{{"bg":"img:{shown}"}}}}"#)).await);
+    let r = send(&t, get(&format!("/s/b/{tok}/img/{shown}"), None)).await;
+    assert_eq!((r.status, r.body.as_str()), (StatusCode::OK, "SHOWN"));
+    assert!(r.headers[header::CONTENT_SECURITY_POLICY].to_str().unwrap().contains("sandbox"));
+    for id in [hidden.as_str(), "img", "", "%25"] {
+        assert_eq!(send(&t, get(&format!("/s/b/{tok}/img/{id}"), None)).await.status, StatusCode::NOT_FOUND, "{id}");
+    }
+}
+
+#[tokio::test]
+async fn sharing_refuses_bad_bodies() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    for bad in ["", "{", "[]", r#"{"name":"Japan"}"#, r#"{"name":"","book":{}}"#, r#"{"name":"Japan","book":[1]}"#, r#"{"name":1,"book":{}}"#] {
+        assert_eq!(share_book(&t, &a, bad).await.status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+}
+
+#[tokio::test]
+async fn shared_books_are_limited_in_number() {
+    let t = setup();
+    let a = signup(&t, "alice").await;
+    for _ in 0..100 {
+        assert_eq!(share_book(&t, &a, r#"{"name":"Japan","book":{}}"#).await.status, StatusCode::OK);
+    }
+    assert_eq!(share_book(&t, &a, r#"{"name":"Japan","book":{}}"#).await.status, StatusCode::INSUFFICIENT_STORAGE);
+}

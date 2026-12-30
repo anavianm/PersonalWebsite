@@ -44,6 +44,12 @@ const BUSY: &str = "<!doctype html><title>Busy</title><p>Busy. Please try again 
 const FORMS_CSS: &str = include_str!("../../static/forms.css");
 const FORMS_JS: &str = include_str!("../../static/forms.js");
 const GUIDE_JS: &str = include_str!("../../static/guide.js");
+/// Installing the site as an app: its description, icons and the "Get the app" button.
+const APP_JS: &str = include_str!("../../static/app.js");
+const MANIFEST: &str = include_str!("../../static/manifest.webmanifest");
+const ICON_180: &[u8] = include_bytes!("../../static/icon-180.png");
+const ICON_192: &[u8] = include_bytes!("../../static/icon-192.png");
+const ICON_512: &[u8] = include_bytes!("../../static/icon-512.png");
 /// `__Host-`: the browser only accepts it with Secure, Path=/ and no Domain, so no subdomain can set or shadow it.
 const COOKIE: &str = "__Host-tt_session";
 /// Request bodies: urlencoded forms are small; only the CSV import takes up to 2 MiB. The two password forms
@@ -79,6 +85,10 @@ pub fn app(mut state: AppState) -> Router {
         .route("/share/delete", post(share::delete))
         .route("/requests", post(data::request))
         .route("/book", get(book::get).post(book::save).layer(DefaultBodyLimit::max(BOOK_LIMIT)))
+        .route("/book/share", post(book::share).layer(DefaultBodyLimit::max(BOOK_LIMIT)))
+        .route("/book/share/off", post(book::unshare))
+        .route("/s/b/{t}", get(book::shared))
+        .route("/s/b/{t}/img/{id}", get(book::shared_img))
         .route("/book/img", post(book::add_img).layer(DefaultBodyLimit::max(BOOK_LIMIT)))
         .route("/book/img/{id}", get(book::img))
         .route("/robots.txt", get(|| async { ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], "User-agent: *\nDisallow: /") }))
@@ -86,6 +96,11 @@ pub fn app(mut state: AppState) -> Router {
         .route("/static/forms.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], FORMS_JS) }))
         .route("/guide", post(page::guide_seen))
         .route("/static/guide.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], GUIDE_JS) }))
+        .route("/static/app.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], APP_JS) }))
+        .route("/manifest.webmanifest", get(|| async { ([(header::CONTENT_TYPE, "application/manifest+json")], MANIFEST) }))
+        .route("/static/icon-180.png", get(|| async { png(ICON_180) }))
+        .route("/static/icon-192.png", get(|| async { png(ICON_192) }))
+        .route("/static/icon-512.png", get(|| async { png(ICON_512) }))
         // public facts (the same for everyone), so the browser may keep it a day
         .route(
             "/static/airports.json",
@@ -109,6 +124,10 @@ pub fn app(mut state: AppState) -> Router {
         // outside the limit, so 503s and timeouts get the security headers too
         .layer(middleware::from_fn_with_state(state.clone(), guard))
         .with_state(state)
+}
+
+fn png(b: &'static [u8]) -> Response {
+    ([(header::CONTENT_TYPE, "image/png"), (header::CACHE_CONTROL, "public, max-age=86400")], b).into_response()
 }
 
 /// `/s/{t}` -> 308 `/s/{t}/` for any `t`, valid or not (no token oracle). Built from the raw request path,

@@ -17,9 +17,13 @@ const HEADER: &str = concat!(
     r#"box-shadow:0 6px 24px rgba(20,30,45,.14);font:13px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">"#,
     r#"<a href="/data" style="color:#257de0;text-decoration:none;font-weight:600">My data</a>"#,
     r#"<a href="/share" style="color:#257de0;text-decoration:none;font-weight:600">Share</a>"#,
+    r#"<button type="button" id="tt-app" hidden style="font:inherit;font-weight:600;color:#257de0;background:none;border:0;padding:0;cursor:pointer">Get the app</button>"#,
     r#"<form method="post" action="/logout" style="margin:0"><button type="submit" style="font:inherit;color:#5b6470;"#,
-    r#"background:none;border:1px solid #d5dbe2;border-radius:8px;padding:2px 8px;cursor:pointer">Log out</button></form></nav>"#,
+    r#"background:none;border:1px solid #d5dbe2;border-radius:8px;padding:2px 8px;cursor:pointer">Log out</button></form></nav><script src="/static/app.js" defer></script>"#,
 );
+
+/// In the head of the owner view, so the site can be installed as an app. Not on shared pages: those are a visitor's.
+const APP_HEAD: &str = include_str!("../../templates/app_head.html");
 
 /// After the header for users who have not closed the quick guide to the stamp book yet.
 const GUIDE: &str = r#"<script src="/static/guide.js" defer></script>"#;
@@ -75,7 +79,7 @@ fn shell(st: &AppState) -> Result<Arc<Shell>, AppError> {
     }
     // Read after the stat: the content is never older than the key, so a change is never missed.
     let raw = std::fs::read_to_string(&path).map_err(err)?;
-    let owner = with_header(&raw);
+    let owner = with_header(&raw).replacen("</head>", &format!("{APP_HEAD}</head>"), 1);
     let s = Arc::new(Shell {
         key,
         share: Variant::new(raw.replace(MARKER, "")).map_err(err)?,
